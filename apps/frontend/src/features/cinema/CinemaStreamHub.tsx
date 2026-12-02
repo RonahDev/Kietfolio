@@ -1,4 +1,4 @@
-import React, { useMemo } from 'react'
+import React, { useEffect, useMemo } from 'react'
 import { CinemaProvider } from './context/CinemaContext'
 import { useCinema } from './hooks/useCinema'
 import { CinemaIntro } from './scenes/CinemaIntro'
@@ -36,7 +36,17 @@ const CinemaMainContent: React.FC<CinemaStreamHubProps> = ({ onBackToPortfolio }
     searchQuery,
     watchlist,
     isConnectingStream,
+    searchRemoteMovies,
   } = useCinema()
+
+  useEffect(() => {
+    const trimmed = searchQuery.trim()
+    if (trimmed.length < 2) return
+    const timer = window.setTimeout(() => {
+      void searchRemoteMovies(trimmed)
+    }, 350)
+    return () => window.clearTimeout(timer)
+  }, [searchQuery, searchRemoteMovies])
 
   // Filtered movies based on genre and search
   const filteredMovies = useMemo(() => {
@@ -99,6 +109,17 @@ const CinemaMainContent: React.FC<CinemaStreamHubProps> = ({ onBackToPortfolio }
   )
   const actionMovies = useMemo(
     () => movies.filter((m) => isMovieMatchingGenre(m, 'action')),
+    [movies]
+  )
+  const apiLiveCatalogMovies = useMemo(
+    () =>
+      movies.filter(
+        (m) =>
+          m.id.startsWith('kk-api-') ||
+          m.id.startsWith('kk-le-') ||
+          m.id.startsWith('kk-bo-') ||
+          m.id.startsWith('kk-anime-')
+      ),
     [movies]
   )
   const comingSoonMovies = useMemo(() => movies.filter((m) => m.isComingSoon), [movies])
@@ -175,6 +196,16 @@ const CinemaMainContent: React.FC<CinemaStreamHubProps> = ({ onBackToPortfolio }
               icon={<Award className="w-5 h-5 text-[#d4af70]" />}
               movies={awardMovies}
             />
+
+            {/* Live API Synced Releases Row (KKPhim Single, Series & Anime API) */}
+            {apiLiveCatalogMovies.length > 0 && (
+              <CinemaCarouselRow
+                title="Kho Phim Lẻ, Phim Bộ & Hoạt Hình Mới Cập Nhật (API)"
+                subtitle="Đồng bộ trực tiếp từ KKPhim API với đầy đủ tập phim Full HD HLS (.m3u8)"
+                icon={<Sparkles className="w-5 h-5 text-amber-400" />}
+                movies={apiLiveCatalogMovies}
+              />
+            )}
 
             {/* Vietnamese & Asian Stream Row (KKPhim HLS Stream) */}
             {vietnameseMovies.length > 0 && (

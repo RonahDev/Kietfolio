@@ -36,6 +36,7 @@ export interface MusicTheaterContextValue {
   // Library Data
   curatedTracks: MusicTrack[]
   importedTracks: MusicTrack[]
+  apiTracks: MusicTrack[]
   allTracks: MusicTrack[]
   albums: MusicAlbum[]
   artists: MusicArtist[]
@@ -44,6 +45,9 @@ export interface MusicTheaterContextValue {
   favoriteIds: string[]
   historyEntries: MusicHistoryEntry[]
   isHydrated: boolean
+  isSyncingMusicApi: boolean
+  syncMusicFromApi: () => Promise<void>
+  searchRemoteMusic: (query: string) => Promise<void>
 
   // Search / Filter / Sort
   searchQuery: string

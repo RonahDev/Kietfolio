@@ -41,6 +41,8 @@ export const AllSongsView: React.FC = () => {
     sourceFilter,
     setSourceFilter,
     playQueue,
+    isSyncingMusicApi,
+    syncMusicFromApi,
   } = useMusicTheater()
   const { language, t } = useMusicI18n()
 
@@ -74,15 +76,40 @@ export const AllSongsView: React.FC = () => {
           </h2>
         </div>
 
-        <button
-          type="button"
-          disabled={filtered.length === 0}
-          onClick={() => void playQueue(filtered, 0)}
-          className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-[#C6A878] hover:bg-[#D6AD73] text-[#101010] text-xs font-semibold cursor-pointer disabled:opacity-40"
-        >
-          <Play className="w-4 h-4" />
-          <span>{language === 'vi' ? 'Phát Lựa Chọn' : 'Play Selection'}</span>
-        </button>
+        <div className="flex flex-wrap items-center gap-2.5">
+          <button
+            type="button"
+            disabled={isSyncingMusicApi}
+            onClick={() => void syncMusicFromApi()}
+            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-full border border-[#C6A878]/35 bg-[#181716] hover:bg-[#22201E] text-[#C6A878] text-xs font-medium cursor-pointer disabled:opacity-50"
+            title={
+              language === 'vi'
+                ? 'Đồng bộ thêm bài hát thịnh hành từ Apple iTunes API'
+                : 'Sync live trending hits from Apple iTunes API'
+            }
+          >
+            <RotateCcw className={`w-3.5 h-3.5 ${isSyncingMusicApi ? 'animate-spin' : ''}`} />
+            <span>
+              {isSyncingMusicApi
+                ? language === 'vi'
+                  ? 'Đang Đồng Bộ...'
+                  : 'Syncing API...'
+                : language === 'vi'
+                  ? 'Đồng Bộ Nhạc API'
+                  : 'Sync Live API'}
+            </span>
+          </button>
+
+          <button
+            type="button"
+            disabled={filtered.length === 0}
+            onClick={() => void playQueue(filtered, 0)}
+            className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-[#C6A878] hover:bg-[#D6AD73] text-[#101010] text-xs font-semibold cursor-pointer disabled:opacity-40"
+          >
+            <Play className="w-4 h-4" />
+            <span>{language === 'vi' ? 'Phát Lựa Chọn' : 'Play Selection'}</span>
+          </button>
+        </div>
       </div>
 
       {/* Filter & Sort Bar */}

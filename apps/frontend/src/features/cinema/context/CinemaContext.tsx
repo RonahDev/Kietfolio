@@ -1,6 +1,7 @@
 import React, { createContext, useState, useEffect, useCallback, useMemo } from 'react'
 import type { MovieItem, CinemaViewTab } from '../types/cinema'
 import { CINEMA_MOVIES } from '../data/moviesData'
+import { API_FETCHED_MOVIES } from '../data/apiFetchedMovies'
 import {
   OFFICIAL_VIETNAMESE_THEATRICAL_MOVIES,
   OFFICIAL_ACTION_THRILLER_MOVIES,
@@ -10,6 +11,10 @@ import {
 import {
   fetchTMDbTrendingMovies,
   fetchKKPhimVietnameseMovies,
+  fetchKKPhimSingleMovies,
+  fetchKKPhimSeriesMovies,
+  fetchKKPhimAnimeMovies,
+  searchKKPhimMovies,
   fetchKKPhimStreamDetails,
   fetchTheatricalMovies,
   fetchTMDbNowPlayingVietnam,
@@ -35,6 +40,7 @@ interface CinemaContextValue {
   isConnectingStream: boolean
   isPlayingTrailer: boolean
   refreshCatalog: () => Promise<void>
+  searchRemoteMovies: (keyword: string) => Promise<void>
   openMovieDetail: (movie: MovieItem) => void
   closeMovieDetail: () => void
   playMovie: (movie: MovieItem, options?: { isTrailer?: boolean }) => Promise<void> | void
@@ -51,11 +57,59 @@ interface CinemaContextValue {
 
 const CinemaContext = createContext<CinemaContextValue | undefined>(undefined)
 
+function mergeUniqueMovies(existingMovies: MovieItem[], incomingGroups: MovieItem[][]): MovieItem[] {
+  const map = new Map<string, MovieItem>()
+  const slugToId = new Map<string, string>()
+  const titleToId = new Map<string, string>()
+
+  const addMovie = (m: MovieItem) => {
+    if (!m || !m.title) return
+    const normSlug = (m.slug || '').toLowerCase().trim()
+    const normTitle = (m.title || '').toLowerCase().trim()
+
+    const existingId =
+      (normSlug && slugToId.get(normSlug)) ||
+      (normTitle && titleToId.get(normTitle)) ||
+      (map.has(m.id) ? m.id : null)
+
+    if (existingId) {
+      const existing = map.get(existingId)
+      if (existing) {
+        map.set(existingId, {
+          ...existing,
+          videoStreamUrl: existing.videoStreamUrl || m.videoStreamUrl,
+          trailerUrl: existing.trailerUrl || m.trailerUrl,
+          youtubeKey: existing.youtubeKey || m.youtubeKey,
+          episodes:
+            existing.episodes && existing.episodes.length > 0 ? existing.episodes : m.episodes,
+        })
+      }
+      return
+    }
+
+    map.set(m.id, m)
+    if (normSlug) slugToId.set(normSlug, m.id)
+    if (normTitle) titleToId.set(normTitle, m.id)
+  }
+
+  for (const group of incomingGroups) {
+    for (const m of group) {
+      addMovie(m)
+    }
+  }
+  for (const m of existingMovies) {
+    addMovie(m)
+  }
+
+  return Array.from(map.values())
+}
+
 export const CinemaProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [movies, setMovies] = useState<MovieItem[]>(() => [
     ...OFFICIAL_VIETNAMESE_THEATRICAL_MOVIES,
     ...OFFICIAL_ACTION_THRILLER_MOVIES,
     ...OFFICIAL_THEATRICAL_ANIME_MOVIES,
+    ...API_FETCHED_MOVIES,
     ...CINEMA_MOVIES,
   ])
   const [activeMovie, setActiveMovie] = useState<MovieItem | null>(null)
@@ -116,6 +170,9 @@ export const CinemaProvider: React.FC<{ children: React.ReactNode }> = ({ childr
         tmdbTrending,
         kkphimVietnamese,
         theatricalKk,
+        kkphimSingle,
+        kkphimSeries,
+        kkphimAnime,
         tmdbTheatrical,
         officialVnTheatrical,
         backendLive,
@@ -123,111 +180,52 @@ export const CinemaProvider: React.FC<{ children: React.ReactNode }> = ({ childr
         fetchTMDbTrendingMovies(),
         fetchKKPhimVietnameseMovies(),
         fetchTheatricalMovies(),
+        fetchKKPhimSingleMovies(1),
+        fetchKKPhimSeriesMovies(1),
+        fetchKKPhimAnimeMovies(1),
         fetchTMDbNowPlayingVietnam(),
         fetchDynamicOfficialTheatrical(),
         fetchBackendLiveMovies(),
       ])
 
-      const freshTmdbMovies = tmdbTrending.status === 'fulfilled' ? tmdbTrending.value : []
-      const freshKkphimMovies = kkphimVietnamese.status === 'fulfilled' ? kkphimVietnamese.value : []
-      const freshTheatricalMovies = theatricalKk.status === 'fulfilled' ? theatricalKk.value : []
-      const freshTmdbTheatrical = tmdbTheatrical.status === 'fulfilled' ? tmdbTheatrical.value : []
-      const freshOfficialVn = officialVnTheatrical.status === 'fulfilled' ? officialVnTheatrical.value : []
-      const freshBackendMovies = backendLive.status === 'fulfilled' ? backendLive.value : []
+      const fulfilled = (res: PromiseSettledResult<MovieItem[]>) =>
+        res.status === 'fulfilled' ? res.value : []
 
-      // Merge with resilient deduplication based on ID, Slug, and Title
-      setMovies((prev) => {
-        const map = new Map<string, MovieItem>()
-        const slugToId = new Map<string, string>()
-        const titleToId = new Map<string, string>()
-
-        const addMovie = (m: MovieItem) => {
-          if (!m || !m.title) return
-          const normSlug = (m.slug || '').toLowerCase().trim()
-          const normTitle = (m.title || '').toLowerCase().trim()
-
-          // Check if movie already registered by slug, title or ID
-          const existingId =
-            (normSlug && slugToId.get(normSlug)) ||
-            (normTitle && titleToId.get(normTitle)) ||
-            (map.has(m.id) ? m.id : null)
-
-          if (existingId) {
-            const existing = map.get(existingId)
-            if (existing) {
-              // Clone before enriching so imported static catalog constants are never mutated in place
-              const enriched: MovieItem = {
-                ...existing,
-                videoStreamUrl: existing.videoStreamUrl || m.videoStreamUrl,
-                trailerUrl: existing.trailerUrl || m.trailerUrl,
-                youtubeKey: existing.youtubeKey || m.youtubeKey,
-                episodes:
-                  existing.episodes && existing.episodes.length > 0
-                    ? existing.episodes
-                    : m.episodes,
-              }
-              map.set(existingId, enriched)
-            }
-            return
-          }
-
-          map.set(m.id, m)
-          if (normSlug) slugToId.set(normSlug, m.id)
-          if (normTitle) titleToId.set(normTitle, m.id)
-        }
-
-        // 1. Official Curated & Theatrical Anime Movies (Absolute Priority for Anime Artwork)
-        for (const m of OFFICIAL_THEATRICAL_ANIME_MOVIES) {
-          addMovie(m)
-        }
-
-        // 2. Official Action & Thriller Blockbusters (Absolute Priority for Action Artwork)
-        for (const m of OFFICIAL_ACTION_THRILLER_MOVIES) {
-          addMovie(m)
-        }
-
-        // 3. Official Vietnamese Theatrical Releases (Absolute Priority for VN Cinema)
-        for (const m of freshOfficialVn) {
-          addMovie(m)
-        }
-        for (const m of OFFICIAL_VIETNAMESE_THEATRICAL_MOVIES) {
-          addMovie(m)
-        }
-
-        // 4. Live Synchronized Movies from PostgreSQL Backend
-        for (const m of freshBackendMovies) {
-          addMovie(m)
-        }
-
-        // 5. Theatrical release movies from KKPhim
-        for (const m of freshTheatricalMovies) {
-          addMovie(m)
-        }
-
-        // 6. TMDb Vietnam Now Playing
-        for (const m of freshTmdbTheatrical) {
-          addMovie(m)
-        }
-
-        // 7. TMDb trending movies (Priority for hero & trending)
-        for (const m of freshTmdbMovies) {
-          addMovie(m)
-        }
-
-        // 8. KKPhim Vietnamese movies
-        for (const m of freshKkphimMovies) {
-          addMovie(m)
-        }
-
-        // 9. Keep existing curated showcase movies
-        for (const m of prev) {
-          addMovie(m)
-        }
-
-        return Array.from(map.values())
-      })
+      setMovies((prev) =>
+        mergeUniqueMovies(prev, [
+          OFFICIAL_THEATRICAL_ANIME_MOVIES,
+          OFFICIAL_ACTION_THRILLER_MOVIES,
+          fulfilled(officialVnTheatrical),
+          OFFICIAL_VIETNAMESE_THEATRICAL_MOVIES,
+          API_FETCHED_MOVIES,
+          fulfilled(backendLive),
+          fulfilled(theatricalKk),
+          fulfilled(tmdbTheatrical),
+          fulfilled(tmdbTrending),
+          fulfilled(kkphimSingle),
+          fulfilled(kkphimSeries),
+          fulfilled(kkphimAnime),
+          fulfilled(kkphimVietnamese),
+        ])
+      )
     } catch (err) {
       console.warn('[CinemaProvider]: Error fetching remote cinema catalog:', err)
+    } finally {
+      setIsLoadingRemoteMovies(false)
+    }
+  }, [])
+
+  const searchRemoteMovies = useCallback(async (keyword: string) => {
+    const clean = keyword.trim()
+    if (clean.length < 2) return
+    setIsLoadingRemoteMovies(true)
+    try {
+      const results = await searchKKPhimMovies(clean)
+      if (results.length > 0) {
+        setMovies((prev) => mergeUniqueMovies(prev, [prev, results]))
+      }
+    } catch (err) {
+      console.warn('[CinemaProvider]: Live movie API search failed:', err)
     } finally {
       setIsLoadingRemoteMovies(false)
     }
@@ -380,6 +378,7 @@ export const CinemaProvider: React.FC<{ children: React.ReactNode }> = ({ childr
       isConnectingStream,
       isPlayingTrailer,
       refreshCatalog,
+      searchRemoteMovies,
       openMovieDetail,
       closeMovieDetail,
       playMovie,
@@ -407,6 +406,7 @@ export const CinemaProvider: React.FC<{ children: React.ReactNode }> = ({ childr
       isConnectingStream,
       isPlayingTrailer,
       refreshCatalog,
+      searchRemoteMovies,
       openMovieDetail,
       closeMovieDetail,
       playMovie,

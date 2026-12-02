@@ -5,6 +5,7 @@ import {
   OFFICIAL_THEATRICAL_ANIME_MOVIES,
 } from '../services/officialMovieService'
 import { CINEMA_MOVIES } from '../data/moviesData'
+import { API_FETCHED_MOVIES } from '../data/apiFetchedMovies'
 import type { MovieItem } from '../types/cinema'
 
 function extractYoutubeKey(keyOrUrl?: string | null): string | null {
@@ -22,6 +23,7 @@ describe('Cinema Catalog Comprehensive Integrity Audit', () => {
     ...OFFICIAL_VIETNAMESE_THEATRICAL_MOVIES,
     ...OFFICIAL_ACTION_THRILLER_MOVIES,
     ...OFFICIAL_THEATRICAL_ANIME_MOVIES,
+    ...API_FETCHED_MOVIES,
     ...CINEMA_MOVIES,
   ]
 

@@ -8,6 +8,11 @@ import {
   CURATED_TRACKS,
 } from '../data/musicCatalog'
 import { parseImportedAudioFile } from '../services/audioMetadataParser'
+import {
+  fetchTrendingVpopApi,
+  fetchVietnamTopSongsApi,
+  searchMusicViaApi,
+} from '../services/musicApiService'
 import { musicIndexedDb } from '../services/musicIndexedDb'
 import { generateTheaterCoverDataUri, getOrCreateSynthWavUrl, revokeAllSynthUrls } from '../services/wavSynthEngine'
 import type {
@@ -84,6 +89,8 @@ export const MusicTheaterProvider: React.FC<{ children: React.ReactNode }> = ({ 
   })
 
   const [importedTracks, setImportedTracks] = useState<MusicTrack[]>([])
+  const [apiTracks, setApiTracks] = useState<MusicTrack[]>([])
+  const [isSyncingMusicApi, setIsSyncingMusicApi] = useState(false)
   const [playlists, setPlaylists] = useState<MusicPlaylist[]>([])
   const [favoriteIds, setFavoriteIds] = useState<string[]>([])
   const [historyEntries, setHistoryEntries] = useState<MusicHistoryEntry[]>([])
@@ -133,7 +140,26 @@ export const MusicTheaterProvider: React.FC<{ children: React.ReactNode }> = ({ 
   const importedTracksRef = useRef(importedTracks)
   importedTracksRef.current = importedTracks
 
-  const allTracks = useMemo(() => [...importedTracks, ...CURATED_TRACKS], [importedTracks])
+  const allTracks = useMemo(() => {
+    const merged: MusicTrack[] = []
+    const seenIds = new Set<string>()
+    const seenTitleArtist = new Set<string>()
+
+    const pushUnique = (track: MusicTrack) => {
+      const key = `${track.title.trim().toLowerCase()}__${track.artist.trim().toLowerCase()}`
+      if (seenIds.has(track.id) || (track.sourceType === 'curated' && seenTitleArtist.has(key))) {
+        return
+      }
+      seenIds.add(track.id)
+      seenTitleArtist.add(key)
+      merged.push(track)
+    }
+
+    importedTracks.forEach(pushUnique)
+    CURATED_TRACKS.forEach(pushUnique)
+    apiTracks.forEach(pushUnique)
+    return merged
+  }, [apiTracks, importedTracks])
   const trackMap = useMemo(() => {
     const map = new Map<string, MusicTrack>()
     for (const track of allTracks) {
@@ -198,6 +224,60 @@ export const MusicTheaterProvider: React.FC<{ children: React.ReactNode }> = ({ 
     }
   }, [])
 
+  const mergeApiTracks = useCallback((incoming: MusicTrack[]) => {
+    if (incoming.length === 0) return
+    setApiTracks((prev) => {
+      const map = new Map<string, MusicTrack>()
+      for (const t of prev) map.set(t.id, t)
+      for (const t of incoming) {
+        if (!map.has(t.id)) map.set(t.id, t)
+      }
+      return Array.from(map.values())
+    })
+  }, [])
+
+  const syncMusicFromApi = useCallback(async () => {
+    setIsSyncingMusicApi(true)
+    try {
+      const [topRes, vpopRes] = await Promise.allSettled([
+        fetchVietnamTopSongsApi(20),
+        fetchTrendingVpopApi(),
+      ])
+      const collected: MusicTrack[] = []
+      if (topRes.status === 'fulfilled') collected.push(...topRes.value)
+      if (vpopRes.status === 'fulfilled') collected.push(...vpopRes.value)
+      mergeApiTracks(collected)
+    } catch {
+      // Non-fatal remote sync failure; curated tracks remain playable
+    } finally {
+      setIsSyncingMusicApi(false)
+    }
+  }, [mergeApiTracks])
+
+  const searchRemoteMusic = useCallback(
+    async (query: string) => {
+      const clean = query.trim()
+      if (clean.length < 2) return
+      setIsSyncingMusicApi(true)
+      try {
+        const results = await searchMusicViaApi(clean, 15, 'vn')
+        mergeApiTracks(results)
+      } catch {
+        // Non-fatal remote search failure
+      } finally {
+        setIsSyncingMusicApi(false)
+      }
+    },
+    [mergeApiTracks]
+  )
+
+  useEffect(() => {
+    const mode =
+      typeof import.meta !== 'undefined' && import.meta.env ? import.meta.env.MODE : 'production'
+    if (mode === 'test') return
+    void syncMusicFromApi()
+  }, [syncMusicFromApi])
+
   const recordListeningHistory = useCallback(async (trackId: string) => {
     const now = Date.now()
     const prev = lastHistoryRecordRef.current
@@ -261,9 +341,26 @@ export const MusicTheaterProvider: React.FC<{ children: React.ReactNode }> = ({ 
         audio.src = srcUrl
         audio.volume = isMuted ? 0 : volume
         audio.currentTime = 0
-        const playPromise = audio.play()
-        if (playPromise && typeof playPromise.then === 'function') {
-          await playPromise
+        try {
+          const playPromise = audio.play()
+          if (playPromise && typeof playPromise.then === 'function') {
+            await playPromise
+          }
+        } catch (playErr) {
+          // Graceful fallback to procedural concert synth WAV if remote stream URL cannot play
+          if (track.audioUrl && track.sourceType !== 'local') {
+            const fallbackUrl = getOrCreateSynthWavUrl(
+              track.synthPresetId || 'vpop-pop',
+              track.duration || 16
+            )
+            audio.src = fallbackUrl
+            const retryPromise = audio.play()
+            if (retryPromise && typeof retryPromise.then === 'function') {
+              await retryPromise
+            }
+          } else {
+            throw playErr
+          }
         }
         setIsPlaying(true)
         await recordListeningHistory(track.id)
@@ -868,6 +965,7 @@ export const MusicTheaterProvider: React.FC<{ children: React.ReactNode }> = ({ 
 
       curatedTracks: CURATED_TRACKS,
       importedTracks,
+      apiTracks,
       allTracks,
       albums: CURATED_ALBUMS,
       artists: CURATED_ARTISTS,
@@ -876,6 +974,9 @@ export const MusicTheaterProvider: React.FC<{ children: React.ReactNode }> = ({ 
       favoriteIds,
       historyEntries,
       isHydrated,
+      isSyncingMusicApi,
+      syncMusicFromApi,
+      searchRemoteMusic,
 
       searchQuery,
       setSearchQuery,
@@ -940,11 +1041,15 @@ export const MusicTheaterProvider: React.FC<{ children: React.ReactNode }> = ({ 
       completeIntro,
       replayIntro,
       importedTracks,
+      apiTracks,
       allTracks,
       playlists,
       favoriteIds,
       historyEntries,
       isHydrated,
+      isSyncingMusicApi,
+      syncMusicFromApi,
+      searchRemoteMusic,
       searchQuery,
       sortBy,
       sourceFilter,

@@ -13,6 +13,10 @@ vi.mock('./scenes/CurtainScene', () => ({
 vi.mock('./services/cinemaService', () => ({
   fetchTMDbTrendingMovies: vi.fn().mockResolvedValue([]),
   fetchKKPhimVietnameseMovies: vi.fn().mockResolvedValue([]),
+  fetchKKPhimSingleMovies: vi.fn().mockResolvedValue([]),
+  fetchKKPhimSeriesMovies: vi.fn().mockResolvedValue([]),
+  fetchKKPhimAnimeMovies: vi.fn().mockResolvedValue([]),
+  searchKKPhimMovies: vi.fn().mockResolvedValue([]),
   fetchTheatricalMovies: vi.fn().mockResolvedValue([]),
   fetchTMDbNowPlayingVietnam: vi.fn().mockResolvedValue([]),
   fetchKKPhimStreamDetails: vi.fn().mockResolvedValue(null),

@@ -157,78 +157,176 @@ function extractKKPhimItems(data: unknown): KKPhimItemDto[] {
   return []
 }
 
+function resolveKKPhimImageUrl(rawPath?: string | null): string {
+  if (!rawPath || typeof rawPath !== 'string') return ''
+  const trimmed = rawPath.trim()
+  if (!trimmed) return ''
+  if (trimmed.startsWith('http')) return trimmed
+  const cleanRelative = trimmed.replace(/^\/+/, '')
+  return `${SITE_CONFIG.cinema.kkphimImageBaseUrl}/${cleanRelative}`
+}
+
+function mapKKPhimListItem(
+  item: KKPhimItemDto,
+  options: {
+    idPrefix: string
+    tagline: string
+    defaultGenres: string[]
+    defaultYear?: number
+    defaultRating?: number
+    forceVietnamese?: boolean
+    extraFlags?: Partial<MovieItem>
+  }
+): MovieItem {
+  const rawPoster = resolveKKPhimImageUrl(item.poster_url)
+  const rawBackdrop = resolveKKPhimImageUrl(item.thumb_url)
+
+  const posterUrl = sanitizeMediaUrl(rawPoster || rawBackdrop, 'poster')
+  const backdropUrl = sanitizeMediaUrl(rawBackdrop || rawPoster, 'backdrop')
+
+  const isVn =
+    options.forceVietnamese ??
+    Boolean(
+      item.country?.some(
+        (c) => c.slug === 'viet-nam' || c.name?.toLowerCase().includes('việt nam')
+      )
+    )
+
+  const rawCategories = (item.category || []).map((c) => c.slug || c.name || '')
+  const normalizedCategories = rawCategories.map((c) => normalizeGenreSlug(c)).filter(Boolean)
+  const categories = Array.from(
+    new Set(normalizedCategories.length > 0 ? normalizedCategories : options.defaultGenres)
+  )
+  if (isVn && options.extraFlags?.isTheatrical && !categories.includes('theatrical_vn')) {
+    categories.push('theatrical_vn')
+  }
+
+  return {
+    id: `${options.idPrefix}-${item.slug}`,
+    slug: item.slug,
+    title: item.name,
+    originTitle: item.origin_name || item.name,
+    tagline: options.tagline,
+    synopsis: `Phim ${item.name} (${item.origin_name || item.year || ''}). Tác phẩm chọn lọc chất lượng Full HD Vietsub phát trực tiếp chuẩn HLS tại CinemaStream 4K.`,
+    backdropUrl: backdropUrl || posterUrl,
+    posterUrl: posterUrl || backdropUrl,
+    trailerUrl: '',
+    videoStreamUrl: '',
+    year: item.year || options.defaultYear || 2025,
+    rating: options.defaultRating ?? 8.8,
+    matchPercentage: 95,
+    maturityRating: 'PG-13',
+    duration: item.time || '105 phút',
+    quality: '1080P FULL HD',
+    audio: 'DOLBY 5.1',
+    genres: categories,
+    director: 'Đang cập nhật',
+    cast: [{ name: 'Dàn diễn viên chính', role: 'Diễn xuất chính' }],
+    isVietnamese: isVn,
+    streamSource: 'kkphim',
+    ...options.extraFlags,
+  }
+}
+
+async function fetchKKPhimListEndpoint(
+  endpointPath: string,
+  limit: number,
+  mapOptions: Parameters<typeof mapKKPhimListItem>[1]
+): Promise<MovieItem[]> {
+  try {
+    const url = `${SITE_CONFIG.cinema.kkphimApiBaseUrl}${endpointPath}`
+    const res = await fetch(url)
+    if (!res.ok) return []
+
+    const data = await res.json()
+    const items = extractKKPhimItems(data)
+    if (items.length === 0) return []
+
+    return items.slice(0, limit).map((item) => mapKKPhimListItem(item, mapOptions))
+  } catch (err) {
+    console.warn(`[CinemaService]: KKPhim endpoint ${endpointPath} failed:`, err)
+    return []
+  }
+}
+
 /**
  * Fetch Theatrical Movies (Phim Chiếu Rạp) currently playing in Vietnam
  * Integrates KKPhim's dedicated Theatrical release catalog (phim-chieu-rap)
  * with direct .m3u8 streaming capabilities
  */
 export async function fetchTheatricalMovies(): Promise<MovieItem[]> {
-  try {
-    const url = `${SITE_CONFIG.cinema.kkphimApiBaseUrl}/v1/api/danh-sach/phim-chieu-rap?page=1`
-    const res = await fetch(url)
-    if (!res.ok) {
-      throw new Error(`KKPhim Theatrical API returned status ${res.status}`)
+  return fetchKKPhimListEndpoint('/v1/api/danh-sach/phim-chieu-rap?page=1', 15, {
+    idPrefix: 'rap',
+    tagline: 'Phim điện ảnh chiếu rạp mới nhất tại Việt Nam',
+    defaultGenres: ['action', 'drama'],
+    defaultYear: 2026,
+    defaultRating: 9.0,
+    extraFlags: {
+      isTheatrical: true,
+      matchPercentage: 97,
+      director: 'Rạp chiếu toàn quốc',
+    },
+  })
+}
+
+/**
+ * Fetch Single Feature Movies (Phim Lẻ Mới Tuyển Chọn) from KKPhim API
+ */
+export async function fetchKKPhimSingleMovies(page = 1): Promise<MovieItem[]> {
+  return fetchKKPhimListEndpoint(`/v1/api/danh-sach/phim-le?page=${page}&limit=16`, 16, {
+    idPrefix: 'kk-le',
+    tagline: 'Phim lẻ điện ảnh Full HD cập nhật mới từ KKPhim API',
+    defaultGenres: ['action', 'drama'],
+    defaultYear: 2025,
+    defaultRating: 8.7,
+    extraFlags: { isTrending: true },
+  })
+}
+
+/**
+ * Fetch Multi-Episode TV Series (Phim Bộ Hot) from KKPhim API
+ */
+export async function fetchKKPhimSeriesMovies(page = 1): Promise<MovieItem[]> {
+  return fetchKKPhimListEndpoint(`/v1/api/danh-sach/phim-bo?page=${page}&limit=16`, 16, {
+    idPrefix: 'kk-bo',
+    tagline: 'Phim bộ truyền hình dài tập Châu Á & Quốc Tế',
+    defaultGenres: ['drama', 'romance'],
+    defaultYear: 2025,
+    defaultRating: 8.9,
+  })
+}
+
+/**
+ * Fetch Animation & Anime Series/Movies (Hoạt Hình & Anime) from KKPhim API
+ */
+export async function fetchKKPhimAnimeMovies(page = 1): Promise<MovieItem[]> {
+  return fetchKKPhimListEndpoint(`/v1/api/danh-sach/hoat-hinh?page=${page}&limit=16`, 16, {
+    idPrefix: 'kk-anime',
+    tagline: 'Thế giới Anime & Hoạt hình Vietsub cập nhật liên tục',
+    defaultGenres: ['animation', 'adventure', 'action'],
+    defaultYear: 2025,
+    defaultRating: 9.0,
+    extraFlags: { isAnimeTheatrical: true, isTrending: true },
+  })
+}
+
+/**
+ * Search Movies Dynamically via KKPhim Live Search API
+ */
+export async function searchKKPhimMovies(keyword: string): Promise<MovieItem[]> {
+  const clean = keyword.trim()
+  if (clean.length < 2) return []
+  return fetchKKPhimListEndpoint(
+    `/v1/api/tim-kiem?keyword=${encodeURIComponent(clean)}&limit=12`,
+    12,
+    {
+      idPrefix: 'kk-search',
+      tagline: `Kết quả tìm kiếm trực tuyến cho "${clean}"`,
+      defaultGenres: ['action', 'drama'],
+      defaultYear: 2025,
+      defaultRating: 8.6,
     }
-
-    const data = await res.json()
-    const items = extractKKPhimItems(data)
-    if (items.length === 0) {
-      return []
-    }
-
-    return items.slice(0, 15).map((item) => {
-      const rawPoster = item.poster_url?.startsWith('http')
-        ? item.poster_url
-        : `${SITE_CONFIG.cinema.kkphimImageBaseUrl}/${item.poster_url}`
-
-      const rawBackdrop = item.thumb_url?.startsWith('http')
-        ? item.thumb_url
-        : `${SITE_CONFIG.cinema.kkphimImageBaseUrl}/${item.thumb_url}`
-
-      const posterUrl = sanitizeMediaUrl(rawPoster, 'poster')
-      const backdropUrl = sanitizeMediaUrl(rawBackdrop, 'backdrop')
-
-      const isVn = item.country?.some(
-        (c) => c.slug === 'viet-nam' || c.name?.toLowerCase().includes('việt nam')
-      )
-
-      const rawCategories = (item.category || []).map((c) => c.slug || c.name || '')
-      const normalizedCategories = rawCategories.map((c) => normalizeGenreSlug(c)).filter(Boolean)
-      const categories = Array.from(new Set(normalizedCategories.length > 0 ? normalizedCategories : ['action', 'drama']))
-      if (isVn && !categories.includes('theatrical_vn')) {
-        categories.push('theatrical_vn')
-      }
-
-      return {
-        id: `rap-${item.slug}`,
-        slug: item.slug,
-        title: item.name,
-        originTitle: item.origin_name || item.name,
-        tagline: 'Phim điện ảnh chiếu rạp mới nhất tại Việt Nam',
-        synopsis: `Phim chiếu rạp ${item.name} (${item.origin_name || item.year}). Tác phẩm điện ảnh chiếu rạp hấp dẫn với bản đẹp Full HD Vietsub độc quyền tại CinemaStreamHub.`,
-        backdropUrl: backdropUrl || posterUrl,
-        posterUrl,
-        trailerUrl: '',
-        videoStreamUrl: '',
-        year: item.year || 2026,
-        rating: 9.0,
-        matchPercentage: 97,
-        maturityRating: 'PG-13',
-        duration: item.time || '105 phút',
-        quality: '1080P FULL HD',
-        audio: 'DOLBY 5.1',
-        genres: categories,
-        director: 'Rạp chiếu toàn quốc',
-        cast: [{ name: 'Diễn viên điện ảnh', role: 'Diễn xuất chính' }],
-        isTheatrical: true,
-        isVietnamese: isVn,
-        streamSource: 'kkphim',
-      }
-    })
-  } catch (err) {
-    console.warn('[CinemaService]: KKPhim Theatrical fetch failed:', err)
-    return []
-  }
+  )
 }
 
 /**
@@ -375,59 +473,20 @@ export async function fetchTMDbTrendingMovies(): Promise<MovieItem[]> {
  * Fetch Free Vietnamese & Asian Movies from KKPhim API (No API Key Required)
  */
 export async function fetchKKPhimVietnameseMovies(): Promise<MovieItem[]> {
-  try {
-    const url = `${SITE_CONFIG.cinema.kkphimApiBaseUrl}/danh-sach/phim-moi-cap-nhat?page=1`
-    const res = await fetch(url)
-    if (!res.ok) {
-      throw new Error(`KKPhim API returned status ${res.status}`)
-    }
-
-    const data: { status: boolean; items: KKPhimItemDto[] } = await res.json()
-    if (!data.items || data.items.length === 0) {
-      return CINEMA_MOVIES.filter((m) => m.isVietnamese)
-    }
-
-    return data.items.slice(0, 12).map((item) => {
-      const rawPoster = item.poster_url?.startsWith('http')
-        ? item.poster_url
-        : `${SITE_CONFIG.cinema.kkphimImageBaseUrl}/${item.poster_url}`
-
-      const rawBackdrop = item.thumb_url?.startsWith('http')
-        ? item.thumb_url
-        : `${SITE_CONFIG.cinema.kkphimImageBaseUrl}/${item.thumb_url}`
-
-      const posterUrl = sanitizeMediaUrl(rawPoster, 'poster')
-      const backdropUrl = sanitizeMediaUrl(rawBackdrop, 'backdrop')
-
-      return {
-        id: `kk-${item.slug}`,
-        slug: item.slug,
-        title: item.name,
-        originTitle: item.origin_name || item.name,
-        tagline: 'Phát trực tiếp chuẩn HLS qua KKPhim API',
-        synopsis: `Phim ${item.name} (${item.origin_name || item.year}). Thưởng thức với chất lượng cao Full HD và sub Việt trực tiếp trên hệ sinh thái Kietfolio.`,
-        backdropUrl: backdropUrl || posterUrl,
-        posterUrl,
-        trailerUrl: '',
-        videoStreamUrl: '', // Loaded dynamically upon click
-        year: item.year || 2024,
-        rating: 8.8,
-        matchPercentage: 94,
-        maturityRating: 'PG-13',
-        duration: 'Tập mới',
-        quality: '1080P FULL HD',
-        audio: 'STEREO',
-        genres: ['action', 'drama'],
-        director: 'Đang cập nhật',
-        cast: [{ name: 'Diễn viên chính', role: 'Diễn xuất' }],
-        isVietnamese: true,
-        streamSource: 'kkphim',
-      }
-    })
-  } catch (err) {
-    console.warn('[CinemaService]: KKPhim fetch failed, using fallback:', err)
-    return CINEMA_MOVIES.filter((m) => m.isVietnamese)
-  }
+  const items = await fetchKKPhimListEndpoint('/danh-sach/phim-moi-cap-nhat?page=1', 12, {
+    idPrefix: 'kk',
+    tagline: 'Phát trực tiếp chuẩn HLS qua KKPhim API',
+    defaultGenres: ['action', 'drama'],
+    defaultYear: 2024,
+    defaultRating: 8.8,
+    forceVietnamese: true,
+    extraFlags: {
+      matchPercentage: 94,
+      duration: 'Tập mới',
+      audio: 'STEREO',
+    },
+  })
+  return items.length > 0 ? items : CINEMA_MOVIES.filter((m) => m.isVietnamese)
 }
 
 /**

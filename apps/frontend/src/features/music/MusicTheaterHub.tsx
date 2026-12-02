@@ -1,4 +1,4 @@
-import React, { useState } from 'react'
+import React, { useEffect, useState } from 'react'
 import { Film, FolderPlus, Globe, Search } from 'lucide-react'
 import { MusicTheaterProvider } from './context/MusicTheaterContext'
 import { useMusicTheater } from './hooks/useMusicTheater'
@@ -33,10 +33,23 @@ const MusicTheaterShell: React.FC<MusicTheaterHubProps> = ({ onBackToPortfolio }
     completeIntro,
     settings,
     selectedPlaylistId,
+    searchRemoteMusic,
   } = useMusicTheater()
   const { language, toggleLanguage, t } = useMusicI18n()
 
   const [importModalOpen, setImportModalOpen] = useState(false)
+
+  useEffect(() => {
+    const clean = searchQuery.trim()
+    if (clean.length < 2) return
+    const mode =
+      typeof import.meta !== 'undefined' && import.meta.env ? import.meta.env.MODE : 'production'
+    if (mode === 'test') return
+    const timer = window.setTimeout(() => {
+      void searchRemoteMusic(clean)
+    }, 400)
+    return () => window.clearTimeout(timer)
+  }, [searchQuery, searchRemoteMusic])
 
   const themeBackgroundStyle =
     settings.themePreset === 'deep-velvet'
