@@ -1,4 +1,4 @@
-import React, { useState } from 'react'
+import React, { useCallback, useEffect, useMemo, useState } from 'react'
 import {
   X,
   BookOpen,
@@ -12,149 +12,18 @@ import {
   Share2,
   Sparkles,
   Check,
+  Search,
+  RefreshCw,
 } from 'lucide-react'
 import { useLanguage } from '@/hooks'
+import { MANGA_CATALOG } from '../data/comicCatalog'
+import {
+  fetchTrendingComicsApi,
+  searchComicsViaApi,
+  type MangaSeries,
+} from '../services/comicApiService'
 
-export interface MangaSeries {
-  id: string
-  title: string
-  originalTitle: string
-  author: string
-  genre: string[]
-  rating: number
-  status: string
-  coverUrl: string
-  description: string
-  totalChapters: number
-  currentChapter: number
-  chapterTitle: string
-  pages: {
-    pageNumber: number
-    imageUrl: string
-    caption: string
-  }[]
-}
-
-const MANGA_CATALOG: MangaSeries[] = [
-  {
-    id: 'one-piece',
-    title: 'One Piece - Đảo Hải Tặc',
-    originalTitle: 'ONE PIECE (ワンピース)',
-    author: 'Eiichiro Oda',
-    genre: ['Shonen', 'Hành Động', 'Phiêu Lưu', 'Hài Hước'],
-    rating: 4.95,
-    status: 'Đang tiến hành',
-    coverUrl: 'https://images.unsplash.com/photo-1578632767115-351597cf2477?w=600&auto=format&fit=crop&q=80',
-    description:
-      'Hành trình phiêu lưu vĩ đại của Monkey D. Luffy và băng Mũ Rơm trên Đại Hải Trình để tìm kiếm kho báu huyền thoại One Piece và trở thành Vua Hải Tặc.',
-    totalChapters: 1115,
-    currentChapter: 1100,
-    chapterTitle: 'Chương 1100: Kỷ Nguyên Của Những Vị Vua Mới',
-    pages: [
-      {
-        pageNumber: 1,
-        imageUrl: 'https://images.unsplash.com/photo-1607604276583-eef5d076aa5f?w=900&auto=format&fit=crop&q=80',
-        caption: 'Bình minh trên biển cả. Cánh buồm Thousand Sunny lướt trên những con sóng dữ của Tân Thế Giới.',
-      },
-      {
-        pageNumber: 2,
-        imageUrl: 'https://images.unsplash.com/photo-1534447677768-be436bb09401?w=900&auto=format&fit=crop&q=80',
-        caption: 'Luffy đứng trên mũi tàu, nụ cười rạng rỡ đón ngọn gió tự do: "Tất cả mọi người, chuẩn bị tiến lên!"',
-      },
-      {
-        pageNumber: 3,
-        imageUrl: 'https://images.unsplash.com/photo-1518709268805-4e9042af9f23?w=900&auto=format&fit=crop&q=80',
-        caption: 'Hào quang Haki Bá Vương bùng nổ thắp sáng bầu trời đêm, khẳng định ý chí không thể lay chuyển.',
-      },
-    ],
-  },
-  {
-    id: 'solo-leveling',
-    title: 'Solo Leveling - Tôi Thăng Cấp Một Mình',
-    originalTitle: '나 혼자만 레벨업',
-    author: 'Chugong / DUBU (REDICE)',
-    genre: ['Action', 'Fantasy', 'Hầm Ngục', 'Siêu Năng'],
-    rating: 4.98,
-    status: 'Trọn bộ',
-    coverUrl: 'https://images.unsplash.com/photo-1563089145-599997674d42?w=600&auto=format&fit=crop&q=80',
-    description:
-      'Sung Jin-woo từ thợ săn yếu nhất thế giới thức tỉnh hệ thống Quest bí ẩn, một mình đối đầu với hoàng đế bóng tối và bảo vệ nhân loại.',
-    totalChapters: 179,
-    currentChapter: 179,
-    chapterTitle: 'Chương 179: Trận Chiến Hoàng Gia Của Quân Đoàn Bóng Tối',
-    pages: [
-      {
-        pageNumber: 1,
-        imageUrl: 'https://images.unsplash.com/photo-1579783900882-c0d3dad7b119?w=900&auto=format&fit=crop&q=80',
-        caption: 'Cánh cổng S-Rank mở ra giữa bầu trời đêm. Năng lượng ma thuật tràn ngập không gian đô thị.',
-      },
-      {
-        pageNumber: 2,
-        imageUrl: 'https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?w=900&auto=format&fit=crop&q=80',
-        caption: '"ARISE!" — Lời hiệu triệu vang lên, hàng triệu chiến binh bóng tối trỗi dậy từ lòng đất.',
-      },
-      {
-        pageNumber: 3,
-        imageUrl: 'https://images.unsplash.com/photo-1550684848-fac1c5b4e853?w=900&auto=format&fit=crop&q=80',
-        caption: 'Ánh mắt rực sắc xanh huyền bí của Chúa Tể Bóng Tối làm rung chuyển chiều không gian hư vô.',
-      },
-    ],
-  },
-  {
-    id: 'kimetsu-no-yaiba',
-    title: 'Thanh Gươm Diệt Quỷ - Demon Slayer',
-    originalTitle: '鬼滅の刃',
-    author: 'Koyoharu Gotouge',
-    genre: ['Shonen', 'Kiếm Hiệp', 'Siêu Nhiên', 'Cảm Động'],
-    rating: 4.92,
-    status: 'Trọn bộ',
-    coverUrl: 'https://images.unsplash.com/photo-1569701813229-33284b643e3c?w=600&auto=format&fit=crop&q=80',
-    description:
-      'Tanjiro Kamado dấn thân vào con đường diệt quỷ đầy gian nan để tìm phương thuốc giải lời nguyền cho em gái Nezuko và trả thù cho gia đình.',
-    totalChapters: 205,
-    currentChapter: 200,
-    chapterTitle: 'Chương 200: Khát Vọng Ngày Bình Minh',
-    pages: [
-      {
-        pageNumber: 1,
-        imageUrl: 'https://images.unsplash.com/photo-1518709268805-4e9042af9f23?w=900&auto=format&fit=crop&q=80',
-        caption: 'Ánh rạng đông đầu tiên xuyên qua làn sương tuyết. Nhật Luân Kiếm rực đỏ hơi thở Mặt Trời.',
-      },
-      {
-        pageNumber: 2,
-        imageUrl: 'https://images.unsplash.com/photo-1509198397868-475647b2a1e5?w=900&auto=format&fit=crop&q=80',
-        caption: 'Nezuko đưa bàn tay ấm áp nắm lấy anh trai. Lời nguyền ngàn năm chính thức tan biến.',
-      },
-    ],
-  },
-  {
-    id: 'doraemon',
-    title: 'Doraemon - Chú Mèo Máy Đến Từ Tương Lai',
-    originalTitle: 'ドラえもん',
-    author: 'Fujiko F. Fujio',
-    genre: ['Khoa Học Viễn Tưởng', 'Thiếu Nhi', 'Hài Hước', 'Tình Bạn'],
-    rating: 4.99,
-    status: 'Kinh điển',
-    coverUrl: 'https://images.unsplash.com/photo-1534447677768-be436bb09401?w=600&auto=format&fit=crop&q=80',
-    description:
-      'Những chuyến phiêu lưu kỳ thú vượt thời gian và không gian của nhóm bạn Nobita cùng chú mèo máy thông minh Doraemon và chiếc túi thần kỳ.',
-    totalChapters: 821,
-    currentChapter: 120,
-    chapterTitle: 'Chương Đặc Biệt: Cỗ Máy Thời Gian & Chuyến Thám Hiểm Đáy Biển',
-    pages: [
-      {
-        pageNumber: 1,
-        imageUrl: 'https://images.unsplash.com/photo-1544551763-46a013bb70d5?w=900&auto=format&fit=crop&q=80',
-        caption: 'Cánh cửa thần kỳ mở ra đáy đại dương lung linh huyền ảo với những rạn san hô phát sáng.',
-      },
-      {
-        pageNumber: 2,
-        imageUrl: 'https://images.unsplash.com/photo-1518709268805-4e9042af9f23?w=900&auto=format&fit=crop&q=80',
-        caption: 'Nobita và Doraemon mỉm cười: "Tình bạn là chuyến phiêu lưu đẹp nhất mà chúng ta từng có."',
-      },
-    ],
-  },
-]
+export type { MangaSeries } from '../services/comicApiService'
 
 interface ComicReadingModalProps {
   isOpen: boolean
@@ -174,11 +43,85 @@ export const ComicReadingModal: React.FC<ComicReadingModalProps> = ({
   const [isFullscreen, setIsFullscreen] = useState(false)
   const [isBookmarked, setIsBookmarked] = useState(false)
   const [showCopied, setShowCopied] = useState(false)
+  const [apiSeries, setApiSeries] = useState<MangaSeries[]>([])
+  const [searchQuery, setSearchQuery] = useState('')
+  const [isSyncingComics, setIsSyncingComics] = useState(false)
+
+  const mergeComics = useCallback((incoming: MangaSeries[]) => {
+    if (incoming.length === 0) return
+    setApiSeries((prev) => {
+      const merged = new Map<string, MangaSeries>()
+      const seenTitles = new Set(MANGA_CATALOG.map((m) => m.title.toLowerCase()))
+      for (const item of [...prev, ...incoming]) {
+        const key = item.title.toLowerCase()
+        if (!seenTitles.has(key) && !merged.has(item.id)) {
+          merged.set(item.id, item)
+          seenTitles.add(key)
+        }
+      }
+      return Array.from(merged.values())
+    })
+  }, [])
+
+  const syncComicsFromApi = useCallback(async () => {
+    setIsSyncingComics(true)
+    try {
+      const results = await fetchTrendingComicsApi(16)
+      mergeComics(results)
+    } finally {
+      setIsSyncingComics(false)
+    }
+  }, [mergeComics])
+
+  const handleComicSearch = useCallback(
+    async (event: React.FormEvent) => {
+      event.preventDefault()
+      const clean = searchQuery.trim()
+      if (clean.length < 2) return
+      setIsSyncingComics(true)
+      try {
+        const results = await searchComicsViaApi(clean, 10)
+        mergeComics(results)
+        if (results.length > 0) {
+          const matchedCurated = MANGA_CATALOG.find(
+            (m) => m.title.toLowerCase().includes(clean.toLowerCase())
+          )
+          setSelectedSeriesId(matchedCurated?.id || results[0].id)
+          setCurrentPageIndex(0)
+        }
+      } finally {
+        setIsSyncingComics(false)
+      }
+    },
+    [mergeComics, searchQuery]
+  )
+
+  useEffect(() => {
+    const mode =
+      typeof import.meta !== 'undefined' && import.meta.env ? import.meta.env.MODE : 'production'
+    if (mode === 'test' || !isOpen) return
+    void syncComicsFromApi()
+  }, [isOpen, syncComicsFromApi])
+
+  const combinedCatalog = useMemo(() => [...MANGA_CATALOG, ...apiSeries], [apiSeries])
+
+  const filteredCatalog = useMemo(() => {
+    const clean = searchQuery.trim().toLowerCase()
+    if (!clean) return combinedCatalog
+    const filtered = combinedCatalog.filter(
+      (item) =>
+        item.title.toLowerCase().includes(clean) ||
+        item.originalTitle.toLowerCase().includes(clean) ||
+        item.author.toLowerCase().includes(clean) ||
+        item.genre.some((g) => g.toLowerCase().includes(clean))
+    )
+    return filtered.length > 0 ? filtered : combinedCatalog
+  }, [combinedCatalog, searchQuery])
 
   if (!isOpen) return null
 
   const currentSeries =
-    MANGA_CATALOG.find((m) => m.id === selectedSeriesId) || MANGA_CATALOG[0]
+    combinedCatalog.find((m) => m.id === selectedSeriesId) || combinedCatalog[0]
   const currentPage = currentSeries.pages[currentPageIndex] || currentSeries.pages[0]
 
   const handleNextPage = () => {
@@ -309,12 +252,40 @@ export const ComicReadingModal: React.FC<ComicReadingModalProps> = ({
         {/* Main Body: Series Switcher Sidebar + Interactive Reader Canvas */}
         <div className="flex-1 flex flex-col md:flex-row min-h-0 overflow-hidden">
           {/* Left Shelf: Series Selector */}
-          <aside className="w-full md:w-64 border-b md:border-b-0 md:border-r border-[#172847] bg-[#070e1c] p-3 overflow-y-auto shrink-0 flex md:flex-col gap-2">
-            <div className="text-[11px] text-[#64748b] uppercase tracking-wider font-bold px-2 py-1 hidden md:block">
-              {language === 'vi' ? 'DANH MỤC TRUYỆN HOT' : 'FEATURED MANGA'}
+          <aside className="w-full md:w-72 border-b md:border-b-0 md:border-r border-[#172847] bg-[#070e1c] p-3 overflow-y-auto shrink-0 flex md:flex-col gap-2">
+            <div className="flex items-center justify-between gap-2 px-1 py-1 shrink-0">
+              <span className="text-[11px] text-[#64748b] uppercase tracking-wider font-bold">
+                {language === 'vi'
+                  ? `DANH MỤC TRUYỆN HOT (${filteredCatalog.length})`
+                  : `FEATURED MANGA (${filteredCatalog.length})`}
+              </span>
+              <button
+                type="button"
+                onClick={() => void syncComicsFromApi()}
+                disabled={isSyncingComics}
+                className="inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-[#0e1b33] hover:bg-[#172c54] border border-[#172847] text-[10px] text-[#00d2ff] cursor-pointer disabled:opacity-50"
+                title={language === 'vi' ? 'Đồng bộ truyện từ AniList API' : 'Sync AniList API'}
+              >
+                <RefreshCw className={`w-3 h-3 ${isSyncingComics ? 'animate-spin' : ''}`} />
+                <span className="hidden md:inline">{language === 'vi' ? 'API' : 'Sync'}</span>
+              </button>
             </div>
 
-            {MANGA_CATALOG.map((series) => {
+            <form onSubmit={handleComicSearch} className="hidden md:flex items-center gap-1.5 px-1 pb-1">
+              <div className="relative flex-1">
+                <Search className="w-3.5 h-3.5 text-[#64748b] absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+                <input
+                  type="text"
+                  value={searchQuery}
+                  onChange={(e) => setSearchQuery(e.target.value)}
+                  placeholder={language === 'vi' ? 'Tìm truyện AniList...' : 'Search AniList manga...'}
+                  aria-label="Tìm kiếm truyện tranh"
+                  className="w-full pl-8 pr-2.5 py-1.5 rounded-lg bg-[#0d182d] border border-[#172847] focus:border-[#00d2ff]/60 focus:outline-none text-[11px] text-[#f1f5f9] placeholder:text-[#64748b]"
+                />
+              </div>
+            </form>
+
+            {filteredCatalog.map((series) => {
               const isSelected = series.id === selectedSeriesId
               return (
                 <button

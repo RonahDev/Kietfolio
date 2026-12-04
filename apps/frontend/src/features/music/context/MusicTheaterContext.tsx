@@ -9,6 +9,7 @@ import {
 } from '../data/musicCatalog'
 import { parseImportedAudioFile } from '../services/audioMetadataParser'
 import {
+  fetchGlobalTopSongsApi,
   fetchTrendingVpopApi,
   fetchVietnamTopSongsApi,
   searchMusicViaApi,
@@ -239,13 +240,15 @@ export const MusicTheaterProvider: React.FC<{ children: React.ReactNode }> = ({ 
   const syncMusicFromApi = useCallback(async () => {
     setIsSyncingMusicApi(true)
     try {
-      const [topRes, vpopRes] = await Promise.allSettled([
+      const [topRes, vpopRes, globalRes] = await Promise.allSettled([
         fetchVietnamTopSongsApi(20),
         fetchTrendingVpopApi(),
+        fetchGlobalTopSongsApi(15),
       ])
       const collected: MusicTrack[] = []
       if (topRes.status === 'fulfilled') collected.push(...topRes.value)
       if (vpopRes.status === 'fulfilled') collected.push(...vpopRes.value)
+      if (globalRes.status === 'fulfilled') collected.push(...globalRes.value)
       mergeApiTracks(collected)
     } catch {
       // Non-fatal remote sync failure; curated tracks remain playable

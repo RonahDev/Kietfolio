@@ -131,13 +131,17 @@ export async function searchMusicViaApi(
   }
 }
 
-/**
- * Fetch Vietnam Top Songs live chart from Apple iTunes RSS API
- */
-export async function fetchVietnamTopSongsApi(limit = 20): Promise<MusicTrack[]> {
+async function fetchItunesRssChart(
+  countryCode: string,
+  limit: number,
+  defaultGenre: string,
+  defaultAlbum: string,
+  badgeSuffix: string,
+  idPrefix: string
+): Promise<MusicTrack[]> {
   try {
     const safeLimit = Math.max(5, Math.min(50, limit))
-    const url = `https://itunes.apple.com/vn/rss/topsongs/limit=${safeLimit}/json`
+    const url = `https://itunes.apple.com/${countryCode}/rss/topsongs/limit=${safeLimit}/json`
     const res = await fetch(url)
     if (!res.ok) return []
 
@@ -160,20 +164,20 @@ export async function fetchVietnamTopSongsApi(limit = 20): Promise<MusicTrack[]>
         (l) => l.attributes?.['im:assetType'] === 'preview' || l.attributes?.rel === 'enclosure'
       )?.attributes?.href
 
-      const genre = entry.category?.attributes?.label || 'V-Pop Charts'
+      const genre = entry.category?.attributes?.label || defaultGenre
 
       tracks.push({
-        id: `itunes_top_${id}`,
+        id: `${idPrefix}_${id}`,
         title,
         artist,
-        album: entry['im:collection']?.['im:name']?.label?.trim() || 'Vietnam Top Charts',
+        album: entry['im:collection']?.['im:name']?.label?.trim() || defaultAlbum,
         genre,
         duration: 215,
         format: previewLink ? 'm4a' : 'synth-wav',
         sourceType: 'curated',
         audioUrl: previewLink || undefined,
         synthPresetId: inferSynthPreset(genre, artist),
-        movementLabel: `Top #${index + 1} Vietnam Chart`,
+        movementLabel: `Top #${index + 1} ${badgeSuffix}`,
         artworkUrl: upgradeItunesArtworkUrl(bestImage, title, artist),
         addedAt: now - index * 60_000,
         playCount: Math.max(100, 1500 - index * 45),
@@ -182,9 +186,37 @@ export async function fetchVietnamTopSongsApi(limit = 20): Promise<MusicTrack[]>
 
     return tracks
   } catch (err) {
-    console.warn('[MusicApiService]: Vietnam Top Songs RSS fetch failed:', err)
+    console.warn(`[MusicApiService]: iTunes RSS fetch failed (${countryCode}):`, err)
     return []
   }
+}
+
+/**
+ * Fetch Vietnam Top Songs live chart from Apple iTunes RSS API
+ */
+export async function fetchVietnamTopSongsApi(limit = 20): Promise<MusicTrack[]> {
+  return fetchItunesRssChart(
+    'vn',
+    limit,
+    'V-Pop Charts',
+    'Vietnam Top Charts',
+    'Vietnam Chart',
+    'itunes_top'
+  )
+}
+
+/**
+ * Fetch Global / US Top Songs live chart from Apple iTunes RSS API
+ */
+export async function fetchGlobalTopSongsApi(limit = 15): Promise<MusicTrack[]> {
+  return fetchItunesRssChart(
+    'us',
+    limit,
+    'Global Pop / Charts',
+    'Global Top Charts',
+    'Global Chart',
+    'itunes_global_top'
+  )
 }
 
 /**

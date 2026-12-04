@@ -239,8 +239,8 @@ export const EntertainmentHubSection: React.FC = () => {
               {/* Description */}
               <p className="text-xs sm:text-sm text-[#cbd5e1] leading-relaxed">
                 {language === 'vi'
-                  ? 'Thư viện đọc truyện tranh Manga & Webtoon tích hợp trực tiếp. Đọc One Piece, Solo Leveling, Doraemon, Kimetsu no Yaiba với chế độ cuộn dọc cinematic, thu phóng HD và lưu bookmark yêu thích.'
-                  : 'Integrated Manga & Webtoon reading lounge. Enjoy One Piece, Solo Leveling, Doraemon, Demon Slayer with vertical webtoon scroll, HD zoom, and bookmarks.'}
+                  ? 'Thư viện đọc truyện tranh Manga & Webtoon 17+ siêu phẩm đồng bộ AniList API. Đọc One Piece, Solo Leveling, Chainsaw Man, Jujutsu Kaisen, Berserk, Doraemon với thu phóng HD và bookmark.'
+                  : 'Integrated 17+ Manga & Webtoon lounge synced via AniList API. Enjoy One Piece, Solo Leveling, Chainsaw Man, Jujutsu Kaisen, Berserk, and Doraemon with HD zoom and bookmarks.'}
               </p>
 
               {/* Feature Pills */}

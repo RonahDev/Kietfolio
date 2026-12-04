@@ -8,6 +8,7 @@ import {
   CURATED_TRACKS,
 } from '../data/musicCatalog'
 import {
+  fetchGlobalTopSongsApi,
   fetchVietnamTopSongsApi,
   fetchTrendingVpopApi,
   normalizeItunesSearchItem,
@@ -35,8 +36,8 @@ describe('Music API Service & Enriched V-Pop Catalog Verification', () => {
     vi.restoreAllMocks()
   })
 
-  it('audits CURATED_TRACKS for uniqueness, valid metadata, V-Pop hits, and playable iTunes .m4a streams', () => {
-    expect(CURATED_TRACKS.length).toBeGreaterThanOrEqual(35)
+  it('audits CURATED_TRACKS for uniqueness, valid metadata, V-Pop, Rap Viet, Global hits, and playable iTunes .m4a streams', () => {
+    expect(CURATED_TRACKS.length).toBeGreaterThanOrEqual(65)
     expect(CURATED_TRACKS[0].id).toBe('curated_nocturne_eb')
 
     const seenIds = new Set<string>()
@@ -55,10 +56,10 @@ describe('Music API Service & Enriched V-Pop Catalog Verification', () => {
       }
     }
 
-    expect(m4aStreamCount).toBeGreaterThanOrEqual(18)
-    expect(CURATED_ALBUMS.length).toBeGreaterThanOrEqual(8)
-    expect(CURATED_ARTISTS.length).toBeGreaterThanOrEqual(15)
-    expect(CURATED_CATEGORIES.length).toBeGreaterThanOrEqual(7)
+    expect(m4aStreamCount).toBeGreaterThanOrEqual(40)
+    expect(CURATED_ALBUMS.length).toBeGreaterThanOrEqual(10)
+    expect(CURATED_ARTISTS.length).toBeGreaterThanOrEqual(20)
+    expect(CURATED_CATEGORIES.length).toBeGreaterThanOrEqual(9)
   })
 
   it('normalizes iTunes search items and upgrades artwork URL to 600x600bb', () => {
@@ -220,9 +221,14 @@ describe('Music API Service & Enriched V-Pop Catalog Verification', () => {
 
     expect(result.current.allTracks.some((t) => t.title === 'API Searched Song')).toBe(true)
 
-    // Verify fetchTrendingVpopApi executes cleanly
-    const vpopBatch = await fetchTrendingVpopApi()
+    // Verify fetchTrendingVpopApi and fetchGlobalTopSongsApi execute cleanly
+    const [vpopBatch, globalBatch] = await Promise.all([
+      fetchTrendingVpopApi(),
+      fetchGlobalTopSongsApi(10),
+    ])
     expect(Array.isArray(vpopBatch)).toBe(true)
+    expect(Array.isArray(globalBatch)).toBe(true)
+    expect(globalBatch[0]?.id).toMatch(/^itunes_global_top_/)
 
     // Verify resilient synth fallback when audio.play rejects on external audioUrl
     const playSpy = vi
