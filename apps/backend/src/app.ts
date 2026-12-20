@@ -13,6 +13,8 @@ import { requestContextMiddleware, idempotencyMiddleware } from './resilience'
 
 export const app = express()
 
+app.set('trust proxy', config.trustProxyHops)
+
 // 1. Enterprise Resilience: Concurrency Overload & Lag Backpressure Guard
 app.use(overloadProtectionMiddleware)
 
@@ -31,13 +33,9 @@ app.use(
 )
 
 // SECURITY: Whitelist specific origins instead of allowing all
-const allowedOrigins = [
-  config.corsOrigin,
-  'https://ronahdev.github.io',
-  'http://localhost:5173',
-  'http://localhost:5174',
-  'http://localhost:3000',
-].filter(Boolean) as string[]
+const allowedOrigins = config.env === 'production'
+  ? [config.corsOrigin].filter(Boolean)
+  : [config.corsOrigin, 'https://ronahdev.github.io', 'http://localhost:5173', 'http://localhost:5174', 'http://localhost:3000'].filter(Boolean)
 
 app.use(
   cors({

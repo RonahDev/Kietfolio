@@ -2,6 +2,7 @@ import { Request, Response } from 'express'
 import { testDbConnection } from '../db/pool'
 import { taskQueue } from '../resilience/taskQueue'
 import { inMemoryCache } from '../resilience/inMemoryCache'
+import { config } from '../config/env'
 
 export class HealthController {
   public static async getHealth(_req: Request, res: Response): Promise<void> {
@@ -10,7 +11,7 @@ export class HealthController {
     const queueMetrics = taskQueue.getMetrics()
     const cacheMetrics = inMemoryCache.getTelemetry()
 
-    res.status(200).json({
+    res.status(config.env === 'production' && !isDbConnected ? 503 : 200).json({
       status: 'operational',
       system: 'Kietfolio Core Backend Matrix',
       timestamp: new Date().toISOString(),

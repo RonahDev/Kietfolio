@@ -2,8 +2,9 @@ import { Response, NextFunction } from 'express'
 import jwt from 'jsonwebtoken'
 import { config } from '../config/env'
 import { AuthenticatedRequest, UserPayload } from '../types'
+import { pool } from '../db/pool'
 
-export function verifyToken(req: AuthenticatedRequest, res: Response, next: NextFunction): void {
+export async function verifyToken(req: AuthenticatedRequest, res: Response, next: NextFunction): Promise<void> {
   const authHeader = req.headers.authorization
   if (!authHeader || !authHeader.startsWith('Bearer ')) {
     res.status(401).json({ success: false, error: 'Authorization header missing or invalid format' })
@@ -14,15 +15,30 @@ export function verifyToken(req: AuthenticatedRequest, res: Response, next: Next
   try {
     const decoded = jwt.verify(token, config.jwt.secret) as UserPayload
 
-    // Check VIP expiration timestamp in token
-    if (decoded.role === 'vip' && decoded.vipExpiresAt) {
-      const expiry = new Date(decoded.vipExpiresAt)
+    const fresh = await pool.query(
+      `SELECT id, email, display_name, photo_url, role, status, provider, vip_expires_at FROM users WHERE id = $1`,
+      [decoded.uid]
+    )
+    const row = fresh.rows[0]
+    if (!row || row.status !== 'active') {
+      res.status(401).json({ success: false, error: 'Account is unavailable' })
+      return
+    }
+    const currentUser: UserPayload = {
+      uid: row.id, email: row.email, displayName: row.display_name, photoURL: row.photo_url,
+      role: row.role, status: row.status, provider: row.provider,
+      vipExpiresAt: row.vip_expires_at ? new Date(row.vip_expires_at).toISOString() : null,
+    }
+
+    // Check live VIP expiration timestamp from the database.
+    if (currentUser.role === 'vip' && currentUser.vipExpiresAt) {
+      const expiry = new Date(currentUser.vipExpiresAt)
       if (expiry.getTime() < Date.now()) {
-        decoded.role = 'user'
+        currentUser.role = 'user'
       }
     }
 
-    req.user = decoded
+    req.user = currentUser
     next()
   } catch {
     res.status(401).json({ success: false, error: 'Invalid or expired token' })

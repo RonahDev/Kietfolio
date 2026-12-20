@@ -46,9 +46,17 @@ export async function seedCompleteDatabase(): Promise<void> {
     // -------------------------------------------------------------------------
     // 2. USERS (3-TIER: Super Admin, Admin, VIP, Regular Member)
     // -------------------------------------------------------------------------
-    const adminHash = await bcrypt.hash('SecretAdminKey@2005', 10)
-    const vipHash = await bcrypt.hash('VipSecret@2026', 10)
-    const userHash = await bcrypt.hash('UserSecret@2026', 10)
+    const seedPasswords = {
+      admin: process.env.SEED_ADMIN_PASSWORD,
+      vip: process.env.SEED_VIP_PASSWORD,
+      user: process.env.SEED_USER_PASSWORD,
+    }
+    if (Object.values(seedPasswords).some((password) => !password || password.length < 20)) {
+      throw new Error('Database seeding requires unique SEED_ADMIN_PASSWORD, SEED_VIP_PASSWORD, and SEED_USER_PASSWORD values of at least 20 characters.')
+    }
+    const adminHash = await bcrypt.hash(seedPasswords.admin!, 12)
+    const vipHash = await bcrypt.hash(seedPasswords.vip!, 12)
+    const userHash = await bcrypt.hash(seedPasswords.user!, 12)
 
     const oneYearFromNow = new Date()
     oneYearFromNow.setFullYear(oneYearFromNow.getFullYear() + 1)

@@ -665,7 +665,7 @@ Hệ thống cung cấp 2 gói hội viên linh hoạt (**Theo tháng** hoặc *
 
 2. 💳 **Cách Nâng Cấp Tức Thì**:
    - Quét mã **VietQR** hoặc **MoMo** tự động trong cửa sổ Nâng cấp VIP.
-   - Nhập mã ưu đãi: \`FOUNDER\`, \`KIETVIP2025\`, \`CYBERVIP\` để nhận ưu đãi kích hoạt đặc biệt!`,
+   - Quyền VIP chỉ được kích hoạt sau khi máy chủ xác nhận thanh toán thành công.`,
     responseEn: `👑 **VIP Membership Privileges & Technical Advantages:**
 
 Choose between flexible Monthly or Lifetime VIP access:
@@ -679,7 +679,7 @@ Choose between flexible Monthly or Lifetime VIP access:
 
 2. 💳 **Instant Activation**:
    - Scan automated VietQR or MoMo codes directly in the VIP modal.
-   - Enter promo codes: \`FOUNDER\`, \`KIETVIP2025\`, or \`CYBERVIP\` for special discounts!`,
+   - VIP access activates only after the server confirms payment.`,
     actionLink: {
       labelVi: 'Mở Cửa Sổ Nâng Cấp VIP',
       labelEn: 'Open VIP Upgrade Modal',

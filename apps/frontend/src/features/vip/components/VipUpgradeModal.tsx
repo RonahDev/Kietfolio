@@ -9,7 +9,6 @@ import {
   Sparkles,
   Copy,
   Check,
-  Zap,
   ArrowRight,
   Flame,
   Award,
@@ -22,7 +21,7 @@ import {
 } from 'lucide-react'
 
 export const VipUpgradeModal: React.FC = () => {
-  const { user, isVip, isAdmin, isVipModalOpen, closeVipModal, upgradeToVip, openAuthModal } = useAuth()
+  const { user, isVip, isAdmin, isVipModalOpen, closeVipModal, openAuthModal } = useAuth()
   const { language } = useLanguage()
   const { triggerWhaleCinematic } = useWhaleCinematic()
 
@@ -31,10 +30,9 @@ export const VipUpgradeModal: React.FC = () => {
   const [promoCode, setPromoCode] = useState<string>('')
   const [codeError, setCodeError] = useState<string | null>(null)
   const [isCopied, setIsCopied] = useState<string | null>(null)
-  const [isUpgrading, setIsUpgrading] = useState<boolean>(false)
   const [isVnpayLoading, setIsVnpayLoading] = useState<boolean>(false)
   const [vnpayError, setVnpayError] = useState<string | null>(null)
-  const [upgradeSuccess, setUpgradeSuccess] = useState<boolean>(false)
+  const [upgradeSuccess] = useState<boolean>(false)
 
   if (!isVipModalOpen) return null
 
@@ -103,29 +101,14 @@ export const VipUpgradeModal: React.FC = () => {
 
   // 2. Demo Instant 1-Click Activation
   const handleInstantActivation = async () => {
-    if (!user) {
-      openAuthModal('signin')
-      return
-    }
-    setIsUpgrading(true)
-    await upgradeToVip(selectedPlan)
-    setIsUpgrading(false)
-    setUpgradeSuccess(true)
-    triggerWhaleCinematic()
+    setVnpayError('VIP access is granted only after server-confirmed payment.')
   }
 
   // 3. Promo / Gift Code Activation
   const handlePromoSubmit = (e: React.FormEvent) => {
     e.preventDefault()
     setCodeError(null)
-    const validCodes = SITE_CONFIG.vip.promoCodes
-    const cleaned = promoCode.trim().toUpperCase()
-
-    if (validCodes.includes(cleaned)) {
-      handleInstantActivation()
-    } else {
-      setCodeError(`Mã ưu đãi không hợp lệ. Hãy thử: ${validCodes.slice(0, 2).join(' hoặc ')}`)
-    }
+    setCodeError('Promo codes require server verification.')
   }
 
   return (
@@ -684,7 +667,7 @@ export const VipUpgradeModal: React.FC = () => {
                       type="text"
                       value={promoCode}
                       onChange={(e) => setPromoCode(e.target.value)}
-                      placeholder="VD: KIETVIP2025 hoặc CYBERVIP..."
+                      placeholder="Mã ưu đãi do hệ thống cấp"
                       className="flex-1 px-3.5 py-2.5 rounded-lg bg-[#0a1224] border border-[#172847] text-white text-xs font-mono uppercase tracking-wider focus:outline-none focus:border-amber-400"
                     />
                     <button
@@ -698,36 +681,13 @@ export const VipUpgradeModal: React.FC = () => {
                     <p className="text-[11px] text-red-400 mt-1.5">{codeError}</p>
                   )}
                   <p className="text-[10px] text-[#64748b] mt-2">
-                    Mã ưu đãi đối tác: <strong className="text-amber-300">{SITE_CONFIG.vip.promoCodes[0] || 'KIETVIP2025'}</strong> hoặc <strong className="text-amber-300">{SITE_CONFIG.vip.promoCodes[1] || 'CYBERVIP'}</strong>
+                    Mã ưu đãi được máy chủ xác minh trước khi áp dụng.
                   </p>
                 </div>
               </form>
             )}
           </div>
 
-          {/* Quick 1-Click Sandbox Demo Activation */}
-          <div className="p-4 rounded-xl bg-gradient-to-r from-amber-500/10 via-[#0c182e] to-amber-500/10 border border-amber-500/40 flex flex-col sm:flex-row items-center justify-between gap-4">
-            <div className="space-y-1 text-center sm:text-left">
-              <div className="text-xs font-bold text-amber-300 flex items-center justify-center sm:justify-start gap-1.5">
-                <Zap className="w-4 h-4 text-amber-400 animate-pulse" />
-                <span>CHẾ ĐỘ THỬ NGHIỆM VIP TỨC THÌ (DEMO ACTIVATION)</span>
-              </div>
-              <p className="text-[11px] text-[#94a3b8]">
-                Bấm nút dưới đây để kích hoạt và thử nghiệm ngay mọi đặc quyền VIP trên website mà không cần thanh toán thực tế!
-              </p>
-            </div>
-
-            <button
-              type="button"
-              disabled={isUpgrading}
-              onClick={handleInstantActivation}
-              className="w-full sm:w-auto px-5 py-2.5 rounded-lg bg-gradient-to-r from-amber-400 to-amber-500 hover:from-amber-300 hover:to-amber-400 text-[#050a14] font-bold text-xs flex items-center justify-center gap-2 cursor-pointer shadow-[0_0_20px_rgba(245,158,11,0.35)] transition-all shrink-0"
-            >
-              <Crown className="w-4 h-4" />
-              <span>{isUpgrading ? 'ĐANG KÍCH HOẠT...' : 'KÍCH HOẠT THỬ NGHIỆM (1-CLICK)'}</span>
-              <ArrowRight className="w-3.5 h-3.5" />
-            </button>
-          </div>
         </div>
 
         {/* Modal Footer */}

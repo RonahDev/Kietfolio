@@ -7,10 +7,9 @@ export class PaymentController {
     try {
       const { amount, donorName, donorMessage, orderType, bankCode, language } = req.body
 
-      const rawIp = (req.headers['x-forwarded-for'] as string) || req.socket.remoteAddress || '127.0.0.1'
-      const clientIp = rawIp.split(',')[0].trim()
+      const clientIp = req.ip || req.socket.remoteAddress || '127.0.0.1'
 
-      const userUid = req.user?.uid || req.body.userUid || undefined
+      const userUid = req.user?.uid
 
       const result = await VnpayService.createPaymentUrl(
         {
@@ -34,7 +33,7 @@ export class PaymentController {
   public static async createVipPayment(req: AuthenticatedRequest, res: Response, next: NextFunction): Promise<void> {
     try {
       const { plan, bankCode, language } = req.body
-      const userUid = req.user?.uid || req.body.userUid
+      const userUid = req.user?.uid
 
       if (!userUid) {
         res.status(401).json({ success: false, error: 'Yêu cầu đăng nhập tài khoản trước khi nạp VIP' })
@@ -52,8 +51,7 @@ export class PaymentController {
       const amount = planPrices[normalizedPlan] || 99000
       const donorName = req.user?.displayName || req.body.donorName || 'Hội viên VIP'
 
-      const rawIp = (req.headers['x-forwarded-for'] as string) || req.socket.remoteAddress || '127.0.0.1'
-      const clientIp = rawIp.split(',')[0].trim()
+      const clientIp = req.ip || req.socket.remoteAddress || '127.0.0.1'
 
       const result = await VnpayService.createPaymentUrl(
         {

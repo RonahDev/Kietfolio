@@ -73,29 +73,31 @@ export const paymentApi = {
    */
   async createVipPaymentUrl(
     plan: VipPlanTier,
-    user: { uid?: string; email?: string | null; displayName?: string | null }
+    _user: { uid?: string; email?: string | null; displayName?: string | null }
   ): Promise<{ paymentUrl: string; orderId: string }> {
-    const planPrices: Record<VipPlanTier, number> = {
-      monthly: SITE_CONFIG.vip.priceMonthly || 99000,
-      quarterly: SITE_CONFIG.vip.priceQuarterly || 249000,
-      annual: SITE_CONFIG.vip.priceAnnual || 699000,
-      lifetime: SITE_CONFIG.vip.priceLifetime || 499000,
+    const baseUrl = (SITE_CONFIG.apiBaseUrl || '/api').replace(/\/$/, '')
+    const jwtToken = typeof localStorage !== 'undefined'
+      ? localStorage.getItem(SITE_CONFIG.storageKeys.jwtToken)
+      : null
+    if (!jwtToken) throw new Error('Please sign in again before purchasing VIP.')
+
+    const response = await fetch(`${baseUrl}/payment/vip/create-payment`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${jwtToken}`,
+      },
+      body: JSON.stringify({ plan, bankCode: 'VNPAYQR', language: 'vn' }),
+    })
+
+    if (!response.ok) {
+      const err = await response.json().catch(() => ({}))
+      throw new Error(err.error || `HTTP ${response.status}: Failed to create VIP payment`)
     }
 
-    const amount = planPrices[plan] || 99000
-    const donorName = user.displayName || user.email?.split('@')[0] || 'Hội viên VIP'
-
-    return this.createPaymentUrl({
-      amount,
-      donorName,
-      donorMessage: `Nạp VIP (${plan.toUpperCase()}) cho tài khoản ${user.email || ''}`,
-      orderType: `vip_${plan}`,
-      userUid: user.uid,
-      bankCode: 'VNPAYQR',
-      language: 'vn',
-    })
+    const json = await response.json()
+    return json.data
   },
-
   /**
    * Verifies payment result when redirected back from VNPay
    */

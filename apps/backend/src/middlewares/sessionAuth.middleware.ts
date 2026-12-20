@@ -61,6 +61,14 @@ export async function sessionAuth(
       return
     }
 
+    const adminRoles = ['super_admin', 'admin', 'content_manager', 'moderator', 'analyst']
+    const currentRole = session.user.userRoles[0]?.roleId || session.user.role || 'user'
+    if (session.user.status !== 'active' || !adminRoles.includes(currentRole)) {
+      await prisma.adminSession.updateMany({ where: { id: session.id }, data: { revokedAt: new Date() } })
+      res.status(401).json({ success: false, error: 'Administrative access has been revoked.' })
+      return
+    }
+
     // 3. Absolute expiration check
     const now = new Date()
     if (session.expiresAt <= now) {
@@ -101,8 +109,7 @@ export async function sessionAuth(
       })
 
     // 6. Aggregate user role and granular permissions
-    const primaryRole =
-      session.user.userRoles[0]?.roleId || session.user.role || 'user'
+    const primaryRole = currentRole
     const permissionsSet = new Set<string>()
 
     for (const ur of session.user.userRoles) {

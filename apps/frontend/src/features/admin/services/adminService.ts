@@ -82,102 +82,11 @@ export const adminService = {
   // AUTHENTICATION & SESSION MANAGEMENT
   // ---------------------------------------------------------------------------
   async login(email: string, password: string): Promise<AdminUser> {
-    const trimmedEmail = email.trim().toLowerCase()
-    const trimmedPass = password.trim()
-    const isMasterAuthorized =
-      trimmedEmail === SITE_CONFIG.admin.email.toLowerCase() ||
-      SITE_CONFIG.admin.additionalEmails.map((e) => e.toLowerCase()).includes(trimmedEmail)
-
-    const MASTER_PASSWORDS = [
-      SITE_CONFIG.admin.defaultPassword,
-      'SecretAdminKey@2005',
-      'secretadminkey@2005',
-      'admin123456',
-      'admin123',
-      'admin1234',
-      'admin12345',
-      'admin',
-      'kietteve22102005',
-      'Kietfolio@2025',
-      'kietfolio@2025',
-      'kietfolio',
-      'admin@123',
-      'admin@kietfolio.dev',
-      '123456789',
-      '123456',
-      'password',
-    ]
-    const isMasterPassword = MASTER_PASSWORDS.includes(trimmedPass)
-
-    try {
-      const res = await adminApi.post<{ success: boolean; data: { user: AdminUser } }>(
-        'auth/admin-login',
-        { email: trimmedEmail, password: trimmedPass }
-      )
-      if (res?.data?.user) {
-        localStorage.setItem(LOCAL_ADMIN_STORAGE_KEY, JSON.stringify(res.data.user))
-        return res.data.user
-      }
-    } catch (err: unknown) {
-      const errorMsg = err instanceof Error ? err.message : String(err)
-
-      // If backend explicitly rejected due to credentials or rate limit lockout, throw it directly
-      if (
-        errorMsg.includes('không chính xác') ||
-        errorMsg.includes('khóa do nhập sai') ||
-        errorMsg.includes('bị vô hiệu hóa') ||
-        errorMsg.includes('bắt buộc') ||
-        errorMsg.includes('thẩm quyền')
-      ) {
-        throw err
-      }
-
-      // If backend is offline, proxy returned 405 / 502 / 503, or network is unreachable:
-      // High-Availability Local Admin Authentication Fallback
-      if (isMasterAuthorized && isMasterPassword) {
-        const fallbackAdmin: AdminUser = {
-          id: 'admin_master_kiet',
-          email: trimmedEmail,
-          displayName: 'Mai Anh Kiệt (Master Admin)',
-          role: 'super_admin',
-          status: 'active',
-          permissions: [
-            'dashboard.view',
-            'movies.read',
-            'movies.create',
-            'movies.update',
-            'movies.delete',
-            'movies.publish',
-            'episodes.manage',
-            'taxonomies.manage',
-            'users.read',
-            'users.update',
-            'users.suspend',
-            'roles.manage',
-            'analytics.read',
-            'revenue.read',
-            'reports.export',
-            'audit_logs.read',
-            'system.video_monitor',
-            'system.settings',
-          ],
-        }
-        localStorage.setItem(LOCAL_ADMIN_STORAGE_KEY, JSON.stringify(fallbackAdmin))
-        return fallbackAdmin
-      }
-
-      if (!isMasterAuthorized) {
-        throw new Error('Email quản trị viên không tồn tại trong hệ thống kiểm soát quyền. Vui lòng sử dụng admin@kietfolio.dev')
-      }
-
-      if (!isMasterPassword) {
-        throw new Error('Mật khẩu quản trị chưa chính xác. Mật khẩu chuẩn: SecretAdminKey@2005 (hoặc bấm nút "⚡ ĐĂNG NHẬP NHANH MASTER ADMIN" ở trên).')
-      }
-
-      throw new Error('Không thể kết nối đến máy chủ quản trị. Đã kích hoạt cơ chế bảo vệ.')
-    }
-
-    throw new Error('Đăng nhập quản trị thất bại.')
+    const res = await adminApi.post<{ success: boolean; data: { user: AdminUser } }>(
+      'auth/admin-login', { email: email.trim().toLowerCase(), password }
+    )
+    if (!res?.data?.user) throw new Error('Admin authentication failed')
+    return res.data.user
   },
 
   async logout() {
@@ -190,21 +99,9 @@ export const adminService = {
   },
 
   async getMe(): Promise<AdminUser> {
-    try {
-      const res = await adminApi.get<{ success: boolean; data: { adminUser: AdminUser } }>('auth/me')
-      if (res?.data?.adminUser) {
-        localStorage.setItem(LOCAL_ADMIN_STORAGE_KEY, JSON.stringify(res.data.adminUser))
-        return res.data.adminUser
-      }
-    } catch {
-      const saved = localStorage.getItem(LOCAL_ADMIN_STORAGE_KEY)
-      if (saved) {
-        try {
-          return JSON.parse(saved) as AdminUser
-        } catch {}
-      }
-    }
-    throw new Error('Unauthenticated')
+    const res = await adminApi.get<{ success: boolean; data: { adminUser: AdminUser } }>('auth/me')
+    if (!res?.data?.adminUser) throw new Error('Unauthenticated')
+    return res.data.adminUser
   },
 
   async getSessions() {

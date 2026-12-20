@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest'
-import { render, screen, fireEvent } from '@testing-library/react'
+import { render, screen, fireEvent, waitFor } from '@testing-library/react'
 import { PageIntroLoader } from './PageIntroLoader'
 import { LanguageProvider } from '@/context'
 
@@ -37,16 +37,25 @@ describe('PageIntroLoader Component', () => {
   it('triggers onComplete when skip intro button is clicked', () => {
     const handleComplete = vi.fn()
 
-    render(
+    const { rerender } = render(
       <LanguageProvider>
         <PageIntroLoader onComplete={handleComplete} />
       </LanguageProvider>
     )
 
-    const skipBtn = screen.getByRole('button', { name: /bỏ qua|skip intro/i })
+    const skipBtn = screen.getByRole('button', { name: /bỏ qua|skip/i })
     fireEvent.click(skipBtn)
 
     expect(handleComplete).toHaveBeenCalledTimes(1)
+    expect(handleComplete).toHaveBeenCalledWith(true)
+
+    const updatedCallback = vi.fn()
+    rerender(
+      <LanguageProvider>
+        <PageIntroLoader onComplete={updatedCallback} />
+      </LanguageProvider>
+    )
+    expect(updatedCallback).not.toHaveBeenCalled()
   })
 
   it('triggers onComplete when Escape key is pressed', () => {
@@ -62,4 +71,19 @@ describe('PageIntroLoader Component', () => {
 
     expect(handleComplete).toHaveBeenCalledTimes(1)
   })
+
+  it('completes the welcome animation once without marking it as skipped', async () => {
+    const handleComplete = vi.fn()
+
+    render(
+      <LanguageProvider>
+        <PageIntroLoader onComplete={handleComplete} />
+      </LanguageProvider>
+    )
+
+    await waitFor(() => {
+      expect(handleComplete).toHaveBeenCalledWith(false)
+    }, { timeout: 4000 })
+    expect(handleComplete).toHaveBeenCalledTimes(1)
+  }, 5000)
 })

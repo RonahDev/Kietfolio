@@ -13,7 +13,7 @@ export class AdminAuthController {
   public static async adminLogin(req: Request, res: Response): Promise<void> {
     try {
       const { email, password } = req.body
-      const ipAddress = (req.headers['x-forwarded-for'] as string)?.split(',')[0]?.trim() || req.ip || '127.0.0.1'
+      const ipAddress = req.ip || req.socket.remoteAddress || 'unknown'
       const userAgent = req.headers['user-agent'] || 'Unknown Agent'
 
       if (!email || !password) {
@@ -56,39 +56,6 @@ export class AdminAuthController {
         },
       })
 
-      // Check master admin bootstrap: if email matches configured Super Admin but user doesn't exist yet, seed it!
-      const isConfiguredMaster =
-        normalizedEmail === config.admin.email ||
-        config.admin.additionalEmails.includes(normalizedEmail)
-
-      if (!user && isConfiguredMaster) {
-        const hashedPassword = await bcrypt.hash(password, 12)
-        user = await prisma.user.create({
-          data: {
-            id: `admin_${Date.now()}`,
-            email: normalizedEmail,
-            displayName: 'Mai Anh Kiệt (Master Admin)',
-            passwordHash: hashedPassword,
-            role: 'super_admin',
-            status: 'active',
-            provider: 'password',
-          },
-          include: {
-            userRoles: {
-              include: {
-                role: {
-                  include: {
-                    rolePermissions: {
-                      include: { permission: true },
-                    },
-                  },
-                },
-              },
-            },
-          },
-        })
-      }
-
       // Validate user credentials
       if (!user || !user.passwordHash) {
         await AdminAuthController.recordFailedAttempt(ipAddress, normalizedEmail, attemptRecord)
@@ -114,7 +81,7 @@ export class AdminAuthController {
       const adminRoles = ['super_admin', 'admin', 'content_manager', 'moderator', 'analyst']
       const effectiveRole = user.userRoles[0]?.roleId || user.role
 
-      if (!adminRoles.includes(effectiveRole) && !isConfiguredMaster) {
+      if (!adminRoles.includes(effectiveRole)) {
         res.status(403).json({ success: false, error: 'Tài khoản của bạn không có thẩm quyền truy cập hệ thống quản trị.' })
         return
       }

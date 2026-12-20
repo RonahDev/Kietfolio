@@ -6,6 +6,7 @@ import { verifyToken, requireAdmin } from '../middlewares/auth.middleware'
 import { sessionAuth } from '../middlewares/sessionAuth.middleware'
 import { authLimiter } from '../middlewares/rateLimiter.middleware'
 import { validateBody } from '../middlewares/validator.middleware'
+import { csrfProtection } from '../middlewares/csrfProtection.middleware'
 
 const registerSchema = z.object({
   email: z.string().email('Valid email address required'),
@@ -39,7 +40,7 @@ authRouter.get('/me', (req: Request, res: Response, next: NextFunction) => {
 
 // Production Enterprise Admin Session & Cookie Authentication
 authRouter.post('/admin-login', authLimiter, AdminAuthController.adminLogin)
-authRouter.post('/logout', sessionAuth, AdminAuthController.logout)
+authRouter.post('/logout', sessionAuth, csrfProtection, AdminAuthController.logout)
 authRouter.get('/sessions', sessionAuth, AdminAuthController.getSessions)
-authRouter.delete('/sessions/:sessionId', sessionAuth, AdminAuthController.revokeSession)
-authRouter.post('/sessions/revoke-others', sessionAuth, AdminAuthController.revokeOtherSessions)
+authRouter.delete('/sessions/:sessionId', sessionAuth, csrfProtection, AdminAuthController.revokeSession)
+authRouter.post('/sessions/revoke-others', sessionAuth, csrfProtection, AdminAuthController.revokeOtherSessions)

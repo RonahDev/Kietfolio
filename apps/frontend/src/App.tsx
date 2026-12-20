@@ -249,27 +249,21 @@ export function AppContent() {
           {/* Oceanic Whale Cinematic Status & Skip HUD */}
           {isCinematicActive && (
             <div
-              className="fixed bottom-8 left-1/2 -translate-x-1/2 z-50 flex items-center gap-3 px-5 py-2.5 rounded-full bg-[#0a1224]/90 border border-[#00d2ff]/40 text-xs font-mono text-[#f1f5f9] backdrop-blur-md shadow-[0_0_30px_rgba(0,210,255,0.35)] animate-fade-in pointer-events-auto"
+              className="fixed bottom-6 left-1/2 z-50 flex -translate-x-1/2 items-center gap-3 rounded-full border border-[#00d2ff]/35 bg-[#071426]/95 px-4 py-2.5 text-sm text-[#e6faff] shadow-xl shadow-black/40 backdrop-blur-md"
               role="status"
               aria-live="polite"
             >
-              <span className="w-2.5 h-2.5 rounded-full bg-[#00d2ff] animate-ping" />
-              <span className="text-[#00d2ff] uppercase tracking-widest font-bold flex items-center gap-1.5">
-                <span>🐋</span>
-                <span>{language === 'vi' ? 'VŨ ĐIỆU CÁ VOI ĐẠI DƯƠNG' : 'OCEAN WHALE CINEMATIC'}</span>
-              </span>
-              <span className="text-[#334155]">|</span>
+              <span className="h-2 w-2 shrink-0 animate-pulse rounded-full bg-[#00d2ff]" />
+              <span>{language === 'vi' ? 'Cá voi đang trồi lên' : 'The whale is surfacing'}</span>
               <button
                 type="button"
                 onClick={skipWhaleCinematic}
-                className="text-[#94a3b8] hover:text-[#00d2ff] font-semibold underline underline-offset-4 cursor-pointer transition-colors"
-                title={language === 'vi' ? 'Bỏ qua hiệu ứng (phím ESC)' : 'Skip animation (ESC key)'}
+                className="min-h-9 rounded-full px-3 font-medium text-[#7de8ff] transition-colors hover:bg-white/10 focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#00d2ff]"
               >
-                {language === 'vi' ? 'BỎ QUA [ESC]' : 'SKIP [ESC]'}
+                {language === 'vi' ? 'Bỏ qua' : 'Skip'}
               </button>
             </div>
           )}
-
           {/* All Website Information & UI Stream (Smoothly hidden when whale animation is playing) */}
           <div
             className={`flex-1 flex flex-col transition-all duration-700 ease-out ${

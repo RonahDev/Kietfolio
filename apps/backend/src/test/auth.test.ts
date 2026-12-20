@@ -64,18 +64,18 @@ describe('Backend Auth & Identity Management Unit & Security Tests', () => {
     ).rejects.toThrow(/chưa chính xác/i)
   })
 
-  it('automatically grants ROOT ADMIN role when registering with Kiệt’s master email', async () => {
+  it('keeps public registration at member role even for a configured admin email', async () => {
     const result = await AuthService.registerWithEmail(
       `kiet.maianh@gmail.com`,
       'AdminSecret2026!',
       'Mai Anh Kiệt'
     )
 
-    expect(result.user.role).toBe('admin')
+    expect(result.user.role).toBe('user')
     expect(result.user.displayName).toBe('Mai Anh Kiệt')
 
     const decoded = jwt.verify(result.token, config.jwt.secret) as { role: string }
-    expect(decoded.role).toBe('admin')
+    expect(decoded.role).toBe('user')
   })
 
   it('upgrades regular user to VIP lifetime and generates VIP token', async () => {

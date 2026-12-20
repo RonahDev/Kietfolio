@@ -49,21 +49,14 @@ export const SITE_CONFIG = {
       'kiet.maianh@gmail.com',
       'admin@kietfolio.dev',
     ]),
-    defaultPassword: getEnvString('VITE_ADMIN_PASSWORD', 'SecretAdminKey@2005'),
+    defaultPassword: '',
   },
   vip: {
     priceMonthly: getEnvNumber('VITE_VIP_PRICE_MONTHLY', 99000),
     priceQuarterly: getEnvNumber('VITE_VIP_PRICE_QUARTERLY', 249000),
     priceAnnual: getEnvNumber('VITE_VIP_PRICE_ANNUAL', 699000),
     priceLifetime: getEnvNumber('VITE_VIP_PRICE_LIFETIME', 499000),
-    promoCodes: getEnvStringArray('VITE_VIP_PROMO_CODES', [
-      'KIETVIP2025',
-      'CYBERVIP',
-      'FOUNDER',
-      'VIP2025',
-      'RONAHVIP',
-      'FPT2025',
-    ]),
+    promoCodes: [] as string[],
   },
   storageKeys: {
     session: 'kietfolio_auth_active_session',

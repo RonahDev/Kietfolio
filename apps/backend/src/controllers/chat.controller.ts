@@ -171,9 +171,9 @@ const SERVER_KNOWLEDGE_TOPICS = [
   {
     keywords: ['vip', 'mua vip', 'quyen loi vip', 'gia vip', 'dac quyen', 'nang cap vip', '4k', 'dolby atmos'],
     replyVi:
-      '👑 **Đặc quyền gói hội viên VIP CinemaStream:**\n- 🎬 Mở khóa 100% phim chiếu rạp độc quyền không giới hạn.\n- 🌟 Trải nghiệm hình ảnh 4K Ultra HD & âm thanh vòm Dolby Atmos sống động.\n- ⚡ Server VIP Fast HLS băng thông quốc tế ưu tiên, triệt tiêu giật lag.\n- 🚫 100% không quảng cáo chen ngang.\n- 🏆 Huy hiệu VIP Gold độc quyền vinh danh trên trang cá nhân & bình luận.\n💳 Kích hoạt tức thì qua VietQR hoặc MoMo tự động (Mã ưu đãi: FOUNDER, KIETVIP2025).',
+      '👑 **Đặc quyền gói hội viên VIP CinemaStream:**\n- 🎬 Mở khóa 100% phim chiếu rạp độc quyền không giới hạn.\n- 🌟 Trải nghiệm hình ảnh 4K Ultra HD & âm thanh vòm Dolby Atmos sống động.\n- ⚡ Server VIP Fast HLS băng thông quốc tế ưu tiên, triệt tiêu giật lag.\n- 🚫 100% không quảng cáo chen ngang.\n- 🏆 Huy hiệu VIP Gold độc quyền vinh danh trên trang cá nhân & bình luận.\n💳 Quyền VIP được kích hoạt sau khi máy chủ xác nhận thanh toán thành công.',
     replyEn:
-      '👑 **VIP Membership Privileges:**\n- 🎬 Unlimited access to complete theatrical movie catalog.\n- 🌟 4K Ultra HD resolution & immersive Dolby Atmos audio.\n- ⚡ Isolated VIP Fast HLS high-speed streaming server.\n- 🚫 Completely ad-free viewing experience.\n- 🏆 Golden VIP badge on profile and discussions.\n💳 Instant activation via VietQR or MoMo (Promo: FOUNDER, KIETVIP2025).',
+      '👑 **VIP Membership Privileges:**\n- 🎬 Unlimited access to complete theatrical movie catalog.\n- 🌟 4K Ultra HD resolution & immersive Dolby Atmos audio.\n- ⚡ Isolated VIP Fast HLS high-speed streaming server.\n- 🚫 Completely ad-free viewing experience.\n- 🏆 Golden VIP badge on profile and discussions.\n💳 VIP access activates after server-confirmed payment.',
     actionLink: { labelVi: 'Mở Cửa Sổ Nâng Cấp VIP', labelEn: 'Open VIP Upgrade Modal', url: '#vip' },
   },
   {

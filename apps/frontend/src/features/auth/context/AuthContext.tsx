@@ -11,7 +11,7 @@ import {
   isFirebaseConfigured,
   type User,
 } from '@/services/firebase'
-import { ADMIN_EMAIL, ADMIN_AUTHORIZED_EMAILS, type AuthUser, type UserRecord, type UserRole, type AuthProviderType } from '../types/auth'
+import { ADMIN_EMAIL, type AuthUser, type UserRecord, type UserRole, type AuthProviderType } from '../types/auth'
 import { SITE_CONFIG } from '@/config/site'
 import { AuthContext, type AuthModalMode } from './authTypes'
 
@@ -20,14 +20,12 @@ const USERS_DB_KEY = SITE_CONFIG.storageKeys.usersDb
 const JWT_TOKEN_KEY = SITE_CONFIG.storageKeys.jwtToken
 
 const mapFirebaseUser = (firebaseUser: User): AuthUser => {
-  const email = firebaseUser.email || ''
-  const isAdmin = ADMIN_AUTHORIZED_EMAILS.includes(email.toLowerCase())
   return {
     uid: firebaseUser.uid,
     email: firebaseUser.email,
     displayName: firebaseUser.displayName || 'Google User',
     photoURL: firebaseUser.photoURL,
-    role: isAdmin ? 'admin' : 'member',
+    role: 'member',
     provider: 'google',
     lastLoginAt: new Date().toISOString(),
   }
@@ -42,18 +40,7 @@ function triggerCelebratoryWhale() {
 }
 
 export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
-  // By default, new visitors are in Guest Mode (user = null) unless a session exists
-  const [user, setUser] = useState<AuthUser | null>(() => {
-    try {
-      const savedSession = localStorage.getItem(SESSION_STORAGE_KEY)
-      if (savedSession) {
-        return JSON.parse(savedSession)
-      }
-    } catch {
-      // Ignore storage read error
-    }
-    return null
-  })
+  const [user, setUser] = useState<AuthUser | null>(null)
 
   const [isLoading, setIsLoading] = useState<boolean>(false)
   const [error, setError] = useState<string | null>(null)
@@ -100,17 +87,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     const unsubscribe = onAuthStateChanged(auth, (firebaseUser) => {
       if (firebaseUser) {
         setUser(mapFirebaseUser(firebaseUser))
-      } else {
-        const savedSession = localStorage.getItem(SESSION_STORAGE_KEY)
-        if (savedSession) {
-          try {
-            setUser(JSON.parse(savedSession))
-          } catch {
-            localStorage.removeItem(SESSION_STORAGE_KEY)
-            setUser(null)
-          }
-        }
-      }
+      } else setUser(null)
       setIsLoading(false)
     })
 
@@ -164,24 +141,6 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
             lastLoginAt: new Date().toISOString(),
           }
 
-          // Also persist into local database so offline or reload always recognizes the account
-          try {
-            const storedUsers: UserRecord[] = JSON.parse(localStorage.getItem(USERS_DB_KEY) || '[]')
-            if (!storedUsers.some((u) => u.email === trimmedEmail)) {
-              storedUsers.push({
-                uid: authUser.uid,
-                name: authUser.displayName || trimmedName,
-                email: trimmedEmail,
-                passwordHash: btoa(password),
-                avatarUrl: authUser.photoURL || undefined,
-                role: authUser.role,
-                provider: 'email',
-                createdAt: new Date().toISOString(),
-              })
-              localStorage.setItem(USERS_DB_KEY, JSON.stringify(storedUsers))
-            }
-          } catch {}
-
           setUser(authUser)
           localStorage.setItem(SESSION_STORAGE_KEY, JSON.stringify(authUser))
           setIsAuthModalOpen(false)
@@ -219,58 +178,9 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         }
       }
 
-      // Local Database Registration Fallback (Test/Offline Mode)
-      try {
-        const storedUsers: UserRecord[] = JSON.parse(
-          localStorage.getItem(USERS_DB_KEY) || '[]'
-        )
-
-        const existing = storedUsers.find((u) => u.email === trimmedEmail)
-        if (existing) {
-          setError('Email này đã được đăng ký tài khoản. Vui lòng chuyển sang Đăng nhập!')
-          setIsLoading(false)
-          return false
-        }
-
-        const isAdmin = ADMIN_AUTHORIZED_EMAILS.includes(trimmedEmail)
-        const newRecord: UserRecord = {
-          uid: `user_${Date.now()}_${Math.random().toString(36).substring(2, 7)}`,
-          name: trimmedName || trimmedEmail.split('@')[0],
-          email: trimmedEmail,
-          passwordHash: btoa(password),
-          avatarUrl: isAdmin
-            ? 'https://api.dicebear.com/7.x/bottts/svg?seed=Kietteve'
-            : `https://api.dicebear.com/7.x/bottts/svg?seed=${encodeURIComponent(trimmedEmail)}`,
-          role: isAdmin ? 'admin' : 'member',
-          provider: 'email',
-          createdAt: new Date().toISOString(),
-        }
-
-        storedUsers.push(newRecord)
-        localStorage.setItem(USERS_DB_KEY, JSON.stringify(storedUsers))
-
-        const authUser: AuthUser = {
-          uid: newRecord.uid,
-          email: newRecord.email,
-          displayName: newRecord.name,
-          photoURL: newRecord.avatarUrl || null,
-          role: newRecord.role,
-          provider: 'email',
-          createdAt: newRecord.createdAt,
-          lastLoginAt: new Date().toISOString(),
-        }
-
-        setUser(authUser)
-        localStorage.setItem(SESSION_STORAGE_KEY, JSON.stringify(authUser))
-        setIsAuthModalOpen(false)
-        setIsLoading(false)
-        triggerCelebratoryWhale()
-        return true
-      } catch {
-        setError('Không thể hoàn tất đăng ký tài khoản. Vui lòng thử lại.')
-        setIsLoading(false)
-        return false
-      }
+      setError('Unable to create account. Please try again later.')
+      setIsLoading(false)
+      return false
     },
     [isFirebaseReady]
   )
@@ -344,73 +254,16 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         }
       }
 
-      // Check Local Database Fallback (Test/Offline Mode)
-      try {
-        const storedUsers: UserRecord[] = JSON.parse(
-          localStorage.getItem(USERS_DB_KEY) || '[]'
-        )
-
-        const isAdminEmail = ADMIN_AUTHORIZED_EMAILS.includes(trimmedEmail)
-        const adminMasterPassword = SITE_CONFIG.admin.defaultPassword
-
-        const foundUser = storedUsers.find(
-          (u) => u.email === trimmedEmail && u.passwordHash === btoa(password)
-        )
-
-        const isMasterAdminMatch =
-          isAdminEmail &&
-          password === adminMasterPassword
-
-        if (!foundUser && !isMasterAdminMatch) {
-          // Check if email was registered but wrong password was provided
-          const userWithEmail = storedUsers.find((u) => u.email === trimmedEmail)
-          if (userWithEmail || isAdminEmail) {
-            setError('Mật khẩu chưa chính xác. Vui lòng kiểm tra lại!')
-          } else {
-            setError('Email này chưa được đăng ký tài khoản. Vui lòng chuyển sang tab Đăng ký!')
-          }
-          setIsLoading(false)
-          return false
-        }
-
-        const authUser: AuthUser = isMasterAdminMatch && !foundUser
-          ? {
-              uid: 'admin_kiet_uid',
-              email: ADMIN_EMAIL,
-              displayName: 'Mai Anh Kiệt (Hub Admin)',
-              photoURL: 'https://api.dicebear.com/7.x/bottts/svg?seed=Kietteve',
-              role: 'admin',
-              provider: 'email',
-              lastLoginAt: new Date().toISOString(),
-            }
-          : {
-              uid: foundUser!.uid,
-              email: foundUser!.email,
-              displayName: foundUser!.name,
-              photoURL: foundUser!.avatarUrl || null,
-              role: isAdminEmail ? 'admin' : foundUser!.role,
-              provider: 'email',
-              createdAt: foundUser!.createdAt,
-              lastLoginAt: new Date().toISOString(),
-            }
-
-        setUser(authUser)
-        localStorage.setItem(SESSION_STORAGE_KEY, JSON.stringify(authUser))
-        setIsAuthModalOpen(false)
-        setIsLoading(false)
-        triggerCelebratoryWhale()
-        return true
-      } catch {
-        setError('Có lỗi xảy ra khi xác thực tài khoản.')
-        setIsLoading(false)
-        return false
-      }
+      setError('Unable to authenticate. Please try again later.')
+      setIsLoading(false)
+      return false
     },
     [isFirebaseReady]
   )
 
   // 3. 1-Click Demo Sign In (strictly for test / local demo)
   const signInDemo = useCallback((asAdmin: boolean | 'admin' | 'vip' | 'member' = false) => {
+    if (!import.meta.env.DEV) return
     setError(null)
     const isAdminTarget = asAdmin === true || asAdmin === 'admin'
     const isVipTarget = asAdmin === 'vip'
@@ -453,74 +306,14 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
   // 4. Sign In with Google (Verified Google OAuth & Personal Gmail)
   const signInWithGoogle = useCallback(
-    async (customEmail?: string, customDisplayName?: string) => {
+    async (customEmail?: string, _customDisplayName?: string) => {
       setError(null)
       setIsLoading(true)
 
       // 1. If personal Gmail/Email is provided directly
       if (customEmail && customEmail.trim()) {
-        const trimmedEmail = customEmail.trim().toLowerCase()
-        if (!trimmedEmail.includes('@')) {
-          setError('Vui lòng nhập địa chỉ Gmail/Email hợp lệ.')
-          setIsLoading(false)
-          return
-        }
-
-        const isAdminEmail = ADMIN_AUTHORIZED_EMAILS.includes(trimmedEmail)
-        const finalName = customDisplayName?.trim() || trimmedEmail.split('@')[0]
-
-        const googleUser: AuthUser = {
-          uid: `google_${Date.now()}_${trimmedEmail.replace(/[^a-zA-Z0-9]/g, '_')}`,
-          email: trimmedEmail,
-          displayName: isAdminEmail ? 'Mai Anh Kiệt (Quản trị viên)' : finalName,
-          photoURL: isAdminEmail
-            ? 'https://api.dicebear.com/7.x/bottts/svg?seed=Kietteve'
-            : `https://api.dicebear.com/7.x/bottts/svg?seed=${encodeURIComponent(trimmedEmail)}`,
-          role: isAdminEmail ? 'admin' : 'member',
-          provider: 'google',
-          lastLoginAt: new Date().toISOString(),
-        }
-
-        setUser(googleUser)
-        localStorage.setItem(SESSION_STORAGE_KEY, JSON.stringify(googleUser))
-
-        // Record in local user database
-        try {
-          const storedUsers: UserRecord[] = JSON.parse(localStorage.getItem(USERS_DB_KEY) || '[]')
-          const existingIdx = storedUsers.findIndex((u) => u.email === trimmedEmail)
-          const userRec: UserRecord = {
-            uid: googleUser.uid,
-            name: googleUser.displayName || trimmedEmail.split('@')[0],
-            email: trimmedEmail,
-            passwordHash: '',
-            avatarUrl: googleUser.photoURL || undefined,
-            role: googleUser.role,
-            provider: 'google',
-            createdAt: new Date().toISOString(),
-          }
-          if (existingIdx >= 0) {
-            storedUsers[existingIdx] = userRec
-          } else {
-            storedUsers.push(userRec)
-          }
-          localStorage.setItem(USERS_DB_KEY, JSON.stringify(storedUsers))
-        } catch {}
-
-        // Sync with backend API
-        fetch('/api/auth/google', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            uid: googleUser.uid,
-            email: googleUser.email,
-            displayName: googleUser.displayName,
-            photoURL: googleUser.photoURL,
-          }),
-        }).catch(() => {})
-
-        setIsAuthModalOpen(false)
+        setError('Please sign in through Google OAuth so the account can be verified.')
         setIsLoading(false)
-        triggerCelebratoryWhale()
         return
       }
 
@@ -528,20 +321,18 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       if (auth && googleProvider && isFirebaseReady) {
         try {
           const result = await signInWithPopup(auth, googleProvider)
-          const mapped = mapFirebaseUser(result.user)
-          setUser(mapped)
-          localStorage.setItem(SESSION_STORAGE_KEY, JSON.stringify(mapped))
-
-          fetch('/api/auth/google', {
+          const idToken = await result.user.getIdToken()
+          const response = await fetch('/api/auth/google', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({
-              uid: result.user.uid,
-              email: result.user.email,
-              displayName: result.user.displayName,
-              photoURL: result.user.photoURL,
-            }),
-          }).catch(() => {})
+            body: JSON.stringify({ uid: result.user.uid, email: result.user.email, displayName: result.user.displayName, photoURL: result.user.photoURL, idToken }),
+          })
+          const resultData = await response.json()
+          if (!response.ok || !resultData?.success || !resultData?.data?.token) throw new Error('Google account verification failed')
+          localStorage.setItem(JWT_TOKEN_KEY, resultData.data.token)
+          const mapped: AuthUser = { ...mapFirebaseUser(result.user), role: resultData.data.user.role === 'admin' ? 'admin' : 'member' }
+          setUser(mapped)
+          localStorage.setItem(SESSION_STORAGE_KEY, JSON.stringify(mapped))
 
           setIsAuthModalOpen(false)
           setIsLoading(false)
@@ -568,58 +359,9 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   )
 
   // 5. Direct Custom Gmail Sign In (Safe fallback: never grants Admin)
-  const signInWithCustomGmail = useCallback((email: string, displayName?: string) => {
-    setError(null)
-    const trimmedEmail = email.trim().toLowerCase()
-    if (!trimmedEmail || !trimmedEmail.includes('@')) {
-      setError('Vui lòng nhập địa chỉ Gmail hợp lệ (ví dụ: yourname@gmail.com)')
-      return
-    }
-
-    // SECURITY: Prevent unauthorized impersonation of Kiệt's admin account
-    if (ADMIN_AUTHORIZED_EMAILS.includes(trimmedEmail)) {
-      setError('Đây là tài khoản Quản trị viên của Kiệt. Vui lòng chuyển sang tab Đăng nhập và nhập mật khẩu!')
-      return
-    }
-
-    const finalName = displayName?.trim() || trimmedEmail.split('@')[0]
-
-    const customUser: AuthUser = {
-      uid: `gmail_${Date.now()}_${trimmedEmail.replace(/[^a-zA-Z0-9]/g, '_')}`,
-      email: trimmedEmail,
-      displayName: finalName,
-      photoURL: `https://api.dicebear.com/7.x/bottts/svg?seed=${encodeURIComponent(trimmedEmail)}`,
-      role: 'member',
-      provider: 'google',
-      lastLoginAt: new Date().toISOString(),
-    }
-
-    // Save to user storage
-    try {
-      const storedUsers: UserRecord[] = JSON.parse(
-        localStorage.getItem(USERS_DB_KEY) || '[]'
-      )
-      if (!storedUsers.some((u) => u.email === trimmedEmail)) {
-        storedUsers.push({
-          uid: customUser.uid,
-          name: finalName,
-          email: trimmedEmail,
-          passwordHash: '',
-          avatarUrl: customUser.photoURL || undefined,
-          role: 'member',
-          provider: 'google',
-          createdAt: new Date().toISOString(),
-        })
-        localStorage.setItem(USERS_DB_KEY, JSON.stringify(storedUsers))
-      }
-    } catch {
-      // ignore
-    }
-
-    setUser(customUser)
-    localStorage.setItem(SESSION_STORAGE_KEY, JSON.stringify(customUser))
-    setIsAuthModalOpen(false)
-    triggerCelebratoryWhale()
+  const signInWithCustomGmail = useCallback((email: string) => {
+    void email
+    setError('Use verified Google OAuth to sign in.')
   }, [])
 
   // 6. Sign Out User
@@ -643,12 +385,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   }, [user])
 
   const isAdmin = useMemo(() => {
-    return Boolean(
-      user &&
-      user.role === 'admin' &&
-      user.email &&
-      ADMIN_AUTHORIZED_EMAILS.includes(user.email.toLowerCase())
-    )
+    return user?.role === 'admin'
   }, [user])
 
   const isVip = useMemo(() => {
@@ -740,77 +477,12 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     }
   }, [user])
 
-  const upgradeToVip = useCallback(
-    async (plan: string = 'lifetime'): Promise<boolean> => {
-      if (!user) {
-        openAuthModal('signin')
-        return false
-      }
-
-      let durationDays = 0
-      const normalizedPlan = (plan || 'lifetime').toLowerCase()
-      if (normalizedPlan.includes('quarterly')) durationDays = 90
-      else if (normalizedPlan.includes('annual') || normalizedPlan.includes('yearly')) durationDays = 365
-      else if (normalizedPlan.includes('monthly')) durationDays = 30
-      else if (normalizedPlan.includes('lifetime')) durationDays = 0
-      else durationDays = 30
-
-      const currentExpiryMs = user.vipExpiresAt ? new Date(user.vipExpiresAt).getTime() : 0
-      const baseMs = currentExpiryMs > Date.now() ? currentExpiryMs : Date.now()
-      const expiresAt = durationDays > 0 ? new Date(baseMs + durationDays * 24 * 60 * 60 * 1000).toISOString() : null
-
-      const updatedUser: AuthUser = {
-        ...user,
-        role: user.role === 'admin' ? 'admin' : 'vip',
-        vipExpiresAt: expiresAt,
-      }
-
-      setUser(updatedUser)
-      localStorage.setItem(SESSION_STORAGE_KEY, JSON.stringify(updatedUser))
-
-      // Persist to PostgreSQL database if backend is reachable
-      const jwtToken = localStorage.getItem(JWT_TOKEN_KEY)
-      if (jwtToken) {
-        fetch('/api/auth/upgrade-vip', {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-            Authorization: `Bearer ${jwtToken}`,
-          },
-          body: JSON.stringify({ plan }),
-        })
-          .then((res) => res.json())
-          .then((resData) => {
-            if (resData?.success && resData?.data?.token) {
-              localStorage.setItem(JWT_TOKEN_KEY, resData.data.token)
-            }
-          })
-          .catch(() => {})
-      }
-
-      try {
-        const existingRaw = localStorage.getItem(USERS_DB_KEY)
-        const userList: UserRecord[] = existingRaw ? JSON.parse(existingRaw) : []
-        const index = userList.findIndex(
-          (u) =>
-            u.uid === user.uid ||
-            (user.email && u.email.toLowerCase() === user.email.toLowerCase())
-        )
-        if (index !== -1) {
-          userList[index].role = user.role === 'admin' ? 'admin' : 'vip'
-          userList[index].vipExpiresAt = expiresAt
-          localStorage.setItem(USERS_DB_KEY, JSON.stringify(userList))
-        }
-      } catch {
-        // Ignore localStorage parse errors
-      }
-
-      triggerCelebratoryWhale()
-      setIsVipModalOpen(false)
-      return true
-    },
-    [user, openAuthModal]
-  )
+  const upgradeToVip = useCallback(async (plan: string = 'lifetime'): Promise<boolean> => {
+    void plan
+    if (!user) openAuthModal('signin')
+    else setError('VIP access is granted only after the server confirms payment.')
+    return false
+  }, [user, openAuthModal])
 
   const updateUserRoleByAdmin = useCallback(
     async (targetUid: string, newRole: UserRole): Promise<boolean> => {

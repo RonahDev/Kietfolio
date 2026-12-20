@@ -13,6 +13,7 @@ if (!process.env.DATABASE_URL) {
 export const config = {
   env: process.env.NODE_ENV || 'development',
   port: parseInt(process.env.PORT || '5000', 10),
+  trustProxyHops: parseInt(process.env.TRUST_PROXY_HOPS || '0', 10),
   corsOrigin: process.env.CORS_ORIGIN || 'http://localhost:5173',
   jwt: {
     secret: process.env.JWT_SECRET || 'kietfolio-secure-super-jwt-secret-key-2026',
@@ -24,7 +25,7 @@ export const config = {
     name: process.env.DB_NAME || 'kietfolio_db',
     user: process.env.DB_USER || 'kietfolio_user',
     password: process.env.DB_PASSWORD || 'kietfolio_secure_password_2026',
-    ssl: process.env.DB_SSL === 'true' ? { rejectUnauthorized: false } : false,
+    ssl: process.env.DB_SSL === 'true' ? { rejectUnauthorized: true } : false,
   },
   databaseUrl: defaultDatabaseUrl,
   session: {
@@ -39,7 +40,6 @@ export const config = {
       .split(',')
       .map((e) => e.trim().toLowerCase())
       .filter(Boolean),
-    defaultPassword: process.env.ADMIN_DEFAULT_PASSWORD || 'SecretAdminKey@2005',
   },
   rateLimit: {
     windowMs: 15 * 60 * 1000, // 15 minutes
@@ -62,5 +62,20 @@ export const config = {
   ai: {
     geminiApiKey: process.env.GEMINI_API_KEY || '',
   },
+  firebase: {
+    webApiKey: process.env.FIREBASE_WEB_API_KEY || '',
+  },
 } as const
+
+if (config.env === 'production') {
+  const required = ['DATABASE_URL', 'CORS_ORIGIN', 'ADMIN_EMAIL', 'JWT_SECRET', 'SESSION_SECRET', 'VNP_TMN_CODE', 'VNP_HASH_SECRET', 'VNP_RETURN_URL']
+  const missing = required.filter((key) => !process.env[key]?.trim())
+  const weakSecrets = ['JWT_SECRET', 'SESSION_SECRET', 'VNP_HASH_SECRET'].filter((key) => {
+    const value = process.env[key] || ''
+    return value.length < 32 || /kietfolio|secret|password|changeme|example/i.test(value)
+  })
+  if (missing.length || weakSecrets.length) {
+    throw new Error(`Unsafe production configuration. Missing: ${missing.join(', ') || 'none'}; weak: ${weakSecrets.join(', ') || 'none'}`)
+  }
+}
 

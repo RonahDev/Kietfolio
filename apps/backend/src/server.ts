@@ -4,6 +4,7 @@ import { app } from './app'
 import { config } from './config/env'
 import { testDbConnection, pool } from './db/pool'
 import { MovieSyncScheduler } from './services/movieSyncScheduler.service'
+import { bootstrapAdminAccount } from './db/bootstrapAdmin'
 
 const shouldEnableCluster =
   (config.env === 'production' || process.env.ENABLE_CLUSTER === 'true') &&
@@ -11,6 +12,9 @@ const shouldEnableCluster =
 
 async function startWorker(workerId?: number) {
   const isDbReady = await testDbConnection()
+  if (config.env === 'production' && !isDbReady) {
+    throw new Error('PostgreSQL is required in production; refusing to start with in-memory fallback.')
+  }
   if (isDbReady) {
     // eslint-disable-next-line no-console
     console.log(
@@ -22,6 +26,8 @@ async function startWorker(workerId?: number) {
     // eslint-disable-next-line no-console
     console.log(`[Database]: Operating with high-availability in-memory fallback ${workerId ? `(Worker ${workerId})` : ''}`)
   }
+
+  await bootstrapAdminAccount()
 
   const server = app.listen(config.port, () => {
     // eslint-disable-next-line no-console

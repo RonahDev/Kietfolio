@@ -18,15 +18,7 @@ const memoryUsers = new Map<string, {
 }>()
 
 export class AuthService {
-  private static determineRole(email: string): 'super_admin' | 'admin' | 'user' {
-    const normalized = email.toLowerCase().trim()
-    if (normalized === config.admin.email) {
-      return 'super_admin'
-    }
-    const adminEmails = config.admin.additionalEmails.map((e) => e.toLowerCase().trim())
-    if (adminEmails.includes(normalized)) {
-      return 'admin'
-    }
+  private static determineRole(_email: string): 'user' {
     return 'user'
   }
 
@@ -217,26 +209,33 @@ export class AuthService {
   }): Promise<{ user: UserPayload; token: string }> {
     const normalizedEmail = googleUser.email.toLowerCase().trim()
 
-    // SECURITY: Never auto-assign admin/super_admin role from Google OAuth.
-    // Role elevation must be done explicitly by an existing admin.
-    // The idToken field is accepted for future server-side verification
-    // (e.g., via google-auth-library) but client-supplied email is NOT
-    // trusted for privilege escalation regardless.
-    const role = 'user'
+    if (!googleUser.idToken || !config.firebase.webApiKey) throw new Error('Google sign-in verification is unavailable')
+    const verification = await fetch(`https://identitytoolkit.googleapis.com/v1/accounts:lookup?key=${encodeURIComponent(config.firebase.webApiKey)}`, {
+      method: 'POST', headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ idToken: googleUser.idToken }), signal: AbortSignal.timeout(5000),
+    })
+    if (!verification.ok) throw new Error('Google sign-in verification failed')
+    const verified = await verification.json() as { users?: Array<{ localId?: string; email?: string; emailVerified?: boolean }> }
+    const identity = verified.users?.[0]
+    if (!identity?.localId || !identity.emailVerified || identity.localId !== googleUser.uid || identity.email?.toLowerCase() !== normalizedEmail) {
+      throw new Error('Google identity does not match the verified account')
+    }
 
     try {
       const res = await pool.query(
         `INSERT INTO users (id, email, display_name, photo_url, role, status, provider, created_at, updated_at)
-         VALUES ($1, $2, $3, $4, $5, 'active', 'google', NOW(), NOW())
+         VALUES ($1, $2, $3, $4, 'user', 'active', 'google', NOW(), NOW())
          ON CONFLICT (email) DO UPDATE
          SET display_name = COALESCE(EXCLUDED.display_name, users.display_name),
              photo_url = COALESCE(EXCLUDED.photo_url, users.photo_url),
+             provider = CASE WHEN users.provider = 'google' THEN 'google' ELSE users.provider END,
              updated_at = NOW()
          RETURNING id, email, display_name, photo_url, role, status, provider, vip_expires_at`,
-        [googleUser.uid, normalizedEmail, googleUser.displayName || '', googleUser.photoURL || '', role]
+        [identity.localId, normalizedEmail, googleUser.displayName || '', googleUser.photoURL || '']
       )
 
       const row = res.rows[0]
+      if (row.status !== 'active' || row.provider !== 'google') throw new Error('This account cannot sign in with Google')
       const { role: effectiveRole, vipExpiresAt } = this.checkVipExpiry(row.role, row.vip_expires_at)
 
       const user: UserPayload = {
@@ -250,20 +249,7 @@ export class AuthService {
         vipExpiresAt,
       }
       return { user, token: this.generateToken(user) }
-    } catch {
-      // Memory fallback
-      const user: UserPayload = {
-        uid: googleUser.uid,
-        email: normalizedEmail,
-        displayName: googleUser.displayName,
-        photoURL: googleUser.photoURL,
-        role,
-        status: 'active',
-        provider: 'google',
-        vipExpiresAt: null,
-      }
-      return { user, token: this.generateToken(user) }
-    }
+    } catch (error) { throw error }
   }
 
   /**

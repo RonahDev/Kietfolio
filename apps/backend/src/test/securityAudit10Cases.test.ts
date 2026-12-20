@@ -38,8 +38,10 @@ describe('TC-SEC-01: Google OAuth must NOT auto-assign admin/super_admin role', 
     expect(methodBody).not.toContain('this.determineRole(')
     expect(methodBody).not.toContain('determineRole(normalizedEmail)')
 
-    // SECURITY ASSERTION: role must be hardcoded to 'user' in googleAuth
-    expect(methodBody).toContain("const role = 'user'")
+    // Google identity and email must be verified by Firebase before account use.
+    expect(methodBody).toContain('accounts:lookup')
+    expect(methodBody).toContain('emailVerified')
+    expect(methodBody).toContain("VALUES ($1, $2, $3, $4, 'user', 'active', 'google'")
   })
 })
 

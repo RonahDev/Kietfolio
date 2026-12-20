@@ -4,22 +4,7 @@ import { pool } from '../db/pool'
 import { CreatePaymentUrlPayload, PaymentRecord, UserPayload } from '../types'
 import { AuthService } from './auth.service'
 
-let memoryPayments: PaymentRecord[] = [
-  {
-    id: 'pay-seed-1',
-    orderId: 'kietfolio_sample_01',
-    donorName: 'Anonymous Supporter',
-    donorMessage: 'Keep up the incredible engineering and 3D work!',
-    amount: 50000,
-    orderType: 'coffee',
-    status: 'success',
-    vnpTransactionNo: '14201021',
-    bankCode: 'VNPAYQR',
-    responseCode: '00',
-    createdAt: new Date(Date.now() - 86400000).toISOString(),
-    updatedAt: new Date(Date.now() - 86400000).toISOString(),
-  },
-]
+let memoryPayments: PaymentRecord[] = []
 
 function sortObject(obj: Record<string, string | number>): Record<string, string> {
   const sorted: Record<string, string> = {}
@@ -133,8 +118,9 @@ export class VnpayService {
           paymentRecord.updatedAt,
         ]
       )
-    } catch {
-      // Memory fallback
+    } catch (error) {
+      if (config.env === 'production') throw new Error('Payment storage is unavailable')
+      // Memory fallback is restricted to local development and tests.
     }
 
     memoryPayments = [paymentRecord, ...memoryPayments]
@@ -178,7 +164,7 @@ export class VnpayService {
 
     // SECURITY: Use timing-safe comparison to prevent timing attacks on HMAC verification
     const signedBuf = Buffer.from(signed, 'utf-8')
-    const hashBuf = Buffer.from(secureHash, 'utf-8')
+    const hashBuf = Buffer.from(typeof secureHash === 'string' ? secureHash : '', 'utf-8')
     const isValid =
       signedBuf.length === hashBuf.length && crypto.timingSafeEqual(signedBuf, hashBuf)
     const orderId = queryParams.vnp_TxnRef || ''
@@ -200,41 +186,32 @@ export class VnpayService {
           `SELECT user_uid, order_type, amount, status FROM payments WHERE order_id = $1`,
           [orderId]
         )
+        if (payRes.rows.length === 0) {
+          return { isValid: true, isSuccess: false, orderId, amount, responseCode, transactionNo, bankCode, message: 'Payment order was not found.' }
+        }
         if (payRes.rows.length > 0) {
           const row = payRes.rows[0]
           const wasAlreadySuccess = row.status === 'success'
 
-          await pool.query(
+          // Reject mismatched totals before changing durable payment state.
+          const storedAmount = Number(row.amount)
+          if (storedAmount !== amount) {
+            console.error(`[VNPay] Amount mismatch for order ${orderId}`)
+            return { isValid: true, isSuccess: false, orderId, amount, responseCode, transactionNo, bankCode, message: 'Payment amount does not match the order. Transaction rejected.' }
+          }
+
+          const updated = await pool.query(
             `UPDATE payments 
              SET status = $1, vnp_transaction_no = $2, bank_code = $3, response_code = $4, updated_at = NOW()
-             WHERE order_id = $5`,
+             WHERE order_id = $5 AND status = 'pending' RETURNING order_id`,
             [status, transactionNo, bankCode, responseCode, orderId]
           )
 
           effectiveOrderType = row.order_type
           const userUid = row.user_uid
 
-          // SECURITY: Verify that the payment amount matches the stored order amount
-          // to prevent amount tampering attacks
-          const storedAmount = Number(row.amount)
-          if (storedAmount !== amount) {
-            console.error(
-              `[VNPay] Amount mismatch for order ${orderId}: expected ${storedAmount}, got ${amount}`
-            )
-            return {
-              isValid: true,
-              isSuccess: false,
-              orderId,
-              amount,
-              responseCode,
-              transactionNo,
-              bankCode,
-              message: 'Payment amount does not match the order. Transaction rejected.',
-            }
-          }
-
           // Only perform cumulative upgrade if not already successfully processed (prevent double-spend / replay)
-          if (!wasAlreadySuccess && effectiveOrderType && effectiveOrderType.toLowerCase().startsWith('vip') && userUid) {
+          if (!wasAlreadySuccess && updated.rowCount === 1 && effectiveOrderType && effectiveOrderType.toLowerCase().startsWith('vip') && userUid) {
             let plan: 'monthly' | 'quarterly' | 'annual' | 'lifetime' = 'monthly'
             const lowerType = effectiveOrderType.toLowerCase()
 
@@ -269,7 +246,8 @@ export class VnpayService {
         )
       }
     } catch {
-      // Memory fallback
+      if (config.env === 'production') throw new Error('Payment verification storage is unavailable')
+      // Memory fallback is restricted to local development and tests.
     }
 
     const memTarget = memoryPayments.find((p) => p.orderId === orderId)
