@@ -26,7 +26,7 @@ export function overloadProtectionMiddleware(req: Request, res: Response, next: 
   }
 
   // If event loop lag is critically high (> 200ms), shed non-essential traffic to preserve process integrity
-  if (eventLoopLag > 200) {
+  if (eventLoopLag > 200 && process.env.VERCEL !== '1') {
     res.setHeader('Retry-After', '2')
     res.status(503).json({
       success: false,
