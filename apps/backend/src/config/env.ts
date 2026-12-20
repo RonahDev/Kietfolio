@@ -48,8 +48,8 @@ export const config = {
     maxRequests: parseInt(process.env.RATE_LIMIT_MAX || '100', 10),
   },
   vnpay: {
-    tmnCode: process.env.VNP_TMN_CODE || 'CGXZLS0Z',
-    hashSecret: process.env.VNP_HASH_SECRET || 'XNBCJFAKAZQSGTARRLGCHVZWCIOIGSHN',
+    tmnCode: process.env.VNP_TMN_CODE || (process.env.NODE_ENV === 'production' ? '' : 'CGXZLS0Z'),
+    hashSecret: process.env.VNP_HASH_SECRET || (process.env.NODE_ENV === 'production' ? '' : 'XNBCJFAKAZQSGTARRLGCHVZWCIOIGSHN'),
     url: process.env.VNP_URL || 'https://sandbox.vnpayment.vn/paymentv2/vpcpay.html',
     returnUrl: process.env.VNP_RETURN_URL || 'http://localhost:5173',
   },
@@ -70,9 +70,9 @@ export const config = {
 } as const
 
 if (config.env === 'production') {
-  const required = ['DATABASE_URL', 'CORS_ORIGIN', 'ADMIN_EMAIL', 'JWT_SECRET', 'SESSION_SECRET', 'VNP_TMN_CODE', 'VNP_HASH_SECRET', 'VNP_RETURN_URL']
+  const required = ['DATABASE_URL', 'CORS_ORIGIN', 'ADMIN_EMAIL', 'JWT_SECRET', 'SESSION_SECRET', 'VNP_RETURN_URL']
   const missing = required.filter((key) => !process.env[key]?.trim())
-  const weakSecrets = ['JWT_SECRET', 'SESSION_SECRET', 'VNP_HASH_SECRET'].filter((key) => {
+  const weakSecrets = ['JWT_SECRET', 'SESSION_SECRET', ...(process.env.VNP_HASH_SECRET ? ['VNP_HASH_SECRET'] : [])].filter((key) => {
     const value = process.env[key] || ''
     return value.length < 32 || /kietfolio|secret|password|changeme|example/i.test(value)
   })

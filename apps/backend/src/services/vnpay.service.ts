@@ -39,6 +39,9 @@ export class VnpayService {
     clientIp: string,
     userUid?: string
   ): Promise<{ paymentUrl: string; orderId: string }> {
+    if (!config.vnpay.tmnCode || !config.vnpay.hashSecret) {
+      throw new Error('VNPay is not configured for production.')
+    }
     const orderId = `kiet_${Date.now()}_${Math.floor(Math.random() * 1000)}`
     const now = new Date()
     const createDate = formatDateToVnpay(now)
@@ -148,6 +151,16 @@ export class VnpayService {
     user?: UserPayload
     token?: string
   }> {
+    if (!config.vnpay.hashSecret) {
+      return {
+        isValid: false,
+        isSuccess: false,
+        orderId: queryParams.vnp_TxnRef || '',
+        amount: parseInt(queryParams.vnp_Amount || '0', 10) / 100,
+        responseCode: queryParams.vnp_ResponseCode || '',
+        message: 'VNPay is not configured for production.',
+      }
+    }
     const secureHash = queryParams.vnp_SecureHash
     const paramsToVerify = { ...queryParams }
 
