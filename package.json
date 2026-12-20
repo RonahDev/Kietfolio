@@ -19,6 +19,7 @@
     "build:types": "npm --prefix packages/shared-types run build",
     "build:frontend": "npm --prefix apps/frontend run build",
     "build:backend": "npm --prefix apps/backend run build",
+    "vercel:build": "node scripts/vercel-build.mjs",
     "build": "npm run build:types && npm run build:backend && npm run build:frontend",
     "test:frontend": "npm --prefix apps/frontend run test",
     "test:backend": "npm --prefix apps/backend run test",

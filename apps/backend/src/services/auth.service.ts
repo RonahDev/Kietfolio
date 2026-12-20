@@ -85,7 +85,11 @@ export class AuthService {
         throw new Error('Email này đã được đăng ký tài khoản. Vui lòng chuyển sang Đăng nhập!')
       }
 
-      // Fallback to memory store if PostgreSQL is temporarily initializing
+      if (config.env === 'production') {
+        throw new Error('Account storage is unavailable. Please try again shortly.')
+      }
+
+      // Development/test fallback only; production accounts must be durable.
       if (memoryUsers.has(normalizedEmail)) {
         throw new Error('Email này đã được đăng ký tài khoản. Vui lòng chuyển sang Đăng nhập!')
       }
@@ -172,6 +176,10 @@ export class AuthService {
         (err.message.includes('chưa chính xác') || err.message.includes('Google') || err.message.includes('khóa'))
       ) {
         throw err
+      }
+
+      if (config.env === 'production') {
+        throw new Error('Account storage is unavailable. Please try again shortly.')
       }
 
       // Check memory store fallback

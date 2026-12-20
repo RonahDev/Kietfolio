@@ -2,15 +2,11 @@ import { Pool } from 'pg'
 import { config } from '../config/env'
 
 export const pool = new Pool({
-  host: config.db.host,
-  port: config.db.port,
-  database: config.db.name,
-  user: config.db.user,
-  password: config.db.password,
-  ssl: config.db.ssl,
-  min: 2, // Pre-warm 2 active connections to eliminate cold-start TCP/TLS latency
-  max: 20, // Max concurrent database connections per container instance
-  idleTimeoutMillis: 30000, // Disconnect idle clients after 30 seconds
+  connectionString: config.databaseUrl,
+  ssl: config.db.ssl || undefined,
+  min: process.env.VERCEL ? 0 : 2,
+  max: process.env.VERCEL ? 5 : 20,
+  idleTimeoutMillis: process.env.VERCEL ? 10000 : 30000,
   connectionTimeoutMillis: 3000, // Fast-fail connection timeout
   statement_timeout: 4000, // Fast-fail runaway SQL statements after 4s to prevent pool starvation
   query_timeout: 4000, // Node-pg query timeout limit
@@ -33,7 +29,7 @@ export async function testDbConnection(): Promise<boolean> {
     }
   } catch (error) {
     // eslint-disable-next-line no-console
-    console.warn('[Database Connection]: PostgreSQL connection currently unavailable. Using memory/fallback mode.', (error as Error).message)
+    console.warn('[Database Connection]: PostgreSQL connection unavailable.', (error as Error).message)
     return false
   }
 }
