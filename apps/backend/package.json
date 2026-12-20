@@ -15,7 +15,7 @@
     "db:seed": "tsx src/db/seedUsers.ts"
   },
   "dependencies": {
-    "@prisma/client": "^6.19.3",
+    "@prisma/client": "6.12.0",
     "@types/cookie-parser": "^1.4.10",
     "bcryptjs": "^2.4.3",
     "cookie-parser": "^1.4.7",
@@ -27,7 +27,7 @@
     "jsonwebtoken": "^9.0.2",
     "morgan": "^1.10.0",
     "pg": "^8.13.3",
-    "prisma": "^6.19.3",
+    "prisma": "6.12.0",
     "zod": "^4.6.7"
   },
   "devDependencies": {
