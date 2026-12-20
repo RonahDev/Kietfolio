@@ -122,6 +122,8 @@ export const MusicTheaterProvider: React.FC<{ children: React.ReactNode }> = ({ 
   const activeLocalObjectUrlRef = useRef<string | null>(null)
   const activeSrcTrackIdRef = useRef<string | null>(null)
   const lastHistoryRecordRef = useRef<{ trackId: string; timestamp: number } | null>(null)
+  const musicSyncInFlightRef = useRef(false)
+  const lastMusicSyncAtRef = useRef(0)
 
   // Latest state refs for event callbacks without stale closures
   const queueRef = useRef(queue)
@@ -230,14 +232,15 @@ export const MusicTheaterProvider: React.FC<{ children: React.ReactNode }> = ({ 
     setApiTracks((prev) => {
       const map = new Map<string, MusicTrack>()
       for (const t of prev) map.set(t.id, t)
-      for (const t of incoming) {
-        if (!map.has(t.id)) map.set(t.id, t)
-      }
+      for (const t of incoming) map.set(t.id, t)
       return Array.from(map.values())
     })
   }, [])
 
   const syncMusicFromApi = useCallback(async () => {
+    if (musicSyncInFlightRef.current) return
+    musicSyncInFlightRef.current = true
+    lastMusicSyncAtRef.current = Date.now()
     setIsSyncingMusicApi(true)
     try {
       const [topRes, vpopRes, globalRes] = await Promise.allSettled([
@@ -253,6 +256,7 @@ export const MusicTheaterProvider: React.FC<{ children: React.ReactNode }> = ({ 
     } catch {
       // Non-fatal remote sync failure; curated tracks remain playable
     } finally {
+      musicSyncInFlightRef.current = false
       setIsSyncingMusicApi(false)
     }
   }, [mergeApiTracks])
@@ -278,7 +282,30 @@ export const MusicTheaterProvider: React.FC<{ children: React.ReactNode }> = ({ 
     const mode =
       typeof import.meta !== 'undefined' && import.meta.env ? import.meta.env.MODE : 'production'
     if (mode === 'test') return
+    const SYNC_INTERVAL_MS = 15 * 60 * 1000
+    const RESUME_REFRESH_AFTER_MS = 5 * 60 * 1000
     void syncMusicFromApi()
+
+    const timer = window.setInterval(() => {
+      if (document.visibilityState === 'visible' && Date.now() - lastMusicSyncAtRef.current >= SYNC_INTERVAL_MS) {
+        void syncMusicFromApi()
+      }
+    }, SYNC_INTERVAL_MS)
+
+    const handleVisibilityChange = () => {
+      if (
+        document.visibilityState === 'visible' &&
+        Date.now() - lastMusicSyncAtRef.current >= RESUME_REFRESH_AFTER_MS
+      ) {
+        void syncMusicFromApi()
+      }
+    }
+    document.addEventListener('visibilitychange', handleVisibilityChange)
+
+    return () => {
+      window.clearInterval(timer)
+      document.removeEventListener('visibilitychange', handleVisibilityChange)
+    }
   }, [syncMusicFromApi])
 
   const recordListeningHistory = useCallback(async (trackId: string) => {

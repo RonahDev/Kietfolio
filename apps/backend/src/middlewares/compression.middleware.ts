@@ -1,64 +1,71 @@
 import { Request, Response, NextFunction } from 'express'
 import zlib from 'node:zlib'
 
-/**
- * Enterprise Native HTTP Compression Middleware (Zero Third-Party Dependencies)
- * Automatically compresses response payloads (JSON, Text, HTML) using Gzip or Deflate
- * when accepted by client and payload size exceeds 512 bytes.
- */
-export function compressionMiddleware(req: Request, res: Response, next: NextFunction): void {
-  const acceptEncoding = (req.headers['accept-encoding'] || '') as string
-  const supportsGzip = acceptEncoding.includes('gzip')
-  const supportsDeflate = acceptEncoding.includes('deflate')
-
-  if (!supportsGzip && !supportsDeflate) {
-    return next()
+function acceptedEncoding(header: string, encoding: string): boolean {
+  let wildcardQuality: number | undefined
+  for (const entry of header.split(',')) {
+    const [name, ...params] = entry.trim().toLowerCase().split(';')
+    const quality = params.find((param) => param.trim().startsWith('q='))
+    const value = quality ? Number(quality.trim().slice(2)) : 1
+    if (name === encoding) return value > 0
+    if (name === '*') wildcardQuality = value
   }
+  return (wildcardQuality ?? 0) > 0
+}
 
-  // Intercept res.send
+/** Compress eligible text responses without blocking the Node event loop. */
+export function compressionMiddleware(req: Request, res: Response, next: NextFunction): void {
+  const acceptEncoding = req.headers['accept-encoding'] || ''
+  const encoding = acceptedEncoding(acceptEncoding, 'gzip')
+    ? 'gzip'
+    : acceptedEncoding(acceptEncoding, 'deflate')
+      ? 'deflate'
+      : null
+
+  if (!encoding || req.method === 'HEAD') return next()
+
   const originalSend = res.send.bind(res)
-
   res.send = function (body: unknown): Response {
-    if (res.headersSent) {
+    if (
+      res.headersSent ||
+      res.statusCode === 204 ||
+      res.statusCode === 304 ||
+      res.getHeader('Content-Encoding') ||
+      res.getHeader('Content-Range')
+    ) {
       return originalSend(body)
     }
 
     let buffer: Buffer | null = null
-
     if (Buffer.isBuffer(body)) {
       buffer = body
     } else if (typeof body === 'string') {
-      buffer = Buffer.from(body, 'utf-8')
+      buffer = Buffer.from(body, 'utf8')
     } else if (body !== null && typeof body === 'object') {
-      buffer = Buffer.from(JSON.stringify(body), 'utf-8')
+      buffer = Buffer.from(JSON.stringify(body), 'utf8')
       res.setHeader('Content-Type', 'application/json; charset=utf-8')
     }
 
-    // Only compress payloads larger than 512 bytes
-    if (!buffer || buffer.length < 512) {
+    if (!buffer || buffer.length < 512) return originalSend(body)
+
+    const contentType = String(res.getHeader('Content-Type') || '')
+    if (!/^(text\/|application\/(json|javascript|xml|.+\+json))/.test(contentType)) {
       return originalSend(body)
     }
 
-    try {
-      if (supportsGzip) {
-        const compressed = zlib.gzipSync(buffer, { level: 6 })
-        res.setHeader('Content-Encoding', 'gzip')
-        res.setHeader('Vary', 'Accept-Encoding')
-        res.removeHeader('Content-Length')
-        return originalSend(compressed)
-      } else if (supportsDeflate) {
-        const compressed = zlib.deflateSync(buffer, { level: 6 })
-        res.setHeader('Content-Encoding', 'deflate')
-        res.setHeader('Vary', 'Accept-Encoding')
-        res.removeHeader('Content-Length')
-        return originalSend(compressed)
+    res.vary('Accept-Encoding')
+    const compress = encoding === 'gzip' ? zlib.gzip : zlib.deflate
+    compress(buffer, { level: zlib.constants.Z_DEFAULT_COMPRESSION }, (error, compressed) => {
+      if (error) {
+        originalSend(body)
+        return
       }
-    } catch {
-      // In case of compression failure, seamlessly fallback to uncompressed payload
-      return originalSend(buffer)
-    }
+      res.setHeader('Content-Encoding', encoding)
+      res.removeHeader('Content-Length')
+      originalSend(compressed)
+    })
 
-    return originalSend(body)
+    return res
   }
 
   next()

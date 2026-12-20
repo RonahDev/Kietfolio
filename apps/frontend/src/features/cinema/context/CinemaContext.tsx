@@ -1,4 +1,4 @@
-import React, { createContext, useState, useEffect, useCallback, useMemo } from 'react'
+import React, { createContext, useState, useEffect, useCallback, useMemo, useRef } from 'react'
 import type { MovieItem, CinemaViewTab } from '../types/cinema'
 import { CINEMA_MOVIES } from '../data/moviesData'
 import { API_FETCHED_MOVIES } from '../data/apiFetchedMovies'
@@ -105,6 +105,8 @@ function mergeUniqueMovies(existingMovies: MovieItem[], incomingGroups: MovieIte
 }
 
 export const CinemaProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
+  const refreshInFlightRef = useRef(false)
+  const lastCatalogRefreshAtRef = useRef(0)
   const [movies, setMovies] = useState<MovieItem[]>(() => [
     ...OFFICIAL_VIETNAMESE_THEATRICAL_MOVIES,
     ...OFFICIAL_ACTION_THRILLER_MOVIES,
@@ -164,6 +166,9 @@ export const CinemaProvider: React.FC<{ children: React.ReactNode }> = ({ childr
   // HYBRID DATA LOADER: TMDb API 4K Metadata + KKPhim Stream + PostgreSQL Backend
   // =========================================================================
   const refreshCatalog = useCallback(async () => {
+    if (refreshInFlightRef.current) return
+    refreshInFlightRef.current = true
+    lastCatalogRefreshAtRef.current = Date.now()
     setIsLoadingRemoteMovies(true)
     try {
       const [
@@ -217,6 +222,7 @@ export const CinemaProvider: React.FC<{ children: React.ReactNode }> = ({ childr
     } catch (err) {
       console.warn('[CinemaProvider]: Error fetching remote cinema catalog:', err)
     } finally {
+      refreshInFlightRef.current = false
       setIsLoadingRemoteMovies(false)
     }
   }, [])
@@ -241,18 +247,24 @@ export const CinemaProvider: React.FC<{ children: React.ReactNode }> = ({ childr
   useEffect(() => {
     refreshCatalog()
 
-    // Periodically check for newly ingested movies every 15 minutes
+    // Refresh while this catalog is open, skipping hidden tabs and overlapping requests.
     const AUTO_REFRESH_INTERVAL_MS = 15 * 60 * 1000
     const timer = setInterval(() => {
-      refreshCatalog()
+      if (
+        document.visibilityState === 'visible' &&
+        Date.now() - lastCatalogRefreshAtRef.current >= AUTO_REFRESH_INTERVAL_MS
+      ) {
+        void refreshCatalog()
+      }
     }, AUTO_REFRESH_INTERVAL_MS)
 
-    // Window visibility listener: silently refresh when user returns to tab after >5 mins
-    let lastRefreshTime = Date.now()
+    // Refresh once when a visitor returns after the catalog may have become stale.
     const handleVisibilityChange = () => {
-      if (document.visibilityState === 'visible' && Date.now() - lastRefreshTime > 5 * 60 * 1000) {
-        lastRefreshTime = Date.now()
-        refreshCatalog()
+      if (
+        document.visibilityState === 'visible' &&
+        Date.now() - lastCatalogRefreshAtRef.current > 5 * 60 * 1000
+      ) {
+        void refreshCatalog()
       }
     }
     document.addEventListener('visibilitychange', handleVisibilityChange)

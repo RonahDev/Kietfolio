@@ -1,5 +1,6 @@
 import { Request, Response, NextFunction } from 'express'
 import crypto from 'node:crypto'
+import { AuthenticatedRequest } from '../types'
 
 interface CacheEntry<T> {
   value: T
@@ -33,7 +34,7 @@ export class InMemoryCache {
    * Set item in cache with TTL and optional tags
    */
   public set<T>(key: string, value: T, ttlSeconds = 60, tags?: string[]): void {
-    if (this.cache.size >= this.maxEntries) {
+    if (!this.cache.has(key) && this.cache.size >= this.maxEntries) {
       // LRU eviction: remove the oldest inserted key
       const oldestKey = this.cache.keys().next().value
       if (oldestKey) {
@@ -45,6 +46,7 @@ export class InMemoryCache {
     const payload = JSON.stringify(value)
     const etag = `W/"${crypto.createHash('md5').update(payload).digest('hex').substring(0, 16)}"`
 
+    this.cache.delete(key)
     this.cache.set(key, {
       value,
       expiresAt: Date.now() + ttlSeconds * 1000,
@@ -70,6 +72,9 @@ export class InMemoryCache {
     }
 
     this.stats.hits++
+    // Map preserves insertion order, so refreshing on access implements LRU eviction.
+    this.cache.delete(key)
+    this.cache.set(key, entry)
     return { value: entry.value as T, etag: entry.etag }
   }
 
@@ -138,7 +143,12 @@ export function cacheResponse(ttlSeconds = 60, tag?: string) {
     }
 
     // Cache key incorporates URL, query params, and auth role if relevant
-    const cacheKey = `${req.baseUrl}${req.path}?${new URLSearchParams(req.query as Record<string, string>).toString()}`
+    const authenticatedReq = req as AuthenticatedRequest
+    const privateScope = authenticatedReq.sessionId || authenticatedReq.user?.uid
+    const cacheKey = `${privateScope ? `private:${privateScope}:` : 'public:'}${req.originalUrl}`
+    const cacheControl = privateScope
+      ? `private, max-age=0, must-revalidate`
+      : `public, max-age=${ttlSeconds}, stale-while-revalidate=${ttlSeconds * 2}`
     const cached = inMemoryCache.get(cacheKey)
 
     if (cached) {
@@ -146,14 +156,14 @@ export function cacheResponse(ttlSeconds = 60, tag?: string) {
       const ifNoneMatch = req.header('If-None-Match')
       if (ifNoneMatch && ifNoneMatch === cached.etag) {
         res.setHeader('ETag', cached.etag)
-        res.setHeader('Cache-Control', `public, max-age=${ttlSeconds}, stale-while-revalidate=${ttlSeconds * 2}`)
+        res.setHeader('Cache-Control', cacheControl)
         res.setHeader('X-Cache-Status', 'HIT-304')
         res.status(304).end()
         return
       }
 
       res.setHeader('ETag', cached.etag)
-      res.setHeader('Cache-Control', `public, max-age=${ttlSeconds}, stale-while-revalidate=${ttlSeconds * 2}`)
+      res.setHeader('Cache-Control', cacheControl)
       res.setHeader('X-Cache-Status', 'HIT')
       res.status(200).json(cached.value)
       return
@@ -170,7 +180,7 @@ export function cacheResponse(ttlSeconds = 60, tag?: string) {
         const entry = inMemoryCache.get(cacheKey)
         if (entry) {
           res.setHeader('ETag', entry.etag)
-          res.setHeader('Cache-Control', `public, max-age=${ttlSeconds}, stale-while-revalidate=${ttlSeconds * 2}`)
+          res.setHeader('Cache-Control', cacheControl)
         }
       }
       return originalJson(body)
