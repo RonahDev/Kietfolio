@@ -1,15 +1,25 @@
 import dotenv from 'dotenv'
+import { enforceVerifiedPostgresSslMode } from './databaseUrl'
 
 dotenv.config()
 
-const defaultDatabaseUrl =
+const rawDatabaseUrl =
   process.env.DATABASE_URL ||
   process.env.POSTGRES_PRISMA_URL ||
   process.env.POSTGRES_URL ||
   `postgresql://${process.env.DB_USER || 'kietfolio_user'}:${process.env.DB_PASSWORD || 'kietfolio_secure_password_2026'}@${process.env.DB_HOST || 'localhost'}:${process.env.DB_PORT || '5432'}/${process.env.DB_NAME || 'kietfolio_db'}?schema=public`
 
-if (!process.env.DATABASE_URL) {
-  process.env.DATABASE_URL = defaultDatabaseUrl
+const defaultDatabaseUrl = process.env.NODE_ENV === 'production'
+  ? enforceVerifiedPostgresSslMode(rawDatabaseUrl)
+  : rawDatabaseUrl
+
+// Prisma reads DATABASE_URL directly, while the node-postgres pool uses config.databaseUrl.
+// Normalize both before either client is constructed to prevent weaker legacy SSL modes.
+process.env.DATABASE_URL = defaultDatabaseUrl
+
+if (process.env.NODE_ENV === 'production') {
+  process.env.POSTGRES_PRISMA_URL = defaultDatabaseUrl
+  process.env.POSTGRES_URL = defaultDatabaseUrl
 }
 
 export const config = {
