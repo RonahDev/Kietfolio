@@ -1,4 +1,5 @@
 import crypto from 'crypto'
+import type { PoolClient } from 'pg'
 import { config } from '../config/env'
 import { pool } from '../db/pool'
 import { CreatePaymentUrlPayload, PaymentRecord, UserPayload } from '../types'
@@ -39,7 +40,7 @@ export class VnpayService {
     clientIp: string,
     userUid?: string
   ): Promise<{ paymentUrl: string; orderId: string }> {
-    if (!config.vnpay.tmnCode || !config.vnpay.hashSecret) {
+    if (!config.vnpay.tmnCode || !config.vnpay.hashSecret || !config.vnpay.url) {
       throw new Error('VNPay is not configured for production.')
     }
     const orderId = `kiet_${Date.now()}_${Math.floor(Math.random() * 1000)}`
@@ -146,6 +147,7 @@ export class VnpayService {
     transactionNo?: string
     bankCode?: string
     message: string
+    ipnCode?: 'ORDER_NOT_FOUND' | 'AMOUNT_MISMATCH'
     orderType?: string
     isVipUpgrade?: boolean
     user?: UserPayload
@@ -185,82 +187,114 @@ export class VnpayService {
     const transactionNo = queryParams.vnp_TransactionNo || ''
     const bankCode = queryParams.vnp_BankCode || ''
     const amount = parseInt(queryParams.vnp_Amount || '0', 10) / 100
+    if (!isValid) {
+      return {
+        isValid: false,
+        isSuccess: false,
+        orderId,
+        amount,
+        responseCode,
+        transactionNo,
+        bankCode,
+        message: 'Invalid payment signature.',
+      }
+    }
     const isSuccess = isValid && responseCode === '00'
+    let paymentSucceeded = isSuccess
 
     const status: 'success' | 'failed' = isSuccess ? 'success' : 'failed'
 
     let effectiveOrderType: string | undefined
     let upgradedUser: UserPayload | undefined
     let upgradedToken: string | undefined
+    let paymentProcessedInDatabase = false
 
+    let db: PoolClient | undefined
     try {
-      if (isSuccess) {
-        const payRes = await pool.query(
-          `SELECT user_uid, order_type, amount, status FROM payments WHERE order_id = $1`,
-          [orderId]
-        )
-        if (payRes.rows.length === 0) {
-          return { isValid: true, isSuccess: false, orderId, amount, responseCode, transactionNo, bankCode, message: 'Payment order was not found.' }
-        }
-        if (payRes.rows.length > 0) {
-          const row = payRes.rows[0]
-          const wasAlreadySuccess = row.status === 'success'
+      const client = await pool.connect()
+      db = client
+      await client.query('BEGIN')
+      const payRes = await client.query(
+        `SELECT user_uid, order_type, amount, status FROM payments WHERE order_id = $1 FOR UPDATE`,
+        [orderId]
+      )
+      if (payRes.rows.length === 0) {
+        await client.query('ROLLBACK')
+        return { isValid: true, isSuccess: false, orderId, amount, responseCode, transactionNo, bankCode, ipnCode: 'ORDER_NOT_FOUND', message: 'Payment order was not found.' }
+      }
 
-          // Reject mismatched totals before changing durable payment state.
-          const storedAmount = Number(row.amount)
-          if (storedAmount !== amount) {
-            console.error(`[VNPay] Amount mismatch for order ${orderId}`)
-            return { isValid: true, isSuccess: false, orderId, amount, responseCode, transactionNo, bankCode, message: 'Payment amount does not match the order. Transaction rejected.' }
-          }
+      const row = payRes.rows[0]
+      paymentProcessedInDatabase = true
+      effectiveOrderType = row.order_type
+      if (row.status === 'success') paymentSucceeded = true
+      const storedAmount = Number(row.amount)
+      if (storedAmount !== amount) {
+        await client.query('ROLLBACK')
+        console.error(`[VNPay] Amount mismatch for order ${orderId}`)
+        return { isValid: true, isSuccess: false, orderId, amount, responseCode, transactionNo, bankCode, ipnCode: 'AMOUNT_MISMATCH', message: 'Payment amount does not match the order. Transaction rejected.' }
+      }
 
-          const updated = await pool.query(
-            `UPDATE payments 
-             SET status = $1, vnp_transaction_no = $2, bank_code = $3, response_code = $4, updated_at = NOW()
-             WHERE order_id = $5 AND status = 'pending' RETURNING order_id`,
-            [status, transactionNo, bankCode, responseCode, orderId]
-          )
-
-          effectiveOrderType = row.order_type
-          const userUid = row.user_uid
-
-          // Only perform cumulative upgrade if not already successfully processed (prevent double-spend / replay)
-          if (!wasAlreadySuccess && updated.rowCount === 1 && effectiveOrderType && effectiveOrderType.toLowerCase().startsWith('vip') && userUid) {
-            let plan: 'monthly' | 'quarterly' | 'annual' | 'lifetime' = 'monthly'
-            const lowerType = effectiveOrderType.toLowerCase()
-
-            if (lowerType.includes('lifetime') || Number(row.amount) >= 450000) {
-              plan = 'lifetime'
-            } else if (lowerType.includes('annual') || lowerType.includes('yearly')) {
-              plan = 'annual'
-            } else if (lowerType.includes('quarterly') || Number(row.amount) >= 200000) {
-              plan = 'quarterly'
-            } else {
-              plan = 'monthly'
-            }
-
-            const upgradeResult = await AuthService.upgradeToVip(userUid, plan)
-            upgradedUser = upgradeResult.user
-            upgradedToken = upgradeResult.token
-          }
-        } else {
-          await pool.query(
-            `UPDATE payments 
-             SET status = $1, vnp_transaction_no = $2, bank_code = $3, response_code = $4, updated_at = NOW()
-             WHERE order_id = $5`,
-            [status, transactionNo, bankCode, responseCode, orderId]
-          )
-        }
-      } else {
-        await pool.query(
-          `UPDATE payments 
+      // A successful callback is durable and replay-safe: entitlement changes
+      // happen in this same transaction as the payment state transition.
+      if (row.status !== 'success') {
+        await client.query(
+          `UPDATE payments
            SET status = $1, vnp_transaction_no = $2, bank_code = $3, response_code = $4, updated_at = NOW()
            WHERE order_id = $5`,
           [status, transactionNo, bankCode, responseCode, orderId]
         )
+
+        if (isSuccess && effectiveOrderType?.toLowerCase().startsWith('vip') && row.user_uid) {
+          const lowerType = effectiveOrderType.toLowerCase()
+          const plan: 'monthly' | 'quarterly' | 'annual' | 'lifetime' =
+            lowerType.includes('lifetime') || Number(row.amount) >= 450000 ? 'lifetime' :
+            lowerType.includes('annual') || lowerType.includes('yearly') ? 'annual' :
+            lowerType.includes('quarterly') || Number(row.amount) >= 200000 ? 'quarterly' : 'monthly'
+          const durationDays = plan === 'monthly' ? 30 : plan === 'quarterly' ? 90 : plan === 'annual' ? 365 : 0
+          const userRes = await client.query(
+            `SELECT id, email, display_name, photo_url, role, status, provider, vip_expires_at
+             FROM users WHERE id = $1 FOR UPDATE`,
+            [row.user_uid]
+          )
+          if (userRes.rows.length === 0) throw new Error('Payment user does not exist.')
+          const userRow = userRes.rows[0]
+          if (userRow.role !== 'admin' && userRow.role !== 'super_admin') {
+            const currentExpiry = userRow.vip_expires_at ? new Date(userRow.vip_expires_at).getTime() : 0
+            const expiresAt = durationDays === 0
+              ? null
+              : new Date(Math.max(Date.now(), currentExpiry) + durationDays * 86400000)
+            const updatedUser = await client.query(
+              `UPDATE users SET role = 'vip', vip_expires_at = $1, updated_at = NOW()
+               WHERE id = $2 RETURNING id, email, display_name, photo_url, role, status, provider, vip_expires_at`,
+              [expiresAt, row.user_uid]
+            )
+            await client.query(
+              `INSERT INTO user_roles (user_id, role_id) VALUES ($1, 'vip') ON CONFLICT (user_id, role_id) DO NOTHING`,
+              [row.user_uid]
+            )
+            const vipRow = updatedUser.rows[0]
+            upgradedUser = {
+              uid: vipRow.id,
+              email: vipRow.email,
+              displayName: vipRow.display_name,
+              photoURL: vipRow.photo_url,
+              role: vipRow.role,
+              status: vipRow.status,
+              provider: vipRow.provider,
+              vipExpiresAt: vipRow.vip_expires_at ? new Date(vipRow.vip_expires_at).toISOString() : null,
+            }
+            upgradedToken = AuthService.generateToken(upgradedUser)
+          }
+        }
       }
-    } catch {
+      await client.query('COMMIT')
+    } catch (error) {
+      await db?.query('ROLLBACK').catch(() => {})
       if (config.env === 'production') throw new Error('Payment verification storage is unavailable')
-      // Memory fallback is restricted to local development and tests.
+      // Preserve the existing local-only in-memory fallback when PostgreSQL is unavailable.
+      console.warn('[VNPay] Payment verification is using the local in-memory store.', (error as Error).message)
+    } finally {
+      db?.release()
     }
 
     const memTarget = memoryPayments.find((p) => p.orderId === orderId)
@@ -274,7 +308,7 @@ export class VnpayService {
       effectiveOrderType = effectiveOrderType || memTarget.orderType
 
       // Prevent duplicate replay execution on memory store as well
-      if (isSuccess && !memAlreadySuccess && memTarget.orderType && memTarget.orderType.toLowerCase().startsWith('vip') && memTarget.userUid && !upgradedUser) {
+      if (!paymentProcessedInDatabase && isSuccess && !memAlreadySuccess && memTarget.orderType && memTarget.orderType.toLowerCase().startsWith('vip') && memTarget.userUid && !upgradedUser) {
         try {
           let plan: 'monthly' | 'quarterly' | 'annual' | 'lifetime' = 'monthly'
           const lowerType = memTarget.orderType.toLowerCase()
@@ -297,7 +331,7 @@ export class VnpayService {
 
     let message = 'Giao dịch không hợp lệ'
     if (isValid) {
-      if (isSuccess) {
+      if (paymentSucceeded) {
         message = upgradedUser
           ? 'Nạp tiền và kích hoạt gói Hội viên VIP thành công!'
           : 'Giao dịch thành công'
@@ -308,7 +342,7 @@ export class VnpayService {
 
     return {
       isValid,
-      isSuccess,
+      isSuccess: paymentSucceeded,
       orderId,
       amount,
       responseCode,

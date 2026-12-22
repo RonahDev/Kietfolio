@@ -48,7 +48,11 @@ export class PaymentController {
       }
 
       const normalizedPlan = (plan || 'monthly').toLowerCase()
-      const amount = planPrices[normalizedPlan] || 99000
+      const amount = planPrices[normalizedPlan]
+      if (amount === undefined) {
+        res.status(400).json({ success: false, error: 'Unsupported VIP plan.' })
+        return
+      }
       const donorName = req.user?.displayName || req.body.donorName || 'Hội viên VIP'
 
       const clientIp = req.ip || req.socket.remoteAddress || '127.0.0.1'
@@ -92,7 +96,16 @@ export class PaymentController {
         res.status(200).json({ RspCode: '97', Message: 'Checksum failed' })
         return
       }
+      if (result.ipnCode === 'ORDER_NOT_FOUND') {
+        res.status(200).json({ RspCode: '01', Message: 'Order not found' })
+        return
+      }
+      if (result.ipnCode === 'AMOUNT_MISMATCH') {
+        res.status(200).json({ RspCode: '04', Message: 'Invalid amount' })
+        return
+      }
 
+      // RspCode acknowledges callback processing; payment outcome is stored separately.
       res.status(200).json({ RspCode: '00', Message: 'Confirm Success' })
     } catch {
       res.status(200).json({ RspCode: '99', Message: 'Unknow error' })

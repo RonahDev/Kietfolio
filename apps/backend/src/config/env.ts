@@ -50,8 +50,8 @@ export const config = {
   vnpay: {
     tmnCode: process.env.VNP_TMN_CODE || (process.env.NODE_ENV === 'production' ? '' : 'CGXZLS0Z'),
     hashSecret: process.env.VNP_HASH_SECRET || (process.env.NODE_ENV === 'production' ? '' : 'XNBCJFAKAZQSGTARRLGCHVZWCIOIGSHN'),
-    url: process.env.VNP_URL || 'https://sandbox.vnpayment.vn/paymentv2/vpcpay.html',
-    returnUrl: process.env.VNP_RETURN_URL || 'http://localhost:5173',
+    url: process.env.VNP_URL || (process.env.NODE_ENV === 'production' ? '' : 'https://sandbox.vnpayment.vn/paymentv2/vpcpay.html'),
+    returnUrl: process.env.VNP_RETURN_URL || (process.env.NODE_ENV === 'production' ? '' : 'http://localhost:5173'),
   },
   cinema: {
     tmdbApiKey: process.env.TMDB_API_KEY || '',
@@ -78,6 +78,20 @@ if (config.env === 'production') {
   })
   if (missing.length || weakSecrets.length) {
     throw new Error(`Unsafe production configuration. Missing: ${missing.join(', ') || 'none'}; weak: ${weakSecrets.join(', ') || 'none'}`)
+  }
+  const vnpayValues = [process.env.VNP_TMN_CODE, process.env.VNP_HASH_SECRET, process.env.VNP_URL]
+  if (vnpayValues.some(Boolean) && vnpayValues.some((value) => !value?.trim())) {
+    throw new Error('Incomplete production VNPay configuration. Set VNP_TMN_CODE, VNP_HASH_SECRET, and VNP_URL together.')
+  }
+  if (config.vnpay.url) {
+    const paymentUrl = new URL(config.vnpay.url)
+    if (paymentUrl.protocol !== 'https:' || /sandbox\.vnpayment\.vn/i.test(paymentUrl.hostname)) {
+      throw new Error('Production VNPay URL must be an HTTPS production endpoint, not the sandbox endpoint.')
+    }
+    const returnUrl = new URL(config.vnpay.returnUrl)
+    if (returnUrl.protocol !== 'https:' || ['localhost', '127.0.0.1', '::1'].includes(returnUrl.hostname)) {
+      throw new Error('Production VNPay return URL must be a public HTTPS URL.')
+    }
   }
 }
 

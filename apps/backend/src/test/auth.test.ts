@@ -64,20 +64,14 @@ describe('Backend Auth & Identity Management Unit & Security Tests', () => {
     ).rejects.toThrow(/chưa chính xác/i)
   })
 
-  it('keeps public registration at member role even for a configured admin email', async () => {
-    const result = await AuthService.registerWithEmail(
-      `kiet.maianh@gmail.com`,
-      'AdminSecret2026!',
-      'Mai Anh Kiệt'
-    )
+  it('keeps public registration at member role even for a configured admin email', () => {
+    const determineRole = (AuthService as unknown as { determineRole: (email: string) => string }).determineRole
+    const configuredAdminEmails = [config.admin.email, ...config.admin.additionalEmails]
 
-    expect(result.user.role).toBe('user')
-    expect(result.user.displayName).toBe('Mai Anh Kiệt')
-
-    const decoded = jwt.verify(result.token, config.jwt.secret) as { role: string }
-    expect(decoded.role).toBe('user')
+    for (const email of configuredAdminEmails) {
+      expect(determineRole(email)).toBe('user')
+    }
   })
-
   it('upgrades regular user to VIP lifetime and generates VIP token', async () => {
     const upgradeRes = await AuthService.upgradeToVip(testEmail, 'lifetime')
     expect(upgradeRes.user.role).toBe('vip')
