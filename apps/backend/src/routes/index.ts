@@ -9,6 +9,8 @@ import { telemetryRouter } from './telemetry.routes'
 import { adminRouter } from './admin.routes'
 import { movieRouter } from './movie.routes'
 import { chatRouter } from './chat.routes'
+import { musicRouter } from './music.routes'
+import { readingRouter } from './reading.routes'
 
 export const apiRouter = Router()
 
@@ -22,3 +24,5 @@ apiRouter.use('/projects', projectRouter)
 apiRouter.use('/health', healthRouter)
 apiRouter.use('/payment', paymentRouter)
 apiRouter.use('/telemetry', telemetryRouter)
+apiRouter.use('/music', musicRouter)
+apiRouter.use('/reading', readingRouter)

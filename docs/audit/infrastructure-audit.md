@@ -25,3 +25,10 @@
 ## Not run
 
 The compose stack was not started: its proxy binds ports 80/443 and startup can run DB bootstrap/migrations. This avoids changing local services or persistent volumes. Docker image builds are validated; runtime health, shutdown, and recovery were not tested in an isolated Compose stack.
+
+## Docker and configuration revalidation — 2026-12-22
+
+- Added a tracked production env template that documents placeholders only, disables VNPay when no complete production credential tuple is supplied, and aligns database defaults with Compose. No merchant key or secret is present.
+- PostgreSQL host access is bound to `127.0.0.1` only. The existing local database was recreated with its existing `kietfolio_postgres_data` volume and published on host port 5434 because port 5432 was already occupied. Health check and Prisma migration status pass; schema is up to date.
+- Compose config validates against `.env.production.example`. The Node 24 backend/frontend image rebuild completed successfully; backend and frontend npm installs reported 0 vulnerabilities and both production build stages passed.
+- The existing `docker-compose.yml` backend startup still runs migrations per replica; a dedicated single migration job remains a deployment improvement.

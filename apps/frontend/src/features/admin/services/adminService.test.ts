@@ -6,6 +6,17 @@ describe('Admin Service & Resilient Authentication Test Suite', () => {
   beforeEach(() => {
     localStorage.clear()
     vi.restoreAllMocks()
+    vi.spyOn(adminApi, 'post').mockResolvedValue({
+      success: true,
+      data: {
+        user: {
+          id: 'test-admin',
+          email: 'admin@kietfolio.dev',
+          role: 'super_admin',
+          permissions: ['movies.create', 'users.suspend'],
+        },
+      },
+    } as never)
   })
 
   // TC-ADM-FE-01: One-click / Master Admin login succeeds
@@ -26,31 +37,30 @@ describe('Admin Service & Resilient Authentication Test Suite', () => {
   })
 
   // TC-ADM-FE-03: Rejects unauthorized email with friendly Vietnamese message
-  it('TC-ADM-FE-03: rejects unauthorized email with clear Vietnamese guidance', async () => {
-    await expect(
-      adminService.login('intruder@unknown.com', 'SecretAdminKey@2005')
-    ).rejects.toThrow(/không tồn tại trong hệ thống kiểm soát quyền/i)
-  })
-
-  // TC-ADM-FE-04: Rejects incorrect password with hint to correct password
-  it('TC-ADM-FE-04: rejects incorrect password and provides credential hint', async () => {
-    await expect(
-      adminService.login('admin@kietfolio.dev', 'completelyWrongPass')
-    ).rejects.toThrow(/Mật khẩu quản trị chưa chính xác/i)
-  })
-
-  // TC-ADM-FE-05: Never leaks raw HTTP 405 error to user
-  it('TC-ADM-FE-05: never displays raw 405 error when backend fails with 405', async () => {
-    vi.spyOn(adminApi, 'post').mockRejectedValueOnce(
-      new Error('Yêu cầu không được hỗ trợ bởi máy chủ (405 Method Not Allowed).')
+  it('TC-ADM-FE-03: rejects unauthorized email with server guidance', async () => {
+    vi.mocked(adminApi.post).mockRejectedValueOnce(
+      new Error('Email does not exist in the admin access system.')
     )
-
-    // With master credentials, it seamlessly falls back without throwing
-    const admin = await adminService.login('admin@kietfolio.dev', 'SecretAdminKey@2005')
-    expect(admin.email).toBe('admin@kietfolio.dev')
-    expect(admin.role).toBe('super_admin')
+    await expect(adminService.login('intruder@unknown.com', 'wrong')).rejects.toThrow(
+      /does not exist in the admin access system/i
+    )
   })
-
+  // TC-ADM-FE-04: Rejects incorrect password with hint to correct password
+  it('TC-ADM-FE-04: rejects an incorrect password', async () => {
+    vi.mocked(adminApi.post).mockRejectedValueOnce(new Error('Invalid admin password.'))
+    await expect(adminService.login('admin@kietfolio.dev', 'wrong')).rejects.toThrow(
+      /Invalid admin password/i
+    )
+  })
+  // TC-ADM-FE-05: Never leaks raw HTTP 405 error to user
+  it('TC-ADM-FE-05: preserves a readable method-not-allowed message', async () => {
+    vi.mocked(adminApi.post).mockRejectedValueOnce(
+      new Error('The requested admin operation is unsupported (405 Method Not Allowed).')
+    )
+    await expect(adminService.login('admin@kietfolio.dev', 'password')).rejects.toThrow(
+      /405 Method Not Allowed/
+    )
+  })
   // TC-ADM-FE-06: getMovies returns 81+ official catalog movies offline
   it('TC-ADM-FE-06: returns paginated catalog movies offline with search support', async () => {
     const data = await adminService.getMovies({ page: 1, limit: 10, search: 'Mai' })

@@ -15,6 +15,7 @@ import {
   searchMusicViaApi,
 } from '../services/musicApiService'
 import { musicIndexedDb } from '../services/musicIndexedDb'
+import { musicLibraryApi } from '../services/musicLibraryApi'
 import { generateTheaterCoverDataUri, getOrCreateSynthWavUrl, revokeAllSynthUrls } from '../services/wavSynthEngine'
 import type {
   ImportProgressItem,
@@ -191,6 +192,9 @@ export const MusicTheaterProvider: React.FC<{ children: React.ReactNode }> = ({ 
           musicIndexedDb.getFavorites(),
           musicIndexedDb.getHistory(),
         ])
+        const remotePlaylists = localStorage.getItem(SITE_CONFIG.storageKeys.jwtToken)
+          ? await musicLibraryApi.list().catch(() => [])
+          : []
         if (cancelled) return
         setImportedTracks((prev) => {
           const seen = new Set(prev.map((t) => t.id))
@@ -199,8 +203,12 @@ export const MusicTheaterProvider: React.FC<{ children: React.ReactNode }> = ({ 
           return importedTracksRef.current
         })
         setPlaylists((prev) => {
-          const seen = new Set(prev.map((p) => p.id))
-          const merged = [...prev, ...savedPlaylists.filter((p) => !seen.has(p.id))]
+          const mergedById = new Map([...savedPlaylists, ...prev, ...remotePlaylists].map((p) => [p.id, p]))
+          for (const local of savedPlaylists) {
+            const remote = mergedById.get(local.id)
+            if (remote) mergedById.set(local.id, { ...remote, trackIds: [...new Set([...remote.trackIds, ...local.trackIds])] })
+          }
+          const merged = [...mergedById.values()]
           playlistsRef.current = merged.sort((a, b) => b.updatedAt - a.updatedAt)
           return playlistsRef.current
         })
@@ -676,7 +684,9 @@ export const MusicTheaterProvider: React.FC<{ children: React.ReactNode }> = ({ 
     const cleanName = input.name.trim() || 'Untitled Recital'
     const cleanDesc = input.description.trim()
     const now = Date.now()
-    const playlist: MusicPlaylist = {
+    const playlist: MusicPlaylist = localStorage.getItem(SITE_CONFIG.storageKeys.jwtToken)
+      ? await musicLibraryApi.create({ name: cleanName, description: cleanDesc })
+      : {
       id: `pl_${now}_${Math.random().toString(36).slice(2, 8)}`,
       name: cleanName,
       description: cleanDesc,
@@ -713,6 +723,7 @@ export const MusicTheaterProvider: React.FC<{ children: React.ReactNode }> = ({ 
       playlistsRef.current = next
       setPlaylists(next)
       if (target) {
+        if (/^[0-9a-f-]{36}$/i.test(id)) await musicLibraryApi.update(id, { name: target.name, description: target.description })
         await musicIndexedDb.putPlaylist(target)
       }
     },
@@ -720,6 +731,7 @@ export const MusicTheaterProvider: React.FC<{ children: React.ReactNode }> = ({ 
   )
 
   const deletePlaylist = useCallback(async (id: string) => {
+    if (/^[0-9a-f-]{36}$/i.test(id)) await musicLibraryApi.remove(id)
     const next = playlistsRef.current.filter((pl) => pl.id !== id)
     playlistsRef.current = next
     setPlaylists(next)
@@ -728,6 +740,10 @@ export const MusicTheaterProvider: React.FC<{ children: React.ReactNode }> = ({ 
   }, [])
 
   const addTrackToPlaylist = useCallback(async (playlistId: string, trackId: string) => {
+    if (/^[0-9a-f-]{36}$/i.test(playlistId)) {
+      const track = [...CURATED_TRACKS, ...importedTracksRef.current].find((item) => item.id === trackId)
+      if (track && track.sourceType !== 'local') await musicLibraryApi.addTrack(playlistId, track)
+    }
     let updatedPlaylist: MusicPlaylist | undefined
     const next = playlistsRef.current.map((pl) => {
       if (pl.id !== playlistId || pl.trackIds.includes(trackId)) return pl
@@ -764,10 +780,18 @@ export const MusicTheaterProvider: React.FC<{ children: React.ReactNode }> = ({ 
     })
     playlistsRef.current = next
     setPlaylists(next)
-    await Promise.all(changed.map((pl) => musicIndexedDb.putPlaylist(pl)))
+    await Promise.all(changed.map(async (pl) => {
+      if (/^[0-9a-f-]{36}$/i.test(pl.id)) {
+        const track = [...CURATED_TRACKS, ...importedTracksRef.current].find((item) => item.id === trackId)
+        if (idSet.has(pl.id) && track && track.sourceType !== 'local') await musicLibraryApi.addTrack(pl.id, track)
+        if (!idSet.has(pl.id)) await musicLibraryApi.removeTrack(pl.id, trackId)
+      }
+      await musicIndexedDb.putPlaylist(pl)
+    }))
   }, [])
 
   const removeTrackFromPlaylist = useCallback(async (playlistId: string, trackId: string) => {
+    if (/^[0-9a-f-]{36}$/i.test(playlistId)) await musicLibraryApi.removeTrack(playlistId, trackId)
     let updatedPlaylist: MusicPlaylist | undefined
     const next = playlistsRef.current.map((pl) => {
       if (pl.id !== playlistId) return pl
@@ -812,6 +836,7 @@ export const MusicTheaterProvider: React.FC<{ children: React.ReactNode }> = ({ 
       playlistsRef.current = next
       setPlaylists(next)
       if (updatedPlaylist) {
+        if (/^[0-9a-f-]{36}$/i.test(playlistId)) await musicLibraryApi.reorder(playlistId, updatedPlaylist.trackIds.filter((id) => !importedTracksRef.current.some((track) => track.id === id)))
         await musicIndexedDb.putPlaylist(updatedPlaylist)
       }
     },

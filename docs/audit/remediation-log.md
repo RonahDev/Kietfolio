@@ -42,3 +42,11 @@ At the time of the initial Stage B pass, atomic payment/entitlement handling, a 
 - Started Docker Desktop; the local `kietfolio-db` container became healthy and accepted PostgreSQL connections.
 - Reworked the configured-admin-email registration test so it checks the role determination rule without inserting an email that already exists in the local DB.
 - `npm run test:backend` passed: 12 files, 114 tests.
+
+### Platform-wide revalidation — 2026-12-22
+
+- Fixed the stale frontend test expectations for offline authentication/admin behavior and replaced relative-URL Node fetch assumptions with explicit API mocks. Moved the loader callback-ref write into an effect to clear the lint warning.
+- Re-ran `npm run lint` and `npm run build`: both passed. `npm audit --audit-level=low` reports zero advisories after the safe parse5/entities update.
+- Added Compose loopback-only PostgreSQL host binding and updated the tracked production env example so VNPay is disabled until actual production keys and endpoint are configured.
+- Docker PostgreSQL migration status is up to date; local data volume was preserved.
+- A broad test run during image build contention had 233 passes and 3 UI timeouts. After the build completed, the uncontended full rerun passed: frontend 236/236 and backend 117/117.

@@ -32,11 +32,14 @@ export const PageIntroLoader: React.FC<PageIntroLoaderProps> = ({ onComplete }) 
   const statusTextRef = useRef<HTMLParagraphElement>(null)
   const onCompleteRef = useRef(onComplete)
   const isFinishingRef = useRef(false)
-  onCompleteRef.current = onComplete
   const [isDismissed, setIsDismissed] = useState<boolean>(() => {
     if (typeof window === 'undefined') return true
     return isReducedMotion()
   })
+
+  useEffect(() => {
+    onCompleteRef.current = onComplete
+  }, [onComplete])
 
   const finishIntro = useCallback((isSkip = false) => {
     if (isFinishingRef.current) return

@@ -22,6 +22,7 @@ import {
   searchComicsViaApi,
   type MangaSeries,
 } from '../services/comicApiService'
+import { readingProgressApi } from '../services/readingProgressApi'
 
 export type { MangaSeries } from '../services/comicApiService'
 
@@ -46,6 +47,7 @@ export const ComicReadingModal: React.FC<ComicReadingModalProps> = ({
   const [apiSeries, setApiSeries] = useState<MangaSeries[]>([])
   const [searchQuery, setSearchQuery] = useState('')
   const [isSyncingComics, setIsSyncingComics] = useState(false)
+  const [progressLoadedFor, setProgressLoadedFor] = useState<string | null>(null)
 
   const mergeComics = useCallback((incoming: MangaSeries[]) => {
     if (incoming.length === 0) return
@@ -118,11 +120,31 @@ export const ComicReadingModal: React.FC<ComicReadingModalProps> = ({
     return filtered.length > 0 ? filtered : combinedCatalog
   }, [combinedCatalog, searchQuery])
 
-  if (!isOpen) return null
-
   const currentSeries =
     combinedCatalog.find((m) => m.id === selectedSeriesId) || combinedCatalog[0]
   const currentPage = currentSeries.pages[currentPageIndex] || currentSeries.pages[0]
+
+  useEffect(() => {
+    if (!isOpen || !localStorage.getItem('kietfolio_auth_jwt_token')) return
+    let cancelled = false
+    void readingProgressApi.list().then((items) => {
+      if (cancelled) return
+      const match = items.find((item) => item.story.slug === selectedSeriesId)
+      if (match) setCurrentPageIndex(Math.min(Math.max(0, match.position), currentSeries.pages.length - 1))
+      setProgressLoadedFor(selectedSeriesId)
+    }).catch(() => setProgressLoadedFor(selectedSeriesId))
+    return () => { cancelled = true }
+  }, [currentSeries.pages.length, isOpen, selectedSeriesId])
+
+  useEffect(() => {
+    if (!isOpen || progressLoadedFor !== selectedSeriesId || !localStorage.getItem('kietfolio_auth_jwt_token')) return
+    const timer = window.setTimeout(() => {
+      void readingProgressApi.save(selectedSeriesId, currentPageIndex).catch(() => undefined)
+    }, 600)
+    return () => window.clearTimeout(timer)
+  }, [currentPageIndex, isOpen, progressLoadedFor, selectedSeriesId])
+
+  if (!isOpen) return null
 
   const handleNextPage = () => {
     if (currentPageIndex < currentSeries.pages.length - 1) {

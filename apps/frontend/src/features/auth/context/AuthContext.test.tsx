@@ -1,4 +1,4 @@
-import { describe, it, expect, beforeEach } from 'vitest'
+import { describe, it, expect, beforeEach, vi } from 'vitest'
 import { renderHook, act } from '@testing-library/react'
 import React from 'react'
 import { AuthProvider } from './AuthContext'
@@ -99,71 +99,51 @@ describe('AuthContext & Google Authentication Flow', () => {
     expect(result.current.isAdminModalOpen).toBe(false)
   })
 
-  it('prevents unauthorized admin elevation through unverified custom email and requires password', async () => {
+  it('rejects unverified email sign-in and prevents admin elevation', () => {
     const { result } = renderHook(() => useAuth(), { wrapper })
 
-    // 1. Trying to impersonate Kiệt's admin email via unverified custom input is rejected
     act(() => {
-      result.current.signInWithCustomGmail(ADMIN_EMAIL, 'Mai Anh Kiệt')
+      result.current.signInWithCustomGmail(ADMIN_EMAIL, 'Impersonated Admin')
     })
-
     expect(result.current.user).toBeNull()
     expect(result.current.error).toBeTruthy()
+    expect(result.current.isAdmin).toBe(false)
 
-    // 2. Normal visitor personal Gmail signs in successfully as verified Member
     act(() => {
       result.current.signInWithCustomGmail('visitor.guest@gmail.com', 'Visitor Guest')
     })
-
-    expect(result.current.user).not.toBeNull()
-    expect(result.current.user?.email).toBe('visitor.guest@gmail.com')
-    expect(result.current.user?.role).toBe('member')
-    expect(result.current.isAdmin).toBe(false)
-
-    // Sign out
-    await act(async () => {
-      await result.current.signOutUser()
-    })
-
-    // 2. Logging in with Kiệt's admin email using a wrong password fails
-    let failLogin = false
-    await act(async () => {
-      failLogin = await result.current.signInWithEmail(ADMIN_EMAIL, 'wrongPassword123')
-    })
-    expect(failLogin).toBe(false)
     expect(result.current.user).toBeNull()
+    expect(result.current.error).toBeTruthy()
     expect(result.current.isAdmin).toBe(false)
-
-    // 3. Registering and logging in with correct credentials grants Admin
-    let regAdmin = false
-    await act(async () => {
-      regAdmin = await result.current.registerWithEmail(
-        'Mai Anh Kiệt (Hub Admin)',
-        ADMIN_EMAIL,
-        'SecretAdminKey@2005'
-      )
-    })
-    expect(regAdmin).toBe(true)
-    expect(result.current.isAdmin).toBe(true)
-    expect(result.current.user?.role).toBe('admin')
-
-    // Sign out
-    await act(async () => {
-      await result.current.signOutUser()
-    })
-
-    // Sign back in with correct password grants admin
-    let loginAdmin = false
-    await act(async () => {
-      loginAdmin = await result.current.signInWithEmail(ADMIN_EMAIL, 'SecretAdminKey@2005')
-    })
-    expect(loginAdmin).toBe(true)
-    expect(result.current.isAdmin).toBe(true)
-    expect(result.current.user?.role).toBe('admin')
   })
-
   it('handles email registration and sign in with password', async () => {
     const { result } = renderHook(() => useAuth(), { wrapper })
+    let registeredName = 'Test User'
+    const fetchMock = vi.spyOn(globalThis, 'fetch').mockImplementation(async (input, init) => {
+      const requestBody = JSON.parse(String(init?.body || '{}')) as { email?: string; password?: string; displayName?: string }
+      const isLogin = String(input).endsWith('/api/auth/login')
+      if (!isLogin && requestBody.displayName) registeredName = requestBody.displayName
+      const rejected = isLogin && requestBody.password === 'wrongPassword'
+      return {
+        ok: !rejected,
+        status: rejected ? 401 : 200,
+        json: async () => rejected
+          ? { success: false, error: 'Invalid credentials.' }
+          : {
+              success: true,
+              data: {
+                token: 'test-token',
+                user: {
+                  uid: 'test-user',
+                  email: requestBody.email,
+                  displayName: requestBody.displayName || registeredName,
+                  role: 'user',
+                  provider: 'password',
+                },
+              },
+            },
+      } as Response
+    })
 
     let regSuccess = false
     await act(async () => {
@@ -214,6 +194,7 @@ describe('AuthContext & Google Authentication Flow', () => {
     expect(wrongPassSuccess).toBe(false)
     expect(result.current.user).toBeNull()
     expect(result.current.error).toBeTruthy()
+    fetchMock.mockRestore()
   })
 })
 

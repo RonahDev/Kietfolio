@@ -130,37 +130,29 @@ describe('Frontend VIP Recharge & Subscription Checkout — 10 Comprehensive Tes
     expect(screen.getByText(SITE_CONFIG.donation.momo.phone)).toBeDefined()
   })
 
-  // TC-FE-VIP-09: Validates promo codes and activates VIP
-  it('TC-FE-VIP-09: validates promo code submission and triggers VIP activation', async () => {
-    mockUser = {
-      uid: 'user_code_tester',
-      email: 'code@test.com',
-      role: 'user',
-    }
+  // TC-FE-VIP-09: Promo codes are rejected until server verification exists
+  it('TC-FE-VIP-09: refuses client-only promo code activation', () => {
+    mockUser = { uid: 'user_code_tester', email: 'code@test.com', role: 'user' }
     renderModal()
-    const codeTab = screen.getByText(/Mã Kích Hoạt \(Gift Code\)/i)
-    fireEvent.click(codeTab)
+    fireEvent.click(screen.getByText(/Gift Code/i))
+    fireEvent.change(screen.getByRole('textbox'), { target: { value: 'KIETVIP2025' } })
+    fireEvent.submit(screen.getByRole('textbox').closest('form')!)
 
-    const input = screen.getByPlaceholderText(/VD: KIETVIP2025/i)
-    fireEvent.change(input, { target: { value: 'KIETVIP2025' } })
-
-    const activateBtn = screen.getByText(/Kích Hoạt Mã/i)
-    fireEvent.click(activateBtn)
-
-    expect(mockUpgradeToVip).toHaveBeenCalled()
+    expect(mockUpgradeToVip).not.toHaveBeenCalled()
+    expect(screen.getByText('Promo codes require server verification.')).toBeDefined()
   })
 
-  // TC-FE-VIP-10: 1-Click demo VIP activation triggers upgradeToVip
-  it('TC-FE-VIP-10: supports 1-click sandbox demo VIP activation', async () => {
-    mockUser = {
-      uid: 'sandbox_user',
-      email: 'sandbox@test.com',
-      role: 'user',
-    }
+  // TC-FE-VIP-10: Client-side confirmation cannot grant VIP access
+  it('TC-FE-VIP-10: refuses VIP activation without server-confirmed payment', () => {
+    mockUser = { uid: 'sandbox_user', email: 'sandbox@test.com', role: 'user' }
     renderModal()
-    const demoBtn = screen.getByText(/KÍCH HOẠT THỬ NGHIỆM \(1-CLICK\)/i)
-    fireEvent.click(demoBtn)
+    const momoTab = screen.getAllByRole('button').find((button) =>
+      button.textContent?.includes('MoMo') && !button.textContent?.includes('VIP')
+    )
+    expect(momoTab).toBeDefined()
+    fireEvent.click(momoTab!)
+    fireEvent.click(screen.getByRole('button', { name: /MoMo.*VIP/i }))
 
-    expect(mockUpgradeToVip).toHaveBeenCalled()
+    expect(mockUpgradeToVip).not.toHaveBeenCalled()
   })
 })

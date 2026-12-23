@@ -34,3 +34,11 @@ Preliminary evidence-based score: **52/100**. See `system-health-scorecard.md`. 
 ## Stage A disposition
 
 The repository is buildable and Docker images build. Production readiness remains conditional on payment callback/state fixes, distributed abuse controls, fixing/isolating failing tests, confirming public media/legal/provider requirements, and measuring browser performance/accessibility. Do not run live payment tests or destructive tests against production.
+
+## Stage B / local production-artifact revalidation — 2026-12-22
+
+- The test failures listed above were repaired or updated to assert current backend-enforced behavior. The full suite now passes: frontend 39 files / 236 tests and backend 13 files / 117 tests.
+- `npm run lint` and `npm run build` pass; the PageIntroLoader ref warning was removed. `npm audit --audit-level=low` reports zero vulnerabilities after the parse5/entities update.
+- VNPay callback state mutation and payment/VIP atomicity fixes are covered by backend tests; production endpoint configuration now fails closed. No live or staging payment was attempted.
+- Docker PostgreSQL is healthy on localhost port 5434, with its existing persistent volume retained; the Prisma migration is applied and schema is up to date. Node 24 backend/frontend image builds and Compose config validation pass.
+- The baseline score of 52/100 is superseded for the current local source state by the 64/100 evidence update in `system-health-scorecard.md`. Browser, DAST, distributed-control, backup/restore, and real latency/accessibility evidence are still absent; this is not a production certification.

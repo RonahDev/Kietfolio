@@ -8,9 +8,11 @@ services:
       POSTGRES_DB: ${DB_NAME:-kietfolio_db}
       POSTGRES_USER: ${DB_USER:?DB_USER must be set}
       POSTGRES_PASSWORD: ${DB_PASSWORD:?DB_PASSWORD must be set}
+    ports:
+      - "127.0.0.1:${DB_PUBLISH_PORT:-5432}:5432"
     volumes:
       - postgres_data:/var/lib/postgresql/data
-    # PostgreSQL is reachable only on the private Docker network.
+    # Bind only to loopback for local host tests; app containers use the private network.
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U ${DB_USER:?DB_USER must be set} -d ${DB_NAME:-kietfolio_db}"]
       interval: 5s
@@ -37,15 +39,16 @@ services:
       DB_NAME: ${DB_NAME:-kietfolio_db}
       DB_USER: ${DB_USER:?DB_USER must be set}
       DB_PASSWORD: ${DB_PASSWORD:?DB_PASSWORD must be set}
+      DB_SSL_MODE: ${DB_SSL_MODE:-disable}
       DATABASE_URL: postgresql://${DB_USER:?DB_USER must be set}:${DB_PASSWORD:?DB_PASSWORD must be set}@db:5432/${DB_NAME:-kietfolio_db}?schema=public
       JWT_SECRET: ${JWT_SECRET:?JWT_SECRET must be set}
       SESSION_SECRET: ${SESSION_SECRET:?SESSION_SECRET must be set}
       ADMIN_EMAIL: ${ADMIN_EMAIL:?ADMIN_EMAIL must be set}
       BOOTSTRAP_ADMIN_PASSWORD: ${BOOTSTRAP_ADMIN_PASSWORD:-}
       CORS_ORIGIN: https://${DOMAIN:?DOMAIN must be set}
-      VNP_TMN_CODE: ${VNP_TMN_CODE:?VNP_TMN_CODE must be set}
-      VNP_HASH_SECRET: ${VNP_HASH_SECRET:?VNP_HASH_SECRET must be set}
-      VNP_URL: ${VNP_URL:-https://sandbox.vnpayment.vn/paymentv2/vpcpay.html}
+      VNP_TMN_CODE: ${VNP_TMN_CODE:-}
+      VNP_HASH_SECRET: ${VNP_HASH_SECRET:-}
+      VNP_URL: ${VNP_URL:-}
       VNP_RETURN_URL: https://${DOMAIN:?DOMAIN must be set}
       FIREBASE_WEB_API_KEY: ${FIREBASE_WEB_API_KEY:-}
     healthcheck:

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { enforceVerifiedPostgresSslMode } from '../config/databaseUrl'
+import { applyPostgresSslMode, enforceVerifiedPostgresSslMode } from '../config/databaseUrl'
 
 describe('production PostgreSQL URL SSL mode', () => {
   it('upgrades legacy require mode to certificate-verified TLS', () => {
@@ -20,5 +20,21 @@ describe('production PostgreSQL URL SSL mode', () => {
 
   it('rejects non-PostgreSQL connection strings', () => {
     expect(() => enforceVerifiedPostgresSslMode('https://db.example.test')).toThrow(/PostgreSQL protocol/i)
+  })
+
+  it('allows explicit TLS disable only when configured for an internal Compose database', () => {
+    const result = applyPostgresSslMode(
+      'postgresql://db-user:db-pass@db:5432/kietfolio?sslmode=verify-full',
+      'disable'
+    )
+
+    expect(new URL(result).searchParams.get('sslmode')).toBe('disable')
+  })
+
+  it('rejects unsupported SSL modes', () => {
+    expect(() => applyPostgresSslMode(
+      'postgresql://db-user:db-pass@db/kietfolio',
+      'allow' as 'verify-full'
+    )).toThrow(/DB_SSL_MODE/i)
   })
 })

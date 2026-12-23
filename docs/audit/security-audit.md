@@ -39,3 +39,8 @@ Existing “pentest/security” tests are unit/integration tests, not an indepen
 - IPN distinguishes checksum failure, unknown order, amount mismatch, and processing failure. Unsupported VIP plans are rejected by the checkout controller.
 - Targeted static-security and callback regression tests passed (17/17). PostgreSQL-backed tests remain unverified because local PostgreSQL was unavailable. S-02 through S-04 remain open as described above.
 - Correction: S-02 (payment/VIP transaction atomicity) is also remediated in Stage B. S-03 and S-04 remain open because their rate-limit/idempotency state is still process-local.
+
+## Revalidation update � 2026-12-22
+
+- The repo-level dependency audit initially identified a high severity `parse5` advisory. `npm audit fix` updated `parse5` to 8.1.1 and its `entities` dependency to 9.0.0; `npm audit --audit-level=low` now reports zero vulnerabilities. Docker backend install also reported zero vulnerabilities.
+- No claim is made that application vulnerabilities are exhausted: rate limiting/idempotency state remains process-local, and independent DAST, secret-history, and container image scanning were not run.

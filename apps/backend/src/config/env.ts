@@ -1,5 +1,5 @@
 import dotenv from 'dotenv'
-import { enforceVerifiedPostgresSslMode } from './databaseUrl'
+import { applyPostgresSslMode } from './databaseUrl'
 
 dotenv.config()
 
@@ -9,8 +9,9 @@ const rawDatabaseUrl =
   process.env.POSTGRES_URL ||
   `postgresql://${process.env.DB_USER || 'kietfolio_user'}:${process.env.DB_PASSWORD || 'kietfolio_secure_password_2026'}@${process.env.DB_HOST || 'localhost'}:${process.env.DB_PORT || '5432'}/${process.env.DB_NAME || 'kietfolio_db'}?schema=public`
 
+const dbSslMode = process.env.DB_SSL_MODE || 'verify-full'
 const defaultDatabaseUrl = process.env.NODE_ENV === 'production'
-  ? enforceVerifiedPostgresSslMode(rawDatabaseUrl)
+  ? applyPostgresSslMode(rawDatabaseUrl, dbSslMode as 'verify-full' | 'disable')
   : rawDatabaseUrl
 
 // Prisma reads DATABASE_URL directly, while the node-postgres pool uses config.databaseUrl.
@@ -37,7 +38,9 @@ export const config = {
     name: process.env.DB_NAME || 'kietfolio_db',
     user: process.env.DB_USER || 'kietfolio_user',
     password: process.env.DB_PASSWORD || 'kietfolio_secure_password_2026',
-    ssl: process.env.DB_SSL === 'true' ? { rejectUnauthorized: true } : false,
+    ssl: process.env.NODE_ENV === 'production' && dbSslMode === 'verify-full'
+      ? { rejectUnauthorized: true }
+      : false,
   },
   databaseUrl: defaultDatabaseUrl,
   session: {

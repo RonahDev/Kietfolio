@@ -43,3 +43,13 @@
 - PostgreSQL local container `kietfolio-db` reported healthy and `pg_isready` accepted connections.
 - `npm run test:backend`: passed, 12 test files and 114 tests.
 - Fixed the admin-email registration test to assert the registration role policy without attempting to insert a configured admin address already present in the database.
+
+## Full suite and dependency revalidation — 2026-12-22
+
+- `npm audit --audit-level=low`: passed, 0 vulnerabilities after updating `parse5` to 8.1.1 and `entities` to 9.0.0.
+- `npm run lint`: passed with no warnings.
+- `npm run build`: passed for shared types, backend, and frontend. The frontend build emitted separate lazy-loaded chunks; largest emitted assets are the Three.js and player chunks (about 572 KB and 577 KB uncompressed).
+- `docker compose --env-file .env.production.example config --quiet`: passed. Docker backend and frontend image rebuild completed successfully. Both Docker `npm ci` stages reported 0 vulnerabilities; Prisma Client 6.12.0 generated successfully.
+- PostgreSQL Docker container `kietfolio-db-1` is healthy at `127.0.0.1:5434`; `pg_isready` passes and Prisma reports the single migration applied / schema up to date. The existing persistent volume was retained.
+- A first full `npm test` overlapped with Docker image builds and had 233 passes / 3 frontend timeouts. After the Docker build completed, an uncontended rerun passed: frontend 39 files / 236 tests and backend 13 files / 117 tests.
+- No Playwright browser journeys, external provider calls, production mutations, load tests, or production DB operations were executed.

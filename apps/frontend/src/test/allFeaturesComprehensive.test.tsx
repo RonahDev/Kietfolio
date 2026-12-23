@@ -208,21 +208,21 @@ describe('Kietfolio All-Features End-to-End QA Suite', () => {
     expect(screen.getByTestId('perf').textContent).toBe('low')
     expect(localStorage.getItem(SITE_CONFIG.storageKeys.performanceQuality)).toBe('low')
 
-    // Sign up regular member & verify non-admin boundary
+    // With the backend mocked offline, registration must not create a local-only account.
     await act(async () => {
       fireEvent.click(screen.getByText('SignUp'))
     })
     await waitFor(() => {
-      expect(screen.getByTestId('auth-user').textContent).toBe('tester@kietfolio.dev')
+      expect(screen.getByTestId('auth-user').textContent).toBe('guest')
     })
     expect(screen.getByTestId('auth-admin').textContent).toBe('user')
 
-    // Upgrade VIP
+    // Client-only VIP activation is refused while the backend is offline.
     await act(async () => {
       fireEvent.click(screen.getByText('UpgradeVIP'))
     })
     await waitFor(() => {
-      expect(screen.getByTestId('auth-vip').textContent).toBe('vip')
+      expect(screen.getByTestId('auth-vip').textContent).toBe('standard')
     })
 
     // Sign out clears session

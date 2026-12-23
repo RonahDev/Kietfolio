@@ -38,3 +38,17 @@
 ## Current disposition
 
 **Not fully production-ready.** Core build/deployment artifacts are healthy, but payment integrity, distributed controls, failing regression tests and unmeasured browser/accessibility behavior remain open. Stage A did not alter application code or test production destructively.
+
+## Stage B local revalidation — 2026-12-22
+
+- [x] Full frontend and backend test suites pass (236 + 117 tests).
+- [x] Lint and production build pass.
+- [x] Dependency audit reports zero current advisories.
+- [x] Node 24 backend/frontend Docker images build; Compose configuration validates using the tracked example.
+- [x] Local Docker PostgreSQL health and Prisma migration status verified; data volume retained and host binding limited to loopback.
+- [x] Payment callback invalid-signature and atomic entitlement regression coverage passes; explicit production endpoint validation is in place.
+- [ ] Isolated Compose application runtime, proxy TLS, shutdown, and recovery checks.
+- [ ] Production/staging payment journey using authorized VNPay credentials; no merchant keys are available in this workspace.
+- [ ] Shared/distributed auth rate limit and idempotency controls, backup/restore drill, secret-history/DAST scan, browser E2E/accessibility/CWV measurement.
+
+**Current disposition:** builds, local database migration state, and automated unit/integration suites are verified. Production readiness remains conditional on the unchecked security, browser, operations, and provider-dependent items above.

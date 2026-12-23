@@ -37,6 +37,8 @@ model User {
   watchHistory        WatchHistory[]
   payments            Payment[]
   watchlist           Watchlist[]
+  playlists           MusicPlaylist[]
+  readingProgress     ReadingProgress[]
   guestbookEntries    GuestbookEntry[]
   contactMessages     ContactMessage[]
   auditLogs           AuditLog[]
@@ -355,6 +357,117 @@ model WatchHistory {
 
   @@unique([userId, movieId])
   @@map("watch_history")
+}
+
+// -----------------------------------------------------------------------------
+// MUSIC PLAYLISTS
+// -----------------------------------------------------------------------------
+
+model MusicTrack {
+  id             String   @id @default(uuid())
+  provider       String
+  providerTrackId String  @map("provider_track_id")
+  title          String
+  artistName     String   @map("artist_name")
+  albumName      String?  @map("album_name")
+  artworkUrl     String?  @map("artwork_url")
+  durationMs     Int?     @map("duration_ms")
+  playbackUrl    String?  @map("playback_url")
+  createdAt      DateTime @default(now()) @map("created_at")
+  updatedAt      DateTime @updatedAt @map("updated_at")
+  playlistEntries MusicPlaylistTrack[]
+
+  @@unique([provider, providerTrackId])
+  @@index([title])
+  @@map("music_tracks")
+}
+
+model MusicPlaylist {
+  id          String   @id @default(uuid())
+  ownerId     String   @map("owner_id")
+  name        String
+  description String?  @db.Text
+  isPublic    Boolean  @default(false) @map("is_public")
+  createdAt   DateTime @default(now()) @map("created_at")
+  updatedAt   DateTime @updatedAt @map("updated_at")
+  owner       User     @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+  tracks      MusicPlaylistTrack[]
+
+  @@index([ownerId, updatedAt(sort: Desc)])
+  @@index([isPublic, updatedAt(sort: Desc)])
+  @@map("music_playlists")
+}
+
+model MusicPlaylistTrack {
+  playlistId String   @map("playlist_id")
+  trackId    String   @map("track_id")
+  position   Int
+  addedAt    DateTime @default(now()) @map("added_at")
+  playlist   MusicPlaylist @relation(fields: [playlistId], references: [id], onDelete: Cascade)
+  track      MusicTrack @relation(fields: [trackId], references: [id], onDelete: Cascade)
+
+  @@id([playlistId, trackId])
+  @@unique([playlistId, position])
+  @@index([trackId])
+  @@map("music_playlist_tracks")
+}
+
+// -----------------------------------------------------------------------------
+// STORIES, CHAPTERS & READING PROGRESS
+// -----------------------------------------------------------------------------
+
+model Story {
+  id          String   @id @default(uuid())
+  title       String
+  slug        String   @unique
+  synopsis    String?  @db.Text
+  coverUrl    String?  @map("cover_url")
+  authorName  String?  @map("author_name")
+  status      String   @default("draft")
+  publishedAt DateTime? @map("published_at")
+  createdAt   DateTime @default(now()) @map("created_at")
+  updatedAt   DateTime @updatedAt @map("updated_at")
+  deletedAt   DateTime? @map("deleted_at")
+  chapters    StoryChapter[]
+  progress    ReadingProgress[]
+
+  @@index([status, publishedAt(sort: Desc)])
+  @@map("stories")
+}
+
+model StoryChapter {
+  id            String   @id @default(uuid())
+  storyId       String   @map("story_id")
+  chapterNumber Int      @map("chapter_number")
+  title         String
+  content       String?  @db.Text
+  pageUrls      Json?    @map("page_urls")
+  status        String   @default("draft")
+  publishedAt   DateTime? @map("published_at")
+  createdAt     DateTime @default(now()) @map("created_at")
+  updatedAt     DateTime @updatedAt @map("updated_at")
+  story         Story    @relation(fields: [storyId], references: [id], onDelete: Cascade)
+  progress      ReadingProgress[]
+
+  @@unique([storyId, chapterNumber])
+  @@unique([storyId, id])
+  @@index([storyId, status, chapterNumber(sort: Desc)])
+  @@map("story_chapters")
+}
+
+model ReadingProgress {
+  userId        String   @map("user_id")
+  storyId       String   @map("story_id")
+  chapterId     String?  @map("chapter_id")
+  position      Int      @default(0)
+  updatedAt     DateTime @updatedAt @map("updated_at")
+  user          User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  story         Story    @relation(fields: [storyId], references: [id], onDelete: Cascade)
+  chapter       StoryChapter? @relation(fields: [storyId, chapterId], references: [storyId, id], onDelete: Restrict)
+
+  @@id([userId, storyId])
+  @@index([storyId, updatedAt(sort: Desc)])
+  @@map("reading_progress")
 }
 
 model Payment {
