@@ -2,7 +2,8 @@ const tokenKey = 'kietfolio_auth_jwt_token'
 const readToken = () => (typeof localStorage === 'undefined' ? null : localStorage.getItem(tokenKey))
 
 export interface ReadingProgressDto {
-  story: { slug: string }
+  provider: 'catalog' | 'anilist'
+  storyKey: string
   position: number
   updatedAt: string
 }
@@ -16,10 +17,10 @@ export const readingProgressApi = {
     const json = await response.json()
     return json.data as ReadingProgressDto[]
   },
-  async save(storySlug: string, position: number): Promise<void> {
+  async save(provider: ReadingProgressDto['provider'], storyKey: string, position: number): Promise<void> {
     const token = readToken()
     if (!token) return
-    const response = await fetch(`/api/reading/stories/${encodeURIComponent(storySlug)}/progress`, {
+    const response = await fetch(`/api/reading/external/${provider}/${encodeURIComponent(storyKey)}/progress`, {
       method: 'PUT',
       headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
       body: JSON.stringify({ position }),

@@ -143,6 +143,8 @@ export const MusicTheaterProvider: React.FC<{ children: React.ReactNode }> = ({ 
   playlistsRef.current = playlists
   const importedTracksRef = useRef(importedTracks)
   importedTracksRef.current = importedTracks
+  const apiTracksRef = useRef(apiTracks)
+  apiTracksRef.current = apiTracks
 
   const allTracks = useMemo(() => {
     const merged: MusicTrack[] = []
@@ -741,7 +743,7 @@ export const MusicTheaterProvider: React.FC<{ children: React.ReactNode }> = ({ 
 
   const addTrackToPlaylist = useCallback(async (playlistId: string, trackId: string) => {
     if (/^[0-9a-f-]{36}$/i.test(playlistId)) {
-      const track = [...CURATED_TRACKS, ...importedTracksRef.current].find((item) => item.id === trackId)
+      const track = [...CURATED_TRACKS, ...importedTracksRef.current, ...apiTracksRef.current].find((item) => item.id === trackId)
       if (track && track.sourceType !== 'local') await musicLibraryApi.addTrack(playlistId, track)
     }
     let updatedPlaylist: MusicPlaylist | undefined
@@ -782,7 +784,7 @@ export const MusicTheaterProvider: React.FC<{ children: React.ReactNode }> = ({ 
     setPlaylists(next)
     await Promise.all(changed.map(async (pl) => {
       if (/^[0-9a-f-]{36}$/i.test(pl.id)) {
-        const track = [...CURATED_TRACKS, ...importedTracksRef.current].find((item) => item.id === trackId)
+        const track = [...CURATED_TRACKS, ...importedTracksRef.current, ...apiTracksRef.current].find((item) => item.id === trackId)
         if (idSet.has(pl.id) && track && track.sourceType !== 'local') await musicLibraryApi.addTrack(pl.id, track)
         if (!idSet.has(pl.id)) await musicLibraryApi.removeTrack(pl.id, trackId)
       }

@@ -39,6 +39,7 @@ model User {
   watchlist           Watchlist[]
   playlists           MusicPlaylist[]
   readingProgress     ReadingProgress[]
+  externalReadingProgress ExternalReadingProgress[]
   guestbookEntries    GuestbookEntry[]
   contactMessages     ContactMessage[]
   auditLogs           AuditLog[]
@@ -468,6 +469,19 @@ model ReadingProgress {
   @@id([userId, storyId])
   @@index([storyId, updatedAt(sort: Desc)])
   @@map("reading_progress")
+}
+
+model ExternalReadingProgress {
+  userId          String   @map("user_id")
+  provider        String
+  externalStoryId String   @map("external_story_id")
+  position        Int      @default(0)
+  updatedAt       DateTime @updatedAt @map("updated_at")
+  user            User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([userId, provider, externalStoryId])
+  @@index([userId, updatedAt(sort: Desc)])
+  @@map("external_reading_progress")
 }
 
 model Payment {

@@ -127,9 +127,10 @@ export const ComicReadingModal: React.FC<ComicReadingModalProps> = ({
   useEffect(() => {
     if (!isOpen || !localStorage.getItem('kietfolio_auth_jwt_token')) return
     let cancelled = false
+    const provider = selectedSeriesId.startsWith('anilist-') ? 'anilist' : 'catalog'
     void readingProgressApi.list().then((items) => {
       if (cancelled) return
-      const match = items.find((item) => item.story.slug === selectedSeriesId)
+      const match = items.find((item) => item.provider === provider && item.storyKey === selectedSeriesId)
       if (match) setCurrentPageIndex(Math.min(Math.max(0, match.position), currentSeries.pages.length - 1))
       setProgressLoadedFor(selectedSeriesId)
     }).catch(() => setProgressLoadedFor(selectedSeriesId))
@@ -139,7 +140,8 @@ export const ComicReadingModal: React.FC<ComicReadingModalProps> = ({
   useEffect(() => {
     if (!isOpen || progressLoadedFor !== selectedSeriesId || !localStorage.getItem('kietfolio_auth_jwt_token')) return
     const timer = window.setTimeout(() => {
-      void readingProgressApi.save(selectedSeriesId, currentPageIndex).catch(() => undefined)
+      const provider = selectedSeriesId.startsWith('anilist-') ? 'anilist' : 'catalog'
+      void readingProgressApi.save(provider, selectedSeriesId, currentPageIndex).catch(() => undefined)
     }, 600)
     return () => window.clearTimeout(timer)
   }, [currentPageIndex, isOpen, progressLoadedFor, selectedSeriesId])

@@ -11,15 +11,67 @@ const progressInput = z.object({
   chapterId: z.string().uuid().nullable().optional(),
   position: z.number().int().min(0).max(10_000_000),
 })
+const externalProvider = z.enum(['catalog', 'anilist'])
+const externalStoryKey = z.string().regex(/^[A-Za-z0-9._-]{1,180}$/)
+const externalProgressInput = z.object({
+  position: z.number().int().min(0).max(10_000_000),
+})
 
 readingRouter.get('/progress', async (req: AuthenticatedRequest, res, next) => {
   try {
-    const items = await prisma.readingProgress.findMany({
+    const [items, externalItems] = await Promise.all([
+      prisma.readingProgress.findMany({
       where: { userId: req.user!.uid, story: { status: 'published', deletedAt: null } }, orderBy: { updatedAt: 'desc' },
       include: { story: true, chapter: { where: { status: 'published' } } },
-    })
-    res.json({ success: true, data: items })
+      }),
+      prisma.externalReadingProgress.findMany({
+        where: { userId: req.user!.uid },
+        orderBy: { updatedAt: 'desc' },
+      }),
+    ])
+    const data = [
+      ...items.map((item) => ({ provider: 'catalog' as const, storyKey: item.story.slug, position: item.position, updatedAt: item.updatedAt })),
+      ...externalItems.map((item) => ({ provider: item.provider as 'catalog' | 'anilist', storyKey: item.externalStoryId, position: item.position, updatedAt: item.updatedAt })),
+    ].sort((a, b) => b.updatedAt.getTime() - a.updatedAt.getTime())
+    res.json({ success: true, data })
   } catch (error) { next(error) }
+})
+
+readingRouter.put('/external/:provider/:storyKey/progress', async (req: AuthenticatedRequest, res, next) => {
+  try {
+    const provider = externalProvider.parse(req.params.provider)
+    const storyKey = externalStoryKey.parse(req.params.storyKey)
+    const input = externalProgressInput.parse(req.body)
+    const progress = await prisma.externalReadingProgress.upsert({
+      where: {
+        userId_provider_externalStoryId: {
+          userId: req.user!.uid,
+          provider,
+          externalStoryId: storyKey,
+        },
+      },
+      create: { userId: req.user!.uid, provider, externalStoryId: storyKey, position: input.position },
+      update: { position: input.position },
+    })
+    res.json({ success: true, data: { provider, storyKey: progress.externalStoryId, position: progress.position, updatedAt: progress.updatedAt } })
+  } catch (error) {
+    if (error instanceof z.ZodError) return res.status(400).json({ success: false, error: 'Validation failed', issues: error.issues })
+    next(error)
+  }
+})
+
+readingRouter.delete('/external/:provider/:storyKey/progress', async (req: AuthenticatedRequest, res, next) => {
+  try {
+    const provider = externalProvider.parse(req.params.provider)
+    const storyKey = externalStoryKey.parse(req.params.storyKey)
+    await prisma.externalReadingProgress.deleteMany({
+      where: { userId: req.user!.uid, provider, externalStoryId: storyKey },
+    })
+    res.status(204).end()
+  } catch (error) {
+    if (error instanceof z.ZodError) return res.status(400).json({ success: false, error: 'Validation failed', issues: error.issues })
+    next(error)
+  }
 })
 
 readingRouter.put('/stories/:storyId/progress', async (req: AuthenticatedRequest, res, next) => {
