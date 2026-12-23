@@ -156,7 +156,10 @@ export const OFFLINE_BACKDROP_SVG = generateSvgBackdrop()
 /**
  * Get tailored backdrop fallback by franchise or genres
  */
-export function getFallbackBackdrop(genres?: string[], franchise?: string): string {
+export function getFallbackBackdrop(genres?: string[], franchise?: string, title?: string): string {
+  // A genre-level stock image can depict a different movie. Use a title-labeled
+  // offline backdrop whenever the caller knows which movie is being rendered.
+  if (title?.trim()) return generateSvgBackdrop(title.trim(), '4K ULTRA HD THEATER')
   if (franchise && franchise in VERIFIED_CDN_BACKDROPS) {
     return VERIFIED_CDN_BACKDROPS[franchise as keyof typeof VERIFIED_CDN_BACKDROPS]
   }
@@ -241,11 +244,12 @@ export function getOptimizedImageUrl(
   url: string | undefined | null,
   type: 'poster' | 'backdrop' = 'poster',
   genres?: string[],
-  franchise?: string
+  franchise?: string,
+  fallbackTitle?: string
 ): string {
   if (!url || typeof url !== 'string' || url.trim() === '') {
     return type === 'backdrop'
-      ? getFallbackBackdrop(genres, franchise)
+      ? getFallbackBackdrop(genres, franchise, fallbackTitle)
       : getFallbackPoster(genres, franchise)
   }
 
@@ -336,7 +340,7 @@ export function handleImageFallback(
     genres = fallbackUrlOrMovie.genres
     franchise = fallbackUrlOrMovie.franchise
     customFallbackUrl = fallbackType === 'backdrop'
-      ? getFallbackBackdrop(genres, franchise)
+      ? getFallbackBackdrop(genres, franchise, title)
       : getFallbackPoster(genres, franchise)
   }
 

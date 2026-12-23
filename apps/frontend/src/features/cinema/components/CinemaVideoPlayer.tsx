@@ -400,7 +400,7 @@ export const CinemaVideoPlayer: React.FC = () => {
         /* View Mode: High-Performance HTML5 / HLS.js Video Element */
         <video
           ref={videoRef}
-          poster={getOptimizedImageUrl(playingMovie.backdropUrl, 'backdrop', playingMovie.genres, playingMovie.franchise)}
+          poster={getOptimizedImageUrl(playingMovie.backdropUrl, 'backdrop', playingMovie.genres, playingMovie.franchise, playingMovie.title)}
           autoPlay
           playsInline
           onTimeUpdate={() => {

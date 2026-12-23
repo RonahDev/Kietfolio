@@ -2547,7 +2547,7 @@ export async function fetchDynamicOfficialTheatrical(apiKey?: string): Promise<M
       synopsis: m.overview || 'Tác phẩm điện ảnh chiếu rạp đỉnh cao.',
       backdropUrl: m.backdrop_path
         ? `${SITE_CONFIG.cinema.tmdbImageBaseUrl}/w1280${m.backdrop_path}`
-        : getFallbackBackdrop(['theatrical_vn']),
+        : getFallbackBackdrop(['theatrical_vn'], undefined, m.title),
       posterUrl: m.poster_path
         ? `${SITE_CONFIG.cinema.tmdbImageBaseUrl}/w780${m.poster_path}`
         : getFallbackPoster(['theatrical_vn']),
@@ -2612,7 +2612,7 @@ export async function fetchDynamicAnimeCollection(
       synopsis: p.overview || `Movie chiếu rạp ${p.title} chính thức.`,
       backdropUrl: p.backdrop_path
         ? `${SITE_CONFIG.cinema.tmdbImageBaseUrl}/w1280${p.backdrop_path}`
-        : getFallbackBackdrop(['anime_theatrical'], franchise),
+        : getFallbackBackdrop(['anime_theatrical'], franchise, p.title),
       posterUrl: p.poster_path
         ? `${SITE_CONFIG.cinema.tmdbImageBaseUrl}/w780${p.poster_path}`
         : getFallbackPoster(['anime_theatrical'], franchise),

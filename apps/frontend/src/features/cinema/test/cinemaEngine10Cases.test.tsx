@@ -115,6 +115,14 @@ describe('Pillar 1: Movie Hub & Cinema Streaming Engine — 10 Comprehensive Tes
     expect(svgPoster).toContain('Poster%20Title')
   })
 
+  it('uses a title-specific backdrop when movie artwork is missing instead of another movie image', () => {
+    const backdrop = getOptimizedImageUrl('', 'backdrop', ['action'], undefined, 'The Test Movie')
+
+    expect(backdrop).toContain('data:image/svg+xml')
+    expect(backdrop).toContain('The%20Test%20Movie')
+    expect(backdrop).not.toBe(getOptimizedImageUrl('', 'backdrop', ['action']))
+  })
+
   // TC-CIN-07: YouTube Key extraction from various URL shapes
   it('TC-CIN-07: extracts 11-character YouTube video key reliably', () => {
     const extractKey = (url: string): string | null => {

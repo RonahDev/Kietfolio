@@ -11,7 +11,7 @@ import {
   ChevronLeft,
   ChevronRight,
 } from 'lucide-react'
-import { getOptimizedImageUrl, getFallbackBackdrop, generateSvgBackdrop } from '../utils/imageFallbacks'
+import { getOptimizedImageUrl, generateSvgBackdrop } from '../utils/imageFallbacks'
 import { getGenreLabel } from '../utils/genreUtils'
 
 export const CinemaHero: React.FC = () => {
@@ -33,7 +33,7 @@ export const CinemaHero: React.FC = () => {
   }, [featuredMovies.length])
 
   const initialBackdrop = activeMovie
-    ? getOptimizedImageUrl(activeMovie.backdropUrl, 'backdrop', activeMovie.genres, activeMovie.franchise)
+    ? getOptimizedImageUrl(activeMovie.backdropUrl, 'backdrop', activeMovie.genres, activeMovie.franchise, activeMovie.title)
     : ''
 
   const [currentBackdrop, setCurrentBackdrop] = useState(initialBackdrop)
@@ -57,17 +57,11 @@ export const CinemaHero: React.FC = () => {
 
   const handleHeroBackdropError = () => {
     if (!activeMovie) return
-    const fallback = getFallbackBackdrop(activeMovie.genres, activeMovie.franchise)
+    const fallback = generateSvgBackdrop(activeMovie.title, activeMovie.tagline || '4K ULTRA HD THEATER')
     if (currentBackdrop !== fallback) {
       setCurrentBackdrop(fallback)
     } else {
-      // Stage 2: Fallback to dynamic SVG Canvas with movie title and tagline so it NEVER turns pitch black
-      const svgFallback = generateSvgBackdrop(activeMovie.title, activeMovie.tagline || '4K ULTRA HD THEATER')
-      if (currentBackdrop !== svgFallback) {
-        setCurrentBackdrop(svgFallback)
-      } else {
-        setHasBackdropError(true)
-      }
+      setHasBackdropError(true)
     }
   }
 
