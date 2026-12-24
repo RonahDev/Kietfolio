@@ -25,7 +25,20 @@ services:
   # ---------------------------------------------------------------------------
   # 2. Backend: Node.js Express TypeScript API
   # ---------------------------------------------------------------------------
+  backend-migrate:
+    image: kietfolio-backend
+    environment:
+      DATABASE_URL: postgresql://${DB_USER:?DB_USER must be set}:${DB_PASSWORD:?DB_PASSWORD must be set}@db:5432/${DB_NAME:-kietfolio_db}?schema=public
+    command: ["npx", "prisma", "migrate", "deploy", "--schema=prisma/schema.prisma"]
+    depends_on:
+      db:
+        condition: service_healthy
+    restart: "no"
+    networks:
+      - kietfolio-network
+
   backend:
+    image: kietfolio-backend
     build:
       context: .
       dockerfile: infra/docker/backend.Dockerfile
@@ -60,6 +73,8 @@ services:
     depends_on:
       db:
         condition: service_healthy
+      backend-migrate:
+        condition: service_completed_successfully
     restart: unless-stopped
     networks:
       - kietfolio-network

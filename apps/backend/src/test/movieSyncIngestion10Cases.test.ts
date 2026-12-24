@@ -138,8 +138,8 @@ describe('Automated Movie Sync & Ingestion Engine — 10 Comprehensive Testcases
 
   // TC-SYNC-05: In-memory fallback maintains catalog when PostgreSQL is unavailable
   it('TC-SYNC-05: upsertMovie falls back to in-memory store if database throws', async () => {
-    // Force prisma to throw simulating database downtime
-    vi.spyOn(prisma.movie, 'findFirst').mockRejectedValue(new Error('PostgreSQL Offline'))
+    // Keep the test independent from PostgreSQL and simulate a failed DB transaction.
+    vi.spyOn(prisma, '$transaction').mockRejectedValue(new Error('PostgreSQL Offline'))
 
     const testMovie: NormalizedMoviePayload = {
       titleVi: 'Siêu Phẩm Hoạt Hình Doraemon',

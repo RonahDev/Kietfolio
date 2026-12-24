@@ -48,4 +48,4 @@ EXPOSE 5000
 
 USER node
 
-CMD ["sh", "-c", "npx prisma migrate deploy --schema=prisma/schema.prisma && node dist/server.js"]
+CMD ["node", "dist/server.js"]

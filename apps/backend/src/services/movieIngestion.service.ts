@@ -483,226 +483,176 @@ export class MovieIngestionService {
   }
 
   /**
-   * Upsert a single movie payload into PostgreSQL with fallback
+   * Upsert a movie and its catalogue relations atomically.
    */
   public static async upsertMovie(movie: NormalizedMoviePayload): Promise<'created' | 'updated' | 'skipped'> {
     try {
-      // 1. Ensure all Genres exist
-      for (const gid of movie.genreIds) {
-        await prisma.genre
-          .upsert({
-            where: { id: gid },
-            update: {},
-            create: {
-              id: gid,
-              nameVi: gid.replace(/[-_]/g, ' ').toUpperCase(),
-              nameEn: gid.replace(/[-_]/g, ' '),
-              slug: gid,
-            },
-          })
-          .catch(() => {
-            // Ignore if exists
-          })
-      }
+      const result = await prisma.$transaction(async (tx) => {
+        const categoryIds = movie.categoryIds ?? []
 
-      // 2. Ensure all Categories exist
-      if (movie.categoryIds && movie.categoryIds.length > 0) {
-        for (const cid of movie.categoryIds) {
-          await prisma.category
-            .upsert({
-              where: { id: cid },
-              update: {},
-              create: {
-                id: cid,
-                nameVi: cid.replace(/[-_]/g, ' ').toUpperCase(),
-                nameEn: cid.replace(/[-_]/g, ' '),
-                slug: cid,
-              },
-            })
-            .catch(() => {
-              // Ignore if exists
-            })
-        }
-      }
+        await Promise.all([
+          tx.genre.createMany({
+            data: movie.genreIds.map((id) => ({
+              id,
+              nameVi: id.replace(/[-_]/g, ' ').toUpperCase(),
+              nameEn: id.replace(/[-_]/g, ' '),
+              slug: id,
+            })),
+            skipDuplicates: true,
+          }),
+          categoryIds.length
+            ? tx.category.createMany({
+                data: categoryIds.map((id) => ({
+                  id,
+                  nameVi: id.replace(/[-_]/g, ' ').toUpperCase(),
+                  nameEn: id.replace(/[-_]/g, ' '),
+                  slug: id,
+                })),
+                skipDuplicates: true,
+              })
+            : Promise.resolve(),
+        ])
 
-      // 3. Check if movie already exists by slug or tmdbId
-      const existing = await prisma.movie.findFirst({
-        where: {
-          OR: [{ slug: movie.slug }, ...(movie.tmdbId ? [{ tmdbId: movie.tmdbId }] : [])],
-        },
-      })
-
-      if (existing) {
-        // Update existing movie with fresh stream links or updated synopsis
-        await prisma.movie.update({
-          where: { id: existing.id },
-          data: {
-            titleVi: movie.titleVi,
-            synopsis: movie.synopsis || existing.synopsis,
-            posterUrl: movie.posterUrl || existing.posterUrl,
-            backdropUrl: movie.backdropUrl || existing.backdropUrl,
-            videoStreamUrl: movie.videoStreamUrl || existing.videoStreamUrl,
-            rating: Math.max(existing.rating, movie.rating),
-            director: movie.director || existing.director,
-            castData: (movie.castData as any) || existing.castData,
-            updatedAt: new Date(),
+        const existing = await tx.movie.findFirst({
+          where: {
+            OR: [{ slug: movie.slug }, ...(movie.tmdbId ? [{ tmdbId: movie.tmdbId }] : [])],
           },
         })
 
-        // Connect any new genres
-        for (const gid of movie.genreIds) {
-          await prisma.movieGenre
-            .upsert({
+        if (existing) {
+          await tx.movie.update({
+            where: { id: existing.id },
+            data: {
+              titleVi: movie.titleVi,
+              synopsis: movie.synopsis || existing.synopsis,
+              posterUrl: movie.posterUrl || existing.posterUrl,
+              backdropUrl: movie.backdropUrl || existing.backdropUrl,
+              videoStreamUrl: movie.videoStreamUrl || existing.videoStreamUrl,
+              rating: Math.max(existing.rating, movie.rating),
+              director: movie.director || existing.director,
+              castData: (movie.castData as any) || existing.castData,
+            },
+          })
+
+          if (movie.genreIds.length) {
+            await tx.movieGenre.createMany({
+              data: movie.genreIds.map((genreId) => ({ movieId: existing.id, genreId })),
+              skipDuplicates: true,
+            })
+          }
+          if (categoryIds.length) {
+            await tx.movieCategory.createMany({
+              data: categoryIds.map((categoryId) => ({ movieId: existing.id, categoryId })),
+              skipDuplicates: true,
+            })
+          }
+
+          for (const episode of movie.episodes ?? []) {
+            const episodeRecord = await tx.episode.upsert({
               where: {
-                movieId_genreId: {
+                movieId_episodeNumber: {
                   movieId: existing.id,
-                  genreId: gid,
+                  episodeNumber: episode.episodeNumber,
                 },
               },
-              update: {},
+              update: { name: episode.name, slug: episode.slug },
               create: {
                 movieId: existing.id,
-                genreId: gid,
+                episodeNumber: episode.episodeNumber,
+                name: episode.name,
+                slug: episode.slug,
               },
             })
-            .catch(() => {})
-        }
 
-        // Connect any new categories
-        if (movie.categoryIds && movie.categoryIds.length > 0) {
-          for (const cid of movie.categoryIds) {
-            await prisma.movieCategory
-              .upsert({
-                where: {
-                  movieId_categoryId: {
-                    movieId: existing.id,
-                    categoryId: cid,
-                  },
-                },
-                update: {},
-                create: {
-                  movieId: existing.id,
-                  categoryId: cid,
-                },
+            if (episode.linkM3u8) {
+              const sourceExists = await tx.episodeSource.findFirst({
+                where: { episodeId: episodeRecord.id, videoUrl: episode.linkM3u8 },
+                select: { id: true },
               })
-              .catch(() => {})
-          }
-        }
-
-        // Upsert episodes if provided
-        if (movie.episodes && movie.episodes.length > 0) {
-          for (const ep of movie.episodes) {
-            const epRecord = await prisma.episode
-              .upsert({
-                where: {
-                  movieId_episodeNumber: {
-                    movieId: existing.id,
-                    episodeNumber: ep.episodeNumber,
-                  },
-                },
-                update: {
-                  name: ep.name,
-                  slug: ep.slug,
-                },
-                create: {
-                  movieId: existing.id,
-                  episodeNumber: ep.episodeNumber,
-                  name: ep.name,
-                  slug: ep.slug,
-                },
-              })
-              .catch(() => null)
-
-            if (epRecord && ep.linkM3u8) {
-              await prisma.episodeSource
-                .create({
+              if (!sourceExists) {
+                await tx.episodeSource.create({
                   data: {
-                    episodeId: epRecord.id,
-                    serverName: ep.serverName || 'VIP Server',
-                    videoUrl: ep.linkM3u8,
+                    episodeId: episodeRecord.id,
+                    serverName: episode.serverName || 'VIP Server',
+                    videoUrl: episode.linkM3u8,
                     quality: '4K',
                     status: 'active',
                   },
                 })
-                .catch(() => {})
+              }
             }
           }
+
+          return { id: existing.id, outcome: 'updated' as const }
         }
 
-        return 'updated'
-      }
-
-      // 4. Create new Movie record
-      const createdMovie = await prisma.movie.create({
-        data: {
-          titleVi: movie.titleVi,
-          titleOrigin: movie.titleOrigin,
-          slug: movie.slug,
-          type: movie.type,
-          synopsis: movie.synopsis,
-          posterUrl: movie.posterUrl,
-          backdropUrl: movie.backdropUrl,
-          trailerUrl: movie.trailerUrl,
-          youtubeKey: movie.youtubeKey,
-          videoStreamUrl: movie.videoStreamUrl,
-          streamSource: movie.streamSource,
-          releaseYear: movie.releaseYear,
-          duration: movie.duration,
-          rating: movie.rating,
-          ageRating: movie.ageRating,
-          quality: movie.quality,
-          audio: movie.audio,
-          director: movie.director,
-          castData: movie.castData as any,
-          tmdbId: movie.tmdbId,
-          status: movie.status,
-          isTheatrical: movie.isTheatrical,
-          isFeatured: movie.isFeatured,
-          genres: {
-            create: movie.genreIds.map((gid) => ({
-              genre: { connect: { id: gid } },
-            })),
-          },
-          categories:
-            movie.categoryIds && movie.categoryIds.length > 0
+        const createdMovie = await tx.movie.create({
+          data: {
+            titleVi: movie.titleVi,
+            titleOrigin: movie.titleOrigin,
+            slug: movie.slug,
+            type: movie.type,
+            synopsis: movie.synopsis,
+            posterUrl: movie.posterUrl,
+            backdropUrl: movie.backdropUrl,
+            trailerUrl: movie.trailerUrl,
+            youtubeKey: movie.youtubeKey,
+            videoStreamUrl: movie.videoStreamUrl,
+            streamSource: movie.streamSource,
+            releaseYear: movie.releaseYear,
+            duration: movie.duration,
+            rating: movie.rating,
+            ageRating: movie.ageRating,
+            quality: movie.quality,
+            audio: movie.audio,
+            director: movie.director,
+            castData: movie.castData as any,
+            tmdbId: movie.tmdbId,
+            status: movie.status,
+            isTheatrical: movie.isTheatrical,
+            isFeatured: movie.isFeatured,
+            genres: {
+              create: movie.genreIds.map((genreId) => ({ genre: { connect: { id: genreId } } })),
+            },
+            categories: categoryIds.length
               ? {
-                  create: movie.categoryIds.map((cid) => ({
-                    category: { connect: { id: cid } },
+                  create: categoryIds.map((categoryId) => ({
+                    category: { connect: { id: categoryId } },
                   })),
                 }
               : undefined,
-          episodes:
-            movie.episodes && movie.episodes.length > 0
+            episodes: movie.episodes?.length
               ? {
-                  create: movie.episodes.map((ep) => ({
-                    name: ep.name,
-                    slug: ep.slug,
-                    episodeNumber: ep.episodeNumber,
-                    sources: ep.linkM3u8
+                  create: movie.episodes.map((episode) => ({
+                    name: episode.name,
+                    slug: episode.slug,
+                    episodeNumber: episode.episodeNumber,
+                    sources: episode.linkM3u8
                       ? {
-                          create: [
-                            {
-                              serverName: ep.serverName || 'VIP Server',
-                              videoUrl: ep.linkM3u8,
-                              quality: '4K',
-                              status: 'active',
-                            },
-                          ],
+                          create: [{
+                            serverName: episode.serverName || 'VIP Server',
+                            videoUrl: episode.linkM3u8,
+                            quality: '4K',
+                            status: 'active',
+                          }],
                         }
                       : undefined,
                   })),
                 }
               : undefined,
-        },
-      })
+          },
+        })
 
-      // Also track in in-memory store for high-performance retrieval
-      this.inMemoryMoviesStore.set(createdMovie.id, movie)
-      return 'created'
+        return { id: createdMovie.id, outcome: 'created' as const }
+      }, { timeout: 15_000 })
+
+      this.inMemoryMoviesStore.set(result.id, movie)
+      return result.outcome
     } catch (err) {
       console.warn(`[MovieIngestionService]: DB upsert failed for ${movie.slug}, maintaining in-memory fallback:`, err)
+      const alreadyCached = Array.from(this.inMemoryMoviesStore.values()).some((cached) => cached.slug === movie.slug)
       this.inMemoryMoviesStore.set(movie.slug, movie)
-      return 'created'
+      return alreadyCached ? 'updated' : 'created'
     }
   }
 

@@ -2,6 +2,8 @@
 
 The production stack is the repository root `docker-compose.yml`: React/Vite served by Nginx, Express API, PostgreSQL 16, and Caddy HTTPS. PostgreSQL data is stored in the named Docker volume `postgres_data` and is not published to the internet.
 
+The Dockerfiles in `infra/docker/` are the canonical build definitions. The old `infra/vps/Dockerfile.*` files were removed because they described unrelated Next.js/Fastify applications and were not used by this stack.
+
 ## Requirements
 
 - A Linux VPS with Docker Engine and Docker Compose v2.
@@ -32,7 +34,7 @@ docker compose ps
 docker compose logs -f backend
 ```
 
-The backend applies the Prisma migrations before it accepts requests. On an empty database, it creates one `super_admin` using `ADMIN_EMAIL` and the bootstrap password. After the first successful startup, remove `BOOTSTRAP_ADMIN_PASSWORD` from `.env`; the existing admin password is not reset on subsequent starts. Sign in at `https://<DOMAIN>/admin`.
+Compose runs the one-shot `backend-migrate` service before starting the API. On an empty database, the API then creates one `super_admin` using `ADMIN_EMAIL` and the bootstrap password. After the first successful startup, remove `BOOTSTRAP_ADMIN_PASSWORD` from `.env`; the existing admin password is not reset on subsequent starts. Sign in at `https://<DOMAIN>/admin`.
 
 Caddy obtains and renews the TLS certificate. The frontend and API share the same origin, so requests go through `/api` and the backend allows the configured HTTPS origin.
 
@@ -68,4 +70,4 @@ docker compose up -d --build
 docker compose ps
 ```
 
-The backend deploys committed Prisma migrations at startup. Keep `.env` outside version control and rotate any credentials that were previously used in a committed example file.
+Compose applies committed Prisma migrations through the one-shot migration service before API startup. Keep `.env` outside version control and rotate any credentials that were previously used in a committed example file.
