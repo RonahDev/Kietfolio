@@ -62,7 +62,7 @@ export function CosmicBackground() {
       context.setTransform(pixelRatio, 0, 0, pixelRatio, 0, 0)
 
       const isMobile = typeof window.matchMedia === 'function' && window.matchMedia('(max-width: 600px)').matches
-      const count = isMobile ? 58 : 112
+      const count = isMobile ? 72 : 148
       stars = Array.from({ length: count }, () => ({
         x: Math.random() * width,
         y: Math.random() * height,

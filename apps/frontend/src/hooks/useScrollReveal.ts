@@ -12,6 +12,7 @@ export interface ScrollRevealOptions {
   duration?: number
   stagger?: number
   staggerSelector?: string
+  immediateRender?: boolean
 }
 
 /**
@@ -25,6 +26,7 @@ export function useScrollReveal<T extends HTMLElement = HTMLElement>(
     duration = 0.7,
     stagger = 0.08,
     staggerSelector = '.group, .card-reveal, [data-reveal]',
+    immediateRender = true,
   } = options
   const sectionRef = useRef<T>(null)
 
@@ -44,6 +46,7 @@ export function useScrollReveal<T extends HTMLElement = HTMLElement>(
         {
           opacity: 1,
           y: 0,
+          immediateRender,
           duration,
           ease: 'power2.out',
           scrollTrigger: {
@@ -67,6 +70,7 @@ export function useScrollReveal<T extends HTMLElement = HTMLElement>(
           {
             opacity: 1,
             y: 0,
+            immediateRender,
             duration: duration * 0.85,
             stagger,
             ease: 'power2.out',
@@ -82,7 +86,7 @@ export function useScrollReveal<T extends HTMLElement = HTMLElement>(
     }, el)
 
     return () => ctx.revert()
-  }, [distance, duration, stagger, staggerSelector])
+  }, [distance, duration, stagger, staggerSelector, immediateRender])
 
   return sectionRef
 }

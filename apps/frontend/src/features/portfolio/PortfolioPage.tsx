@@ -1,4 +1,4 @@
-import { ArrowDown, ArrowUpRight, Check, Copy, Mail, Menu, Send, X } from 'lucide-react'
+import { ArrowDown, ArrowUpRight, BookOpen, Check, Copy, Film, Mail, Menu, Music2, Send, X } from 'lucide-react'
 import gsap from 'gsap'
 import { lazy, Suspense, useEffect, useRef, useState } from 'react'
 import { useAuth, useScrollReveal } from '@/hooks'
@@ -76,12 +76,12 @@ export function PortfolioPage() {
   const [activeSection, setActiveSection] = useState('')
   const [introComplete, setIntroComplete] = useState(() => !shouldPlayPortfolioIntro())
   const heroRef = useRef<HTMLElement>(null)
-  const aboutRef = useScrollReveal<HTMLElement>({ distance: 18, duration: 0.58 })
-  const projectsRef = useScrollReveal<HTMLElement>({ distance: 20, duration: 0.62, stagger: 0.1 })
-  const entertainmentRef = useScrollReveal<HTMLElement>({ distance: 20, duration: 0.62, stagger: 0.1 })
-  const experienceRef = useScrollReveal<HTMLElement>({ distance: 18, duration: 0.58 })
-  const skillsRef = useScrollReveal<HTMLElement>({ distance: 20, duration: 0.62, stagger: 0.1 })
-  const contactRef = useScrollReveal<HTMLElement>({ distance: 18, duration: 0.58 })
+  const aboutRef = useScrollReveal<HTMLElement>({ distance: 18, duration: 0.58, immediateRender: false })
+  const projectsRef = useScrollReveal<HTMLElement>({ distance: 20, duration: 0.62, stagger: 0.1, immediateRender: false })
+  const entertainmentRef = useScrollReveal<HTMLElement>({ distance: 20, duration: 0.62, stagger: 0.1, immediateRender: false })
+  const experienceRef = useScrollReveal<HTMLElement>({ distance: 18, duration: 0.58, immediateRender: false })
+  const skillsRef = useScrollReveal<HTMLElement>({ distance: 20, duration: 0.62, stagger: 0.1, immediateRender: false })
+  const contactRef = useScrollReveal<HTMLElement>({ distance: 18, duration: 0.58, immediateRender: false })
 
   const closeMenu = () => setMenuOpen(false)
 
@@ -235,7 +235,7 @@ export function PortfolioPage() {
           <article className="portfolio-project-card portfolio-interactive-card" data-reveal>
             <div className="portfolio-project-topline"><span>DỰ ÁN CÁ NHÂN</span><span>FULL-STACK WEB</span></div>
             <div className="portfolio-project-content">
-              <div>
+              <div className="portfolio-project-summary">
                 <h3>Kietfolio</h3>
                 <p>Portfolio cá nhân tích hợp khám phá phim, nghe nhạc và đọc truyện trong cùng một nền tảng.</p>
                 <ul className="portfolio-project-points">
@@ -244,9 +244,18 @@ export function PortfolioPage() {
                   <li>Có luồng tài khoản, playlist nhạc và lưu tiến độ đọc.</li>
                 </ul>
               </div>
-              <a className="portfolio-project-link" href="https://github.com/RonahDev/Kietfolio" target="_blank" rel="noreferrer" aria-label="Mở mã nguồn Kietfolio trên GitHub">
-                <ArrowUpRight size={22} />
-              </a>
+              <aside className="portfolio-project-architecture" aria-label="Cấu trúc công nghệ của Kietfolio">
+                <div className="portfolio-architecture-heading"><span>PROJECT SYSTEM</span><span>01 / 01</span></div>
+                <div className="portfolio-architecture-layers" aria-hidden="true"><i /><i /><i /><i /></div>
+                <dl>
+                  <div><dt>Giao diện</dt><dd>React · TypeScript · Vite</dd></div>
+                  <div><dt>API</dt><dd>Node.js · Express</dd></div>
+                  <div><dt>Dữ liệu</dt><dd>Prisma · PostgreSQL</dd></div>
+                </dl>
+                <a className="portfolio-project-link" href="https://github.com/RonahDev/Kietfolio" target="_blank" rel="noreferrer">
+                  Xem mã nguồn <ArrowUpRight size={17} />
+                </a>
+              </aside>
             </div>
             <div className="portfolio-tags"><span>React</span><span>TypeScript</span><span>Node.js</span><span>PostgreSQL</span><span>Prisma</span><span>Vercel</span></div>
           </article>
@@ -258,9 +267,9 @@ export function PortfolioPage() {
             <div><h2>Khu vực giải trí</h2><p className="portfolio-section-caption">Các trải nghiệm được phát triển trong Kietfolio.</p></div>
           </div>
           <div className="portfolio-media-grid">
-            <button type="button" data-reveal onClick={() => openPlatform('cinema')}><span>01 / CINEMA</span><strong>Khám phá phim</strong><small>Mở khu vực phim <ArrowUpRight size={14} /></small></button>
-            <button type="button" data-reveal onClick={() => openPlatform('music')}><span>02 / MUSIC</span><strong>Nghe nhạc</strong><small>Mở khu vực âm nhạc <ArrowUpRight size={14} /></small></button>
-            <button type="button" data-reveal onClick={() => setComicOpen(true)}><span>03 / READING</span><strong>Đọc truyện</strong><small>Mở thư viện truyện <ArrowUpRight size={14} /></small></button>
+            <button type="button" data-reveal onClick={() => openPlatform('cinema')}><div className="portfolio-media-card-top"><span>01 / CINEMA</span><Film size={19} /></div><strong>Khám phá phim</strong><small>Mở khu vực phim <ArrowUpRight size={14} /></small></button>
+            <button type="button" data-reveal onClick={() => openPlatform('music')}><div className="portfolio-media-card-top"><span>02 / MUSIC</span><Music2 size={19} /></div><strong>Nghe nhạc</strong><small>Mở khu vực âm nhạc <ArrowUpRight size={14} /></small></button>
+            <button type="button" data-reveal onClick={() => setComicOpen(true)}><div className="portfolio-media-card-top"><span>03 / READING</span><BookOpen size={19} /></div><strong>Đọc truyện</strong><small>Mở thư viện truyện <ArrowUpRight size={14} /></small></button>
           </div>
         </section>
 
