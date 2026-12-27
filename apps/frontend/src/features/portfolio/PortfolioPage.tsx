@@ -1,9 +1,9 @@
-import { ArrowDown, ArrowUpRight, Mail, Menu, X } from 'lucide-react'
+import { ArrowDown, ArrowUpRight, Check, Copy, Mail, Menu, Send, X } from 'lucide-react'
 import { lazy, Suspense, useState } from 'react'
 import { useAuth } from '@/hooks'
 import { SITE_CONFIG } from '@/config/site'
 import { GithubIcon, LinkedinIcon } from '@/components/ui'
-import { ContactForm } from '@/features/contact/components/ContactForm'
+import { useContactForm } from '@/features/contact/hooks/useContactForm'
 
 const ComicReadingModal = lazy(() => import('@/features/entertainment').then((module) => ({ default: module.ComicReadingModal })))
 
@@ -25,6 +25,42 @@ const skills = [
 function openPlatform(view: 'cinema' | 'music') {
   window.location.hash = `#${view}`
   window.dispatchEvent(new CustomEvent('kietfolio:navigate-view', { detail: { view } }))
+}
+
+function PortfolioContactForm() {
+  const { user } = useAuth()
+  const {
+    formData,
+    errors,
+    isSubmitting,
+    submitStatus,
+    copied,
+    handleChange,
+    handleCopyEmail,
+    handleSubmit,
+  } = useContactForm(user, 'vi')
+
+  return (
+    <form className="portfolio-form" onSubmit={handleSubmit} noValidate>
+      <div className="portfolio-form-grid">
+        <label>Họ và tên<input name="name" value={formData.name} onChange={handleChange} autoComplete="name" required />{errors.name && <small>{errors.name}</small>}</label>
+        <label>Email<input name="email" type="email" value={formData.email} onChange={handleChange} autoComplete="email" required />{errors.email && <small>{errors.email}</small>}</label>
+      </div>
+      <label>Chủ đề<input name="subject" value={formData.subject} onChange={handleChange} required />{errors.subject && <small>{errors.subject}</small>}</label>
+      <label>Tin nhắn<textarea name="message" value={formData.message} onChange={handleChange} rows={4} required />{errors.message && <small>{errors.message}</small>}</label>
+      <input className="portfolio-honeypot" name="honeypot" value={formData.honeypot} onChange={handleChange} tabIndex={-1} autoComplete="off" aria-hidden="true" />
+      {submitStatus === 'success' && <p className="portfolio-form-success" role="status">Tin nhắn đã được gửi. Cảm ơn anh/chị đã liên hệ!</p>}
+      {submitStatus === 'error' && <p className="portfolio-form-error" role="alert">Chưa gửi được tin nhắn. Vui lòng kiểm tra thông tin và thử lại.</p>}
+      <div className="portfolio-form-actions">
+        <button className="portfolio-primary-button" type="submit" disabled={isSubmitting}>
+          <Send size={15} /> {isSubmitting ? 'Đang gửi…' : 'Gửi tin nhắn'}
+        </button>
+        <button className="portfolio-copy-button" type="button" onClick={() => void handleCopyEmail(SITE_CONFIG.author.email)}>
+          {copied ? <Check size={15} /> : <Copy size={15} />} {copied ? 'Đã sao chép email' : 'Sao chép email'}
+        </button>
+      </div>
+    </form>
+  )
 }
 
 export function PortfolioPage() {
@@ -188,7 +224,7 @@ export function PortfolioPage() {
           <div className="portfolio-section-heading"><span className="portfolio-section-index">06</span><h2>Liên hệ</h2></div>
           <div className="portfolio-contact-grid">
             <div><h3>Cùng trao đổi nhé.</h3><p>Nếu anh/chị muốn trao đổi về dự án hoặc cơ hội phù hợp, có thể liên hệ qua email.</p><a className="portfolio-email-link" href={`mailto:${SITE_CONFIG.author.email}`}>{SITE_CONFIG.author.email} <ArrowUpRight size={16} /></a></div>
-            <ContactForm />
+            <PortfolioContactForm />
           </div>
         </section>
       </main>
