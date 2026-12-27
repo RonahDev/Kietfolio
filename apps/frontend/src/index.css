@@ -1391,3 +1391,99 @@ p {
   .portfolio-hero::before { transform: none; }
 }
 
+/* Denser cinematic composition matching the latest Kiệtfolio art direction. */
+.portfolio-nav { gap: clamp(8px, 1.2vw, 18px); }
+.portfolio-nav a { display: inline-flex; align-items: center; gap: 7px; padding: 8px 11px; border: 1px solid transparent; border-radius: 999px; }
+.portfolio-nav a::after { display: none; }
+.portfolio-nav a.is-active { border-color: rgba(115, 170, 255, .28); background: linear-gradient(120deg, rgba(73, 99, 194, .27), rgba(24, 46, 95, .16)); box-shadow: 0 0 22px rgba(77, 109, 246, .16); color: #f7f8ff; }
+.portfolio-nav a.is-active svg { color: #83eaff; }
+.portfolio-contact-button { background: linear-gradient(105deg, #c9a8ff, #76e6ff); color: #11142c; }
+.portfolio-hero::before { background-image: url('/images/portfolio/hero-cosmic-v2.webp'); background-position: 56% 56%; opacity: .96; }
+.portfolio-hero::after {
+  background:
+    linear-gradient(90deg, rgba(4, 7, 24, .94) 0%, rgba(5, 9, 29, .78) 28%, rgba(5, 9, 29, .35) 49%, rgba(5, 9, 29, .04) 75%, rgba(5, 9, 29, .28) 100%),
+    linear-gradient(0deg, rgba(5, 8, 23, .94) 0%, transparent 22%, rgba(4, 7, 21, .05) 68%, rgba(4, 7, 21, .18) 100%);
+}
+.portfolio-hero { min-height: min(820px, 100svh); padding-top: 126px; padding-bottom: 72px; }
+.portfolio-hero h1 { font-size: clamp(54px, 7.4vw, 94px); }
+.portfolio-hero h1 span { background-image: linear-gradient(103deg, #dca7ff 0%, #9c92ff 47%, #75dfff 100%); }
+.portfolio-hero-profile-card { margin-top: 74px; }
+.portfolio-feature-grid, .portfolio-detail-grid { display: grid; width: min(100% - 48px, 1400px); margin: 13px auto; align-items: stretch; gap: 14px; }
+.portfolio-feature-grid { grid-template-columns: minmax(0, .98fr) minmax(0, 1.02fr); }
+.portfolio-detail-grid { grid-template-columns: minmax(0, .88fr) minmax(0, 1.12fr); }
+.portfolio-feature-grid > .portfolio-section, .portfolio-detail-grid > .portfolio-section { width: auto; min-width: 0; margin: 0; }
+.portfolio-feature-about, .portfolio-feature-projects, .portfolio-detail-experience, .portfolio-detail-skills { padding: clamp(20px, 2.2vw, 30px); }
+.portfolio-feature-about { background: linear-gradient(135deg, rgba(11, 20, 55, .92), rgba(9, 13, 36, .84)); }
+.portfolio-feature-about .portfolio-section-heading h2, .portfolio-feature-projects .portfolio-section-heading h2 { font-size: clamp(20px, 2vw, 25px); }
+.portfolio-feature-about .portfolio-about-grid { grid-template-columns: minmax(0, 1.08fr) minmax(0, .92fr); align-items: center; gap: 16px; }
+.portfolio-feature-about .portfolio-about-lead { font-size: clamp(16px, 1.45vw, 19px); line-height: 1.45; }
+.portfolio-feature-about .portfolio-about-detail p { margin-top: 10px; font-size: 11px; line-height: 1.65; }
+.portfolio-about-facts { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 13px; }
+.portfolio-about-facts span { padding: 5px 8px; border: 1px solid rgba(138, 171, 255, .35); border-radius: 999px; background: rgba(30, 44, 96, .42); color: #dce6ff; font-size: 8px; }
+.portfolio-about-cta { display: inline-flex; min-height: 31px; margin-top: 13px; padding-inline: 12px; font-size: 9px; }
+.portfolio-feature-about .portfolio-about-visual {
+  min-height: 222px;
+  background: linear-gradient(0deg, rgba(5, 8, 24, .42), rgba(5, 8, 24, .04)), url('/images/portfolio/about-workstation-v2.webp') 55% center / cover no-repeat;
+  box-shadow: inset 0 0 40px rgba(76, 102, 224, .2), 0 12px 32px rgba(0, 0, 0, .2);
+}
+.portfolio-feature-about .portfolio-about-visual::before, .portfolio-feature-about .portfolio-about-visual::after,
+.portfolio-feature-about .portfolio-about-window, .portfolio-feature-about .portfolio-about-laptop-base,
+.portfolio-feature-about .portfolio-about-orbit { display: none; }
+.portfolio-feature-about .portfolio-about-visual-caption { padding: 5px 7px; border-radius: 6px; background: rgba(5, 8, 25, .68); color: #d5ddff; }
+.portfolio-about-quote { margin-top: 14px; color: #d5b9ff; font-family: Georgia, serif; font-size: 13px; font-style: italic; line-height: 1.4; text-align: right; }
+.portfolio-about-quote span { display: block; margin-top: 3px; color: #8deaff; font-size: 17px; }
+.portfolio-feature-projects .portfolio-project-card { padding: 15px; }
+.portfolio-feature-projects .portfolio-project-banner { min-height: 124px; margin: 10px 0 12px; padding: 13px; background-image: linear-gradient(90deg, rgba(5, 10, 34, .79), rgba(9, 15, 47, .21) 70%), url('/images/portfolio/hero-cosmic-v2.webp'); }
+.portfolio-feature-projects .portfolio-project-banner strong { max-width: 310px; font-size: clamp(17px, 2vw, 24px); }
+.portfolio-feature-projects .portfolio-project-content { grid-template-columns: minmax(0, 1.1fr) minmax(175px, .9fr); gap: 12px; }
+.portfolio-feature-projects .portfolio-project-content h3 { font-size: 18px; }
+.portfolio-feature-projects .portfolio-project-content p, .portfolio-feature-projects .portfolio-project-points { font-size: 11px; line-height: 1.58; }
+.portfolio-feature-projects .portfolio-project-points { padding-left: 15px; }
+.portfolio-feature-projects .portfolio-project-architecture { padding: 12px; }
+.portfolio-feature-projects .portfolio-project-architecture dd { font-size: 8px; }
+.portfolio-feature-projects .portfolio-tags { margin-top: 12px; }
+.portfolio-feature-projects .portfolio-tags span { font-size: 9px; }
+.portfolio-feature-projects .portfolio-project-card::before { background-image: linear-gradient(90deg, #0b1438, rgba(8, 13, 39, .08)), url('/images/portfolio/hero-cosmic-v2.webp'); }
+.portfolio-media-cinema::before { background-image: url('/images/portfolio/hero-cosmic-v2.webp'); }
+.portfolio-detail-grid .portfolio-experience-row {
+  background:
+    linear-gradient(90deg, rgba(8, 13, 36, .94), rgba(8, 13, 36, .66)),
+    url('/images/portfolio/hero-cosmic-v2.webp') 80% 67% / cover no-repeat;
+}
+.portfolio-feature-projects .portfolio-project-banner { background-position: 70% 54%; }
+.portfolio-detail-grid .portfolio-experience-row { min-height: 220px; }
+.portfolio-detail-skills .portfolio-skills-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.portfolio-detail-skills .portfolio-skills-grid article:last-child { grid-column: 1 / -1; min-height: 84px; }
+.portfolio-media-grid .portfolio-media-card { min-height: 178px; }
+
+@media (max-width: 1080px) {
+  .portfolio-feature-grid { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  .portfolio-detail-grid { grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); }
+  .portfolio-feature-about .portfolio-about-grid { grid-template-columns: 1fr; }
+  .portfolio-feature-about .portfolio-about-visual { min-height: 174px; }
+  .portfolio-nav { gap: 3px; }
+  .portfolio-nav a { padding-inline: 7px; font-size: 9px; }
+}
+@media (max-width: 780px) {
+  .portfolio-feature-grid, .portfolio-detail-grid { width: min(100% - 32px, 1200px); grid-template-columns: 1fr; gap: 9px; }
+  .portfolio-feature-grid > .portfolio-section, .portfolio-detail-grid > .portfolio-section { width: 100%; }
+  .portfolio-feature-about .portfolio-about-grid { grid-template-columns: minmax(0, 1.05fr) minmax(0, .95fr); }
+  .portfolio-feature-about .portfolio-about-visual { min-height: 195px; }
+  .portfolio-feature-projects .portfolio-project-content { grid-template-columns: minmax(0, 1fr) minmax(190px, .8fr); }
+  .portfolio-detail-skills .portfolio-skills-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .portfolio-detail-skills .portfolio-skills-grid article:last-child { grid-column: auto; min-height: 128px; }
+  .portfolio-hero { min-height: 700px; }
+  .portfolio-hero::before { background-position: 59% center; }
+  .portfolio-hero::after { background: linear-gradient(90deg, rgba(4, 7, 24, .88), rgba(4, 7, 24, .5) 52%, rgba(4, 7, 24, .16)), linear-gradient(0deg, rgba(5, 8, 23, .85), transparent 35%); }
+}
+@media (max-width: 560px) {
+  .portfolio-feature-about .portfolio-about-grid, .portfolio-feature-projects .portfolio-project-content { grid-template-columns: 1fr; }
+  .portfolio-feature-about .portfolio-about-visual { min-height: 200px; }
+  .portfolio-feature-projects .portfolio-project-banner { min-height: 150px; }
+  .portfolio-detail-skills .portfolio-skills-grid { grid-template-columns: 1fr; }
+  .portfolio-detail-skills .portfolio-skills-grid article:last-child { min-height: 128px; }
+  .portfolio-hero { min-height: 720px; }
+  .portfolio-hero::before { background-position: 63% center; }
+  .portfolio-hero-profile-card { margin-top: 6px; }
+}
+

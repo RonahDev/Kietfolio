@@ -1,4 +1,4 @@
-import { ArrowDown, ArrowUpRight, BookOpen, Check, Copy, Film, Mail, Menu, Music2, Send, X } from 'lucide-react'
+import { ArrowDown, ArrowUpRight, BookOpen, Check, Copy, Film, Home, Mail, Menu, Music2, Send, X } from 'lucide-react'
 import gsap from 'gsap'
 import { lazy, Suspense, useEffect, useRef, useState } from 'react'
 import { useAuth, useScrollReveal } from '@/hooks'
@@ -13,6 +13,7 @@ import { shouldPlayPortfolioIntro } from './portfolioIntroState'
 const ComicReadingModal = lazy(() => import('@/features/entertainment').then((module) => ({ default: module.ComicReadingModal })))
 
 const navigation = [
+  { href: '#top', label: 'Trang chủ' },
   { href: '#about', label: 'Giới thiệu' },
   { href: '#projects', label: 'Dự án' },
   { href: '#entertainment', label: 'Giải trí' },
@@ -73,7 +74,7 @@ export function PortfolioPage() {
   const { user, isAdmin, isVip, openAuthModal, openAdminModal, openVipModal, signOutUser } = useAuth()
   const [menuOpen, setMenuOpen] = useState(false)
   const [comicOpen, setComicOpen] = useState(false)
-  const [activeSection, setActiveSection] = useState('')
+  const [activeSection, setActiveSection] = useState('top')
   const [introComplete, setIntroComplete] = useState(() => !shouldPlayPortfolioIntro())
   const heroRef = useRef<HTMLElement>(null)
   const aboutRef = useScrollReveal<HTMLElement>({ distance: 18, duration: 0.58, immediateRender: false })
@@ -139,7 +140,7 @@ export function PortfolioPage() {
           </a>
 
           <nav className="portfolio-nav" aria-label="Điều hướng chính">
-            {navigation.map((item) => <a key={item.href} href={item.href} className={activeSection === item.href.slice(1) ? 'is-active' : undefined} aria-current={activeSection === item.href.slice(1) ? 'location' : undefined}>{item.label}</a>)}
+            {navigation.map((item) => <a key={item.href} href={item.href} className={activeSection === item.href.slice(1) ? 'is-active' : undefined} aria-current={activeSection === item.href.slice(1) ? 'location' : undefined}>{item.href === '#top' ? <Home size={14} aria-hidden="true" /> : null}{item.label}</a>)}
           </nav>
 
           <div className="portfolio-header-actions">
@@ -171,7 +172,7 @@ export function PortfolioPage() {
         {menuOpen && (
           <nav className="portfolio-mobile-nav" aria-label="Điều hướng di động">
             {navigation.map((item) => (
-              <a key={item.href} href={item.href} onClick={closeMenu} className={activeSection === item.href.slice(1) ? 'is-active' : undefined} aria-current={activeSection === item.href.slice(1) ? 'location' : undefined}>{item.label}</a>
+              <a key={item.href} href={item.href} onClick={closeMenu} className={activeSection === item.href.slice(1) ? 'is-active' : undefined} aria-current={activeSection === item.href.slice(1) ? 'location' : undefined}>{item.href === '#top' ? <Home size={14} aria-hidden="true" /> : null}{item.label}</a>
             ))}
             {isAdmin && <button type="button" onClick={() => { closeMenu(); openAdminModal() }}>Quản trị</button>}
             {user && !isVip && <button type="button" onClick={() => { closeMenu(); openVipModal() }}>Nâng cấp VIP</button>}
@@ -209,9 +210,35 @@ export function PortfolioPage() {
           <a className="portfolio-scroll-cue" href="#projects"><span>Cuộn xuống</span><ArrowDown size={15} /></a>
         </section>
 
-        <section id="projects" ref={projectsRef} className="portfolio-section portfolio-container">
+        <div className="portfolio-feature-grid">
+        <section id="about" ref={aboutRef} className="portfolio-section portfolio-feature-about">
           <div className="portfolio-section-heading">
             <span className="portfolio-section-index">01</span>
+            <h2>Giới thiệu về tôi</h2>
+          </div>
+          <div className="portfolio-about-grid">
+            <div className="portfolio-about-copy">
+              <p className="portfolio-about-lead">Tôi là Mai Anh Kiệt, sinh viên Kỹ thuật phần mềm tại FPT University.</p>
+              <div className="portfolio-about-detail">
+                <p>Đam mê công nghệ, thích khám phá và luôn học hỏi để tạo ra những sản phẩm có giá trị.</p>
+                <p>Kietfolio là dự án full-stack cá nhân kết hợp portfolio với các khu vực phim, nhạc và truyện. Qua dự án, tôi thực hành tổ chức frontend theo feature, xây dựng API và lưu dữ liệu quan hệ.</p>
+              </div>
+              <div className="portfolio-about-facts"><span>FPT University · 2024–2027</span><span>SPX Express · 2025–nay</span><span>Full-stack Developer</span></div>
+              <a className="portfolio-primary-button portfolio-about-cta" href="#experience">Tìm hiểu thêm <ArrowUpRight size={15} /></a>
+            </div>
+            <div className="portfolio-about-visual" aria-label="Minh họa không gian làm việc phát triển Kietfolio" role="img">
+              <div className="portfolio-about-window"><span /><span /><span /><i>kietfolio.dev</i><b>K</b><small>Build with purpose.</small></div>
+              <div className="portfolio-about-laptop-base" />
+              <span className="portfolio-about-orbit orbit-a" /><span className="portfolio-about-orbit orbit-b" />
+              <span className="portfolio-about-visual-caption">DESIGN · BUILD · SHIP</span>
+            </div>
+          </div>
+          <div className="portfolio-about-quote" aria-hidden="true">Code today.<br />A better tomorrow.<span>Kiệt</span></div>
+        </section>
+
+        <section id="projects" ref={projectsRef} className="portfolio-section portfolio-feature-projects">
+          <div className="portfolio-section-heading">
+            <span className="portfolio-section-index">02</span>
             <h2>Dự án nổi bật</h2>
           </div>
           <article className="portfolio-project-card portfolio-interactive-card" data-reveal>
@@ -243,28 +270,7 @@ export function PortfolioPage() {
             <div className="portfolio-tags"><span>React</span><span>TypeScript</span><span>Node.js</span><span>PostgreSQL</span><span>Prisma</span><span>Vercel</span></div>
           </article>
         </section>
-
-        <section id="about" ref={aboutRef} className="portfolio-section portfolio-container">
-          <div className="portfolio-section-heading">
-            <span className="portfolio-section-index">02</span>
-            <h2>Giới thiệu</h2>
-          </div>
-          <div className="portfolio-about-grid">
-            <div className="portfolio-about-copy">
-              <p className="portfolio-about-lead">Tôi là sinh viên Kỹ thuật phần mềm, thích biến vấn đề thực tế thành trải nghiệm số dễ hiểu và có thể sử dụng.</p>
-              <div className="portfolio-about-detail">
-                <p>Kietfolio là dự án full-stack cá nhân kết hợp portfolio với các khu vực phim, nhạc và truyện. Qua dự án, tôi thực hành tổ chức frontend theo feature, xây dựng API và lưu dữ liệu quan hệ.</p>
-                <p>Kinh nghiệm điều phối tại SPX Express giúp tôi hiểu thêm về quy trình vận hành, phối hợp nhóm và cách xử lý công việc khi khối lượng tăng cao.</p>
-              </div>
-            </div>
-            <div className="portfolio-about-visual" aria-label="Minh họa không gian làm việc phát triển Kietfolio" role="img">
-              <div className="portfolio-about-window"><span /><span /><span /><i>kietfolio.dev</i><b>K</b><small>Build with purpose.</small></div>
-              <div className="portfolio-about-laptop-base" />
-              <span className="portfolio-about-orbit orbit-a" /><span className="portfolio-about-orbit orbit-b" />
-              <span className="portfolio-about-visual-caption">DESIGN · BUILD · SHIP</span>
-            </div>
-          </div>
-        </section>
+        </div>
 
         <section id="entertainment" ref={entertainmentRef} className="portfolio-section portfolio-container">
           <div className="portfolio-section-heading">
@@ -278,7 +284,8 @@ export function PortfolioPage() {
           </div>
         </section>
 
-        <section id="experience" ref={experienceRef} className="portfolio-section portfolio-container">
+        <div className="portfolio-detail-grid">
+        <section id="experience" ref={experienceRef} className="portfolio-section portfolio-detail-experience">
           <div className="portfolio-section-heading"><span className="portfolio-section-index">04</span><h2>Kinh nghiệm</h2></div>
           <article className="portfolio-experience-row" data-reveal>
             <div className="portfolio-experience-date">2025 — Hiện tại</div>
@@ -288,12 +295,13 @@ export function PortfolioPage() {
           </article>
         </section>
 
-        <section id="skills" ref={skillsRef} className="portfolio-section portfolio-container">
+        <section id="skills" ref={skillsRef} className="portfolio-section portfolio-detail-skills">
           <div className="portfolio-section-heading"><span className="portfolio-section-index">05</span><h2>Kỹ năng</h2></div>
           <div className="portfolio-skills-grid">
             {skills.map((group) => <article key={group.title} data-reveal><h3>{group.title}</h3><div className="portfolio-tags">{group.items.map((item) => <span key={item}>{item}</span>)}</div></article>)}
           </div>
         </section>
+        </div>
 
         <section id="contact" ref={contactRef} className="portfolio-section portfolio-container portfolio-contact-section">
           <div className="portfolio-section-heading"><span className="portfolio-section-index">06</span><h2>Liên hệ</h2></div>
