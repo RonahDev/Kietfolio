@@ -1,5 +1,5 @@
 import React, { useState } from 'react'
-import { useAuth, useLanguage, useWhaleCinematic } from '@/hooks'
+import { useAuth, useLanguage } from '@/hooks'
 import { SITE_CONFIG } from '@/config/site'
 import { paymentApi, type VipPlanTier } from '@/features/payment/api/paymentApi'
 import {
@@ -23,7 +23,6 @@ import {
 export const VipUpgradeModal: React.FC = () => {
   const { user, isVip, isAdmin, isVipModalOpen, closeVipModal, openAuthModal } = useAuth()
   const { language } = useLanguage()
-  const { triggerWhaleCinematic } = useWhaleCinematic()
 
   const [selectedPlan, setSelectedPlan] = useState<VipPlanTier>('annual')
   const [paymentMethod, setPaymentMethod] = useState<'vnpay' | 'vietqr' | 'momo' | 'code'>('vnpay')
@@ -225,14 +224,11 @@ export const VipUpgradeModal: React.FC = () => {
               <div className="flex flex-wrap items-center justify-center gap-3 pt-2">
                 <button
                   type="button"
-                  onClick={() => {
-                    closeVipModal()
-                    triggerWhaleCinematic()
-                  }}
+                  onClick={closeVipModal}
                   className="px-4 py-2 rounded-lg bg-amber-400 hover:bg-amber-300 text-[#050a14] font-bold text-xs flex items-center gap-2 cursor-pointer shadow-[0_0_15px_rgba(245,158,11,0.3)] transition-all"
                 >
                   <Sparkles className="w-4 h-4" />
-                  <span>KÍCH HOẠT VŨ ĐIỆU CÁ VOI VIP</span>
+                  <span>Đóng thông báo</span>
                 </button>
                 <button
                   type="button"
