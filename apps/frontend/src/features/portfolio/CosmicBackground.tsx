@@ -1,5 +1,7 @@
 import { useEffect, useRef } from 'react'
 
+type MeteorKind = 'grand' | 'medium' | 'small'
+
 interface Star {
   x: number
   y: number
@@ -21,6 +23,7 @@ interface CosmicDust {
 }
 
 interface ShootingStar {
+  kind: MeteorKind
   x: number
   y: number
   vx: number
@@ -31,6 +34,23 @@ interface ShootingStar {
   brightness: number
   maxAge: number
   age: number
+  delay: number
+  emissionClock: number
+  emissionInterval: number
+  burstAt: number
+  mint: boolean
+}
+
+interface SparkParticle {
+  x: number
+  y: number
+  vx: number
+  vy: number
+  radius: number
+  alpha: number
+  age: number
+  life: number
+  active: boolean
   mint: boolean
 }
 
@@ -69,9 +89,11 @@ export function CosmicBackground() {
     let renderInterval = TARGET_FRAME_INTERVAL
     let drawTimeTotal = 0
     let pointerFrame = 0
+    let sparkCursor = 0
     let stars: Star[] = []
     let dust: CosmicDust[] = []
-    let shootingStars: ShootingStar[] = []
+    let meteors: ShootingStar[] = []
+    let sparks: SparkParticle[] = []
     const motionQuery = typeof window.matchMedia === 'function'
       ? window.matchMedia('(prefers-reduced-motion: reduce)')
       : null
@@ -89,30 +111,111 @@ export function CosmicBackground() {
       || (navigator.hardwareConcurrency > 0 && navigator.hardwareConcurrency <= 4)
     let isCompact = false
 
-    const resetMeteor = (meteor: ShootingStar, staggered = false) => {
-      const horizontal = Math.random() < 0.36
-      const slope = horizontal
-        ? randomBetween(-0.09, 0.09)
-        : (Math.random() < 0.5 ? -1 : 1) * randomBetween(0.24, 0.68)
-      const direction = Math.random() < 0.16 ? -1 : 1
-      const angle = direction > 0 ? slope : Math.PI + slope
-      meteor.speed = randomBetween(isCompact ? 155 : 185, isCompact ? 315 : 395)
+    const spawnAtEdge = (meteor: ShootingStar) => {
+      const { kind } = meteor
+      const leftToRight = Math.random() > 0.43
+      const direction = leftToRight ? 1 : -1
+      const horizontal = kind === 'grand' ? Math.random() < 0.38 : Math.random() < 0.2
+      const shallowSlope = kind === 'grand' ? randomBetween(-0.1, 0.1) : randomBetween(-0.72, 0.72)
+      let angle = direction > 0 ? shallowSlope : Math.PI + shallowSlope
+      const fromVerticalEdge = kind !== 'grand' && !horizontal && Math.random() < 0.28
+
+      if (fromVerticalEdge) {
+        const fromTop = Math.random() > 0.5
+        const slope = randomBetween(0.28, 1.02)
+        const travelRight = Math.random() > 0.5
+        angle = fromTop
+          ? (travelRight ? slope : Math.PI - slope)
+          : (travelRight ? Math.PI * 2 - slope : Math.PI + slope)
+        meteor.x = randomBetween(width * 0.05, width * 0.95)
+        meteor.y = fromTop ? -meteor.length : height + meteor.length
+      } else {
+        meteor.x = leftToRight ? -meteor.length - randomBetween(0, 80) : width + meteor.length + randomBetween(0, 80)
+        if (kind === 'grand') {
+          const topBand = Math.random() > 0.48
+          meteor.y = topBand ? randomBetween(height * 0.06, height * 0.18) : randomBetween(height * 0.82, height * 0.94)
+        } else {
+          const region = Math.floor(Math.random() * 5)
+          const bands = [
+            [0.08, 0.28],
+            [0.25, 0.45],
+            [0.42, 0.62],
+            [0.58, 0.78],
+            [0.72, 0.93],
+          ] as const
+          const [min, max] = bands[region]
+          meteor.y = randomBetween(height * min, height * max)
+        }
+      }
+
       meteor.vx = Math.cos(angle) * meteor.speed
       meteor.vy = Math.sin(angle) * meteor.speed
-      meteor.length = randomBetween(isCompact ? 42 : 54, isCompact ? 105 : 148)
-      meteor.width = randomBetween(isCompact ? 1 : 1.3, isCompact ? 1.55 : 1.9)
-      meteor.brightness = randomBetween(0.46, 0.78)
-      meteor.maxAge = randomBetween(4.2, 8.5)
-      meteor.age = staggered ? Math.random() * meteor.maxAge * 0.48 : 0
-      meteor.mint = Math.random() < 0.68
+    }
 
-      if (staggered) {
-        meteor.x = Math.random() * width
-        meteor.y = Math.random() * height
+    const resetMeteor = (meteor: ShootingStar, staggered = false, initialDelay = 0) => {
+      if (meteor.kind === 'grand') {
+        meteor.speed = randomBetween(isCompact ? 190 : 215, isCompact ? 285 : 340)
+        meteor.length = randomBetween(isCompact ? 150 : 220, isCompact ? 260 : 390)
+        meteor.width = randomBetween(isCompact ? 1.7 : 2.2, isCompact ? 2.7 : 3.5)
+        meteor.brightness = randomBetween(0.76, 0.98)
+        meteor.maxAge = randomBetween(8.5, 13.5)
+        meteor.emissionInterval = randomBetween(0.075, 0.14)
+        meteor.burstAt = isCompact ? randomBetween(0.7, 1.8) : randomBetween(3.2, 6.6)
+        meteor.delay = staggered ? initialDelay : randomBetween(4.2, 8.2)
+      } else if (meteor.kind === 'medium') {
+        meteor.speed = randomBetween(isCompact ? 240 : 270, isCompact ? 410 : 480)
+        meteor.length = randomBetween(isCompact ? 68 : 85, isCompact ? 142 : 190)
+        meteor.width = randomBetween(1.05, 1.65)
+        meteor.brightness = randomBetween(0.38, 0.65)
+        meteor.maxAge = randomBetween(4.5, 7.5)
+        meteor.emissionInterval = randomBetween(0.2, 0.34)
+        meteor.burstAt = Number.POSITIVE_INFINITY
+        meteor.delay = staggered ? initialDelay : randomBetween(0.3, 1.05)
       } else {
-        meteor.x = meteor.vx >= 0 ? -meteor.length - randomBetween(0, 100) : width + meteor.length + randomBetween(0, 100)
-        meteor.y = randomBetween(height * 0.04, height * 0.96)
+        meteor.speed = randomBetween(isCompact ? 350 : 390, isCompact ? 580 : 680)
+        meteor.length = randomBetween(isCompact ? 24 : 30, isCompact ? 62 : 78)
+        meteor.width = randomBetween(0.65, 1.05)
+        meteor.brightness = randomBetween(0.16, 0.34)
+        meteor.maxAge = randomBetween(2.8, 4.8)
+        meteor.emissionInterval = randomBetween(0.3, 0.5)
+        meteor.burstAt = Number.POSITIVE_INFINITY
+        meteor.delay = staggered ? initialDelay : randomBetween(0.08, 0.42)
       }
+
+      meteor.age = staggered ? Math.random() * meteor.maxAge * 0.3 : 0
+      meteor.emissionClock = Math.random() * meteor.emissionInterval
+      meteor.mint = Math.random() < (meteor.kind === 'small' ? 0.55 : 0.74)
+      if (staggered) {
+        meteor.x = randomBetween(width * 0.08, width * 0.92)
+        meteor.y = meteor.kind === 'grand'
+          ? (Math.random() > 0.5 ? randomBetween(height * 0.09, height * 0.2) : randomBetween(height * 0.8, height * 0.91))
+          : randomBetween(height * 0.08, height * 0.92)
+        const angle = meteor.kind === 'grand'
+          ? (Math.random() > 0.5 ? randomBetween(-0.1, 0.1) : Math.PI + randomBetween(-0.1, 0.1))
+          : randomBetween(0, Math.PI * 2)
+        meteor.vx = Math.cos(angle) * meteor.speed
+        meteor.vy = Math.sin(angle) * meteor.speed
+      } else {
+        spawnAtEdge(meteor)
+      }
+    }
+
+    const emitSpark = (meteor: ShootingStar, cluster = false) => {
+      const unitX = meteor.vx / meteor.speed
+      const unitY = meteor.vy / meteor.speed
+      const trailPosition = randomBetween(8, meteor.length * 0.58)
+      const spark = sparks[sparkCursor]
+      sparkCursor = (sparkCursor + 1) % sparks.length
+      spark.x = meteor.x - unitX * trailPosition + randomBetween(-4, 4)
+      spark.y = meteor.y - unitY * trailPosition + randomBetween(-4, 4)
+      spark.vx = -unitX * randomBetween(12, 55) + randomBetween(-36, 36)
+      spark.vy = -unitY * randomBetween(12, 55) + randomBetween(-36, 36)
+      spark.radius = randomBetween(0.55, cluster ? 1.45 : 1.1)
+      spark.alpha = randomBetween(0.38, 0.84)
+      spark.age = 0
+      spark.life = randomBetween(0.38, cluster ? 0.82 : 0.68)
+      spark.active = true
+      spark.mint = meteor.mint
     }
 
     const resize = () => {
@@ -131,16 +234,20 @@ export function CosmicBackground() {
       context?.setTransform(pixelRatio, 0, 0, pixelRatio, 0, 0)
       staticContext?.setTransform(starPixelRatio, 0, 0, starPixelRatio, 0, 0)
 
-      const starCount = lowPowerDevice ? (isCompact ? 52 : 96) : (isCompact ? 72 : 148)
-      const dustCount = lowPowerDevice ? (isCompact ? 6 : 12) : (isCompact ? 12 : 26)
-      const meteorCount = lowPowerDevice ? (isCompact ? 5 : 9) : (isCompact ? 7 : 14)
+      const isHighPerformance = !isCompact && !lowPowerDevice
+        && (navigator.hardwareConcurrency >= 8 || (navigatorProfile.deviceMemory ?? 0) >= 8)
+      const starCount = isCompact ? (lowPowerDevice ? 40 : 56) : (lowPowerDevice ? 100 : isHighPerformance ? 134 : 124)
+      const dustCount = isCompact ? (lowPowerDevice ? 8 : 12) : (lowPowerDevice ? 16 : isHighPerformance ? 22 : 20)
+      const grandCount = isCompact ? 1 : isHighPerformance ? 3 : 2
+      const mediumCount = isCompact ? (lowPowerDevice ? 3 : 4) : isHighPerformance ? 8 : lowPowerDevice ? 4 : 6
+      const smallCount = isCompact ? (lowPowerDevice ? 5 : 7) : isHighPerformance ? 16 : lowPowerDevice ? 8 : 12
       stars = Array.from({ length: starCount }, () => {
-        const foreground = Math.random() < 0.14
+        const foreground = Math.random() < 0.13
         return {
           x: Math.random() * width,
           y: Math.random() * height,
-          radius: foreground ? randomBetween(0.85, 1.35) : randomBetween(0.25, 0.8),
-          alpha: foreground ? randomBetween(0.24, 0.55) : randomBetween(0.12, 0.42),
+          radius: foreground ? randomBetween(0.9, 1.4) : randomBetween(0.25, 0.8),
+          alpha: foreground ? randomBetween(0.28, 0.55) : randomBetween(0.14, 0.42),
           phase: Math.random() * Math.PI * 2,
           twinkleSpeed: randomBetween(0.2, 1.15),
           foreground,
@@ -149,26 +256,46 @@ export function CosmicBackground() {
       dust = Array.from({ length: dustCount }, () => ({
         x: Math.random() * width,
         y: Math.random() * height,
-        radius: randomBetween(0.5, 1.2),
-        alpha: randomBetween(0.035, 0.12),
-        driftX: randomBetween(-5, 5),
-        driftY: randomBetween(-3.5, 3.5),
+        radius: randomBetween(0.5, 1.25),
+        alpha: randomBetween(0.035, 0.11),
+        driftX: randomBetween(-4, 4),
+        driftY: randomBetween(-3, 3),
         phase: Math.random() * Math.PI * 2,
       }))
-      shootingStars = Array.from({ length: meteorCount }, () => ({
-        x: 0,
-        y: 0,
-        vx: 0,
-        vy: 0,
-        speed: 0,
-        length: 0,
-        width: 1,
-        brightness: 0,
-        maxAge: 1,
-        age: 0,
-        mint: true,
+      meteors = []
+      for (let index = 0; index < grandCount; index += 1) {
+        const meteor: ShootingStar = {
+          kind: 'grand', x: 0, y: 0, vx: 0, vy: 0, speed: 0, length: 0, width: 0,
+          brightness: 0, maxAge: 1, age: 0, delay: 0, emissionClock: 0,
+          emissionInterval: 0.1, burstAt: 0, mint: true,
+        }
+        resetMeteor(meteor, true, index === 0 ? 0 : randomBetween(2.4, 5.2))
+        meteors.push(meteor)
+      }
+      const mediumDelays = Array.from({ length: mediumCount }, () => randomBetween(0, 1.5))
+      const smallDelays = Array.from({ length: smallCount }, () => randomBetween(0, 0.8))
+      for (let index = 0; index < mediumCount; index += 1) {
+        const meteor: ShootingStar = {
+          kind: 'medium', x: 0, y: 0, vx: 0, vy: 0, speed: 0, length: 0, width: 0,
+          brightness: 0, maxAge: 1, age: 0, delay: 0, emissionClock: 0,
+          emissionInterval: 0.25, burstAt: Number.POSITIVE_INFINITY, mint: true,
+        }
+        resetMeteor(meteor, true, mediumDelays[index])
+        meteors.push(meteor)
+      }
+      for (let index = 0; index < smallCount; index += 1) {
+        const meteor: ShootingStar = {
+          kind: 'small', x: 0, y: 0, vx: 0, vy: 0, speed: 0, length: 0, width: 0,
+          brightness: 0, maxAge: 1, age: 0, delay: 0, emissionClock: 0,
+          emissionInterval: 0.4, burstAt: Number.POSITIVE_INFINITY, mint: true,
+        }
+        resetMeteor(meteor, true, smallDelays[index])
+        meteors.push(meteor)
+      }
+      sparks = Array.from({ length: isCompact ? 44 : lowPowerDevice ? 64 : 104 }, () => ({
+        x: 0, y: 0, vx: 0, vy: 0, radius: 0, alpha: 0, age: 0, life: 1, active: false, mint: true,
       }))
-      shootingStars.forEach((meteor) => resetMeteor(meteor, true))
+      sparkCursor = 0
       drawStaticStars()
       drawMotion(performance.now(), false)
     }
@@ -183,14 +310,62 @@ export function CosmicBackground() {
         if (particle.y > height + 2) particle.y = -2
       }
 
-      for (const meteor of shootingStars) {
+      for (const spark of sparks) {
+        if (!spark.active) continue
+        spark.x += spark.vx * deltaSeconds
+        spark.y += spark.vy * deltaSeconds
+        spark.vx *= 0.985
+        spark.vy *= 0.985
+        spark.age += deltaSeconds
+        if (spark.age >= spark.life) spark.active = false
+      }
+
+      for (const meteor of meteors) {
+        if (meteor.delay > 0) {
+          meteor.delay = Math.max(0, meteor.delay - deltaSeconds)
+          continue
+        }
         meteor.x += meteor.vx * deltaSeconds
         meteor.y += meteor.vy * deltaSeconds
         meteor.age += deltaSeconds
-        const outside = meteor.x < -meteor.length - 20
-          || meteor.x > width + meteor.length + 20
-          || meteor.y < -meteor.length - 20
-          || meteor.y > height + meteor.length + 20
+        if (meteor.kind === 'grand') {
+          meteor.emissionClock += deltaSeconds
+          while (meteor.emissionClock >= meteor.emissionInterval) {
+            meteor.emissionClock -= meteor.emissionInterval
+            emitSpark(meteor)
+            if (Math.random() < 0.11) {
+              emitSpark(meteor, true)
+              emitSpark(meteor, true)
+            }
+          }
+          if (meteor.age >= meteor.burstAt) {
+            const companions = meteors.filter((item) => item.kind === 'small')
+            const companionCount = Math.min(companions.length, Math.random() < 0.32 ? 3 : 2)
+            for (let index = 0; index < companionCount; index += 1) {
+              const companion = companions.splice(Math.floor(Math.random() * companions.length), 1)[0]
+              if (!companion) break
+              const angle = Math.atan2(meteor.vy, meteor.vx) + randomBetween(-0.44, 0.44)
+              const speed = randomBetween(isCompact ? 360 : 420, isCompact ? 560 : 660)
+              companion.x = meteor.x - meteor.vx / meteor.speed * randomBetween(8, meteor.length * 0.18)
+              companion.y = meteor.y - meteor.vy / meteor.speed * randomBetween(8, meteor.length * 0.18)
+              companion.speed = speed
+              companion.vx = Math.cos(angle) * speed
+              companion.vy = Math.sin(angle) * speed
+              companion.length = randomBetween(isCompact ? 25 : 32, isCompact ? 52 : 68)
+              companion.width = randomBetween(0.72, 1.08)
+              companion.brightness = randomBetween(0.38, 0.58)
+              companion.maxAge = randomBetween(0.75, 1.25)
+              companion.age = 0
+              companion.delay = 0
+              companion.mint = meteor.mint
+            }
+            meteor.burstAt = Number.POSITIVE_INFINITY
+          }
+        }
+        const outside = meteor.x < -meteor.length - 60
+          || meteor.x > width + meteor.length + 60
+          || meteor.y < -meteor.length - 60
+          || meteor.y > height + meteor.length + 60
         if (outside || meteor.age >= meteor.maxAge) resetMeteor(meteor)
       }
     }
@@ -207,6 +382,81 @@ export function CosmicBackground() {
         staticContext.fill()
       }
       staticContext.globalAlpha = 1
+    }
+
+    const drawMeteor = (meteor: ShootingStar) => {
+      if (!context || meteor.delay > 0) return
+      const unitX = meteor.vx / meteor.speed
+      const unitY = meteor.vy / meteor.speed
+      const tailX = meteor.x - unitX * meteor.length
+      const tailY = meteor.y - unitY * meteor.length
+      const fadeIn = Math.min(1, meteor.age / (meteor.kind === 'grand' ? 0.38 : 0.22))
+      const fadeOut = Math.min(1, (meteor.maxAge - meteor.age) / (meteor.kind === 'grand' ? 0.8 : 0.45))
+      const intensity = meteor.brightness * fadeIn * fadeOut
+      const rgb = meteor.mint ? '139, 233, 213' : '139, 206, 240'
+      const trail = context.createLinearGradient(tailX, tailY, meteor.x, meteor.y)
+      trail.addColorStop(0, `rgba(${rgb}, 0)`)
+      trail.addColorStop(0.42, `rgba(${rgb}, ${intensity * (meteor.kind === 'small' ? 0.16 : 0.28)})`)
+      trail.addColorStop(0.78, `rgba(${rgb}, ${intensity * (meteor.kind === 'small' ? 0.48 : 0.72)})`)
+      trail.addColorStop(1, `rgba(245, 255, 254, ${intensity})`)
+      context.globalAlpha = 1
+      context.lineCap = 'round'
+      context.strokeStyle = trail
+      context.beginPath()
+      context.moveTo(tailX, tailY)
+      context.lineTo(meteor.x, meteor.y)
+
+      if (meteor.kind === 'grand') {
+        context.lineWidth = meteor.width * 8
+        context.stroke()
+        context.lineWidth = meteor.width * 3.2
+        context.stroke()
+        context.lineWidth = meteor.width
+        context.strokeStyle = `rgba(244, 255, 253, ${intensity * 0.94})`
+        context.beginPath()
+        context.moveTo(tailX, tailY)
+        context.lineTo(meteor.x, meteor.y)
+        context.stroke()
+
+        const bloom = context.createRadialGradient(meteor.x, meteor.y, 0, meteor.x, meteor.y, meteor.width * 8)
+        bloom.addColorStop(0, `rgba(255, 255, 255, ${intensity * 0.95})`)
+        bloom.addColorStop(0.16, `rgba(${rgb}, ${intensity * 0.72})`)
+        bloom.addColorStop(1, `rgba(${rgb}, 0)`)
+        context.fillStyle = bloom
+        context.beginPath()
+        context.arc(meteor.x, meteor.y, meteor.width * 8, 0, Math.PI * 2)
+        context.fill()
+
+        for (const fragment of [0.28, 0.44]) {
+          const fragmentX = meteor.x - unitX * meteor.length * fragment
+          const fragmentY = meteor.y - unitY * meteor.length * fragment
+          context.strokeStyle = `rgba(221, 255, 250, ${intensity * (0.48 - fragment * 0.5)})`
+          context.lineWidth = Math.max(0.65, meteor.width * 0.55)
+          context.beginPath()
+          context.moveTo(fragmentX - unitX * 12, fragmentY - unitY * 12)
+          context.lineTo(fragmentX + unitX * 8, fragmentY + unitY * 8)
+          context.stroke()
+        }
+      } else {
+        context.lineWidth = meteor.kind === 'medium' ? meteor.width * 2.7 : meteor.width * 1.35
+        context.beginPath()
+        context.moveTo(tailX, tailY)
+        context.lineTo(meteor.x, meteor.y)
+        context.stroke()
+        if (meteor.kind === 'medium') {
+          context.strokeStyle = `rgba(246, 255, 254, ${intensity * 0.72})`
+          context.lineWidth = Math.max(0.8, meteor.width * 0.65)
+          context.beginPath()
+          context.moveTo(meteor.x - unitX * meteor.length * 0.34, meteor.y - unitY * meteor.length * 0.34)
+          context.lineTo(meteor.x, meteor.y)
+          context.stroke()
+        }
+      }
+
+      context.fillStyle = `rgba(245, 255, 254, ${Math.min(1, intensity * 1.2)})`
+      context.beginPath()
+      context.arc(meteor.x, meteor.y, meteor.kind === 'grand' ? meteor.width * 1.55 : meteor.width, 0, Math.PI * 2)
+      context.fill()
     }
 
     const drawMotion = (time: number, animate: boolean) => {
@@ -233,43 +483,16 @@ export function CosmicBackground() {
       }
 
       if (animate) {
-        for (const meteor of shootingStars) {
-          const unitX = meteor.vx / meteor.speed
-          const unitY = meteor.vy / meteor.speed
-          const tailX = meteor.x - unitX * meteor.length
-          const tailY = meteor.y - unitY * meteor.length
-          const fadeIn = Math.min(1, meteor.age / 0.28)
-          const fadeOut = Math.min(1, (meteor.maxAge - meteor.age) / 0.5)
-          const intensity = meteor.brightness * fadeIn * fadeOut
-          const rgb = meteor.mint ? '139, 233, 213' : '139, 206, 240'
-          const trail = context.createLinearGradient(tailX, tailY, meteor.x, meteor.y)
-          trail.addColorStop(0, `rgba(${rgb}, 0)`)
-          trail.addColorStop(0.42, `rgba(${rgb}, ${intensity * 0.18})`)
-          trail.addColorStop(0.78, `rgba(${rgb}, ${intensity * 0.55})`)
-          trail.addColorStop(1, `rgba(232, 255, 251, ${intensity})`)
-          context.globalAlpha = 1
-          context.strokeStyle = trail
-          context.lineWidth = meteor.width * 2.8
-          context.lineCap = 'round'
+        for (const spark of sparks) {
+          if (!spark.active) continue
+          const alpha = spark.alpha * Math.max(0, 1 - spark.age / spark.life)
+          context.globalAlpha = alpha
+          context.fillStyle = spark.mint ? '#a2f5e6' : '#a8ddff'
           context.beginPath()
-          context.moveTo(tailX, tailY)
-          context.lineTo(meteor.x, meteor.y)
-          context.stroke()
-          context.lineWidth = Math.max(0.8, meteor.width * 0.72)
-          context.strokeStyle = `rgba(238, 255, 253, ${intensity * 0.78})`
-          context.beginPath()
-          context.moveTo(meteor.x - unitX * meteor.length * 0.3, meteor.y - unitY * meteor.length * 0.3)
-          context.lineTo(meteor.x, meteor.y)
-          context.stroke()
-          context.fillStyle = `rgba(${rgb}, ${intensity * 0.24})`
-          context.beginPath()
-          context.arc(meteor.x, meteor.y, meteor.width * 2.5, 0, Math.PI * 2)
-          context.fill()
-          context.fillStyle = `rgba(247, 255, 254, ${Math.min(1, intensity * 1.2)})`
-          context.beginPath()
-          context.arc(meteor.x, meteor.y, Math.max(1.2, meteor.width * 0.92), 0, Math.PI * 2)
+          context.arc(spark.x, spark.y, spark.radius, 0, Math.PI * 2)
           context.fill()
         }
+        for (const meteor of meteors) drawMeteor(meteor)
       }
       context.globalAlpha = 1
     }
