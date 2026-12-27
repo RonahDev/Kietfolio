@@ -1,0 +1,209 @@
+import { ArrowDown, ArrowUpRight, Mail, Menu, X } from 'lucide-react'
+import { lazy, Suspense, useState } from 'react'
+import { useAuth } from '@/hooks'
+import { SITE_CONFIG } from '@/config/site'
+import { GithubIcon, LinkedinIcon } from '@/components/ui'
+import { ContactForm } from '@/features/contact/components/ContactForm'
+
+const ComicReadingModal = lazy(() => import('@/features/entertainment').then((module) => ({ default: module.ComicReadingModal })))
+
+const navigation = [
+  { href: '#about', label: 'Giới thiệu' },
+  { href: '#projects', label: 'Dự án' },
+  { href: '#experience', label: 'Kinh nghiệm' },
+  { href: '#skills', label: 'Kỹ năng' },
+  { href: '#contact', label: 'Liên hệ' },
+]
+const currentYear = new Date().getFullYear()
+
+const skills = [
+  { title: 'Frontend', items: ['React', 'TypeScript', 'JavaScript', 'Tailwind CSS'] },
+  { title: 'Backend', items: ['Node.js', 'Express', 'REST API', 'Prisma'] },
+  { title: 'Database & tools', items: ['PostgreSQL', 'Git', 'Docker', 'Vercel'] },
+]
+
+function openPlatform(view: 'cinema' | 'music') {
+  window.location.hash = `#${view}`
+  window.dispatchEvent(new CustomEvent('kietfolio:navigate-view', { detail: { view } }))
+}
+
+export function PortfolioPage() {
+  const { user, isAdmin, isVip, openAuthModal, openAdminModal, openVipModal, signOutUser } = useAuth()
+  const [menuOpen, setMenuOpen] = useState(false)
+  const [comicOpen, setComicOpen] = useState(false)
+
+  const closeMenu = () => setMenuOpen(false)
+
+  return (
+    <div className="portfolio-page min-h-screen bg-[#0b0d10] text-[#edf1f5]">
+      <a className="portfolio-skip-link" href="#main-content">Bỏ qua điều hướng</a>
+
+      <header className="portfolio-header">
+        <div className="portfolio-container portfolio-header-inner">
+          <a className="portfolio-brand" href="#top" aria-label="Mai Anh Kiệt, về đầu trang">
+            <span className="portfolio-brand-mark" aria-hidden="true">K</span>
+            <span>MAI ANH KIỆT</span>
+          </a>
+
+          <nav className="portfolio-nav" aria-label="Điều hướng chính">
+            {navigation.map((item) => <a key={item.href} href={item.href}>{item.label}</a>)}
+          </nav>
+
+          <div className="portfolio-header-actions">
+            {isAdmin && (
+              <button className="portfolio-text-button" type="button" onClick={openAdminModal}>
+                Quản trị
+              </button>
+            )}
+            {user && !isVip && <button className="portfolio-text-button" type="button" onClick={openVipModal}>Nâng cấp VIP</button>}
+            {!user && (
+              <button className="portfolio-text-button" type="button" onClick={() => openAuthModal('signin')}>
+                Đăng nhập
+              </button>
+            )}
+            {user && <button className="portfolio-text-button" type="button" onClick={signOutUser}>Đăng xuất</button>}
+            <a className="portfolio-contact-button" href="#contact">Kết nối <ArrowUpRight size={15} /></a>
+          </div>
+
+          <button
+            className="portfolio-menu-button"
+            type="button"
+            aria-label={menuOpen ? 'Đóng menu' : 'Mở menu'}
+            aria-expanded={menuOpen}
+            onClick={() => setMenuOpen((open) => !open)}
+          >
+            {menuOpen ? <X size={21} /> : <Menu size={21} />}
+          </button>
+        </div>
+        {menuOpen && (
+          <nav className="portfolio-mobile-nav" aria-label="Điều hướng di động">
+            {navigation.map((item) => (
+              <a key={item.href} href={item.href} onClick={closeMenu}>{item.label}</a>
+            ))}
+            {isAdmin && <button type="button" onClick={() => { closeMenu(); openAdminModal() }}>Quản trị</button>}
+            {user && !isVip && <button type="button" onClick={() => { closeMenu(); openVipModal() }}>Nâng cấp VIP</button>}
+            {!user && <button type="button" onClick={() => { closeMenu(); openAuthModal('signin') }}>Đăng nhập</button>}
+            {user && <button type="button" onClick={() => { closeMenu(); signOutUser() }}>Đăng xuất</button>}
+          </nav>
+        )}
+      </header>
+
+      <main id="main-content">
+        <section id="top" className="portfolio-hero portfolio-container">
+          <div className="portfolio-hero-copy">
+            <p className="portfolio-eyebrow"><span className="portfolio-status-dot" /> SINH VIÊN KỸ THUẬT PHẦN MỀM · FPT</p>
+            <h1>Xin chào, tôi là<br /><span>Mai Anh Kiệt.</span></h1>
+            <p className="portfolio-lead">
+              Tôi xây dựng sản phẩm web rõ ràng, hữu ích và dễ sử dụng — từ giao diện đến API và dữ liệu.
+            </p>
+            <div className="portfolio-hero-actions">
+              <a className="portfolio-primary-button" href="#projects">Xem dự án <ArrowDown size={16} /></a>
+              <a className="portfolio-secondary-button" href={`mailto:${SITE_CONFIG.author.email}`}>Liên hệ với tôi</a>
+            </div>
+            <div className="portfolio-hero-links" aria-label="Liên kết cá nhân">
+              <a href={SITE_CONFIG.author.github} target="_blank" rel="noreferrer"><GithubIcon className="h-[17px] w-[17px]" /> GitHub</a>
+              <a href={SITE_CONFIG.author.linkedin} target="_blank" rel="noreferrer"><LinkedinIcon className="h-[17px] w-[17px]" /> LinkedIn</a>
+              <a href={`mailto:${SITE_CONFIG.author.email}`}><Mail size={17} /> Email</a>
+            </div>
+          </div>
+          <aside className="portfolio-hero-note" aria-label="Thông tin nhanh">
+            <span className="portfolio-note-label">HIỆN TẠI</span>
+            <strong>Software Engineering</strong>
+            <span>FPT University · 2024—2027</span>
+            <div className="portfolio-note-divider" />
+            <span className="portfolio-note-label">TẬP TRUNG</span>
+            <span>React · TypeScript · Node.js · PostgreSQL</span>
+          </aside>
+        </section>
+
+        <section id="about" className="portfolio-section portfolio-container">
+          <div className="portfolio-section-heading">
+            <span className="portfolio-section-index">01</span>
+            <h2>Giới thiệu</h2>
+          </div>
+          <div className="portfolio-about-grid">
+            <p className="portfolio-about-lead">Tôi là sinh viên Kỹ thuật phần mềm, thích biến vấn đề thực tế thành trải nghiệm số dễ hiểu và có thể sử dụng.</p>
+            <div className="portfolio-about-detail">
+              <p>Kietfolio là dự án full-stack cá nhân kết hợp portfolio với các khu vực phim, nhạc và truyện. Qua dự án, tôi thực hành tổ chức frontend theo feature, xây dựng API và lưu dữ liệu quan hệ.</p>
+              <p>Kinh nghiệm điều phối tại SPX Express giúp tôi hiểu thêm về quy trình vận hành, phối hợp nhóm và cách xử lý công việc khi khối lượng tăng cao.</p>
+            </div>
+          </div>
+        </section>
+
+        <section id="projects" className="portfolio-section portfolio-container">
+          <div className="portfolio-section-heading">
+            <span className="portfolio-section-index">02</span>
+            <h2>Dự án nổi bật</h2>
+          </div>
+          <article className="portfolio-project-card">
+            <div className="portfolio-project-topline"><span>DỰ ÁN CÁ NHÂN</span><span>FULL-STACK WEB</span></div>
+            <div className="portfolio-project-content">
+              <div>
+                <h3>Kietfolio</h3>
+                <p>Portfolio cá nhân tích hợp khám phá phim, nghe nhạc và đọc truyện trong cùng một nền tảng.</p>
+                <ul className="portfolio-project-points">
+                  <li>Frontend React, TypeScript và Vite, tổ chức theo feature.</li>
+                  <li>API Node.js và Express; Prisma kết nối PostgreSQL.</li>
+                  <li>Có luồng tài khoản, playlist nhạc và lưu tiến độ đọc.</li>
+                </ul>
+              </div>
+              <a className="portfolio-project-link" href="https://github.com/RonahDev/Kietfolio" target="_blank" rel="noreferrer" aria-label="Mở mã nguồn Kietfolio trên GitHub">
+                <ArrowUpRight size={22} />
+              </a>
+            </div>
+            <div className="portfolio-tags"><span>React</span><span>TypeScript</span><span>Node.js</span><span>PostgreSQL</span><span>Prisma</span><span>Vercel</span></div>
+          </article>
+        </section>
+
+        <section id="entertainment" className="portfolio-section portfolio-container">
+          <div className="portfolio-section-heading">
+            <span className="portfolio-section-index">03</span>
+            <div><h2>Khu vực giải trí</h2><p className="portfolio-section-caption">Các trải nghiệm được phát triển trong Kietfolio.</p></div>
+          </div>
+          <div className="portfolio-media-grid">
+            <button type="button" onClick={() => openPlatform('cinema')}><span>01 / CINEMA</span><strong>Khám phá phim</strong><small>Mở khu vực phim <ArrowUpRight size={14} /></small></button>
+            <button type="button" onClick={() => openPlatform('music')}><span>02 / MUSIC</span><strong>Nghe nhạc</strong><small>Mở khu vực âm nhạc <ArrowUpRight size={14} /></small></button>
+            <button type="button" onClick={() => setComicOpen(true)}><span>03 / READING</span><strong>Đọc truyện</strong><small>Mở thư viện truyện <ArrowUpRight size={14} /></small></button>
+          </div>
+        </section>
+
+        <section id="experience" className="portfolio-section portfolio-container">
+          <div className="portfolio-section-heading"><span className="portfolio-section-index">04</span><h2>Kinh nghiệm</h2></div>
+          <article className="portfolio-experience-row">
+            <div className="portfolio-experience-date">2025 — Hiện tại</div>
+            <div><h3>Điều phối kho <span>· SPX Express</span></h3><p>Thu Dau Mot Hub · Bình Dương</p>
+              <ul><li>Phân loại và quét mã kiện hàng trong hoạt động kho hằng ngày.</li><li>Điều phối 30–50 nhân sự theo từng thời điểm và phối hợp để đáp ứng tiến độ giao hàng.</li><li>Hỗ trợ trưởng ca xử lý công việc phát sinh trong các đợt sản lượng tăng cao.</li></ul>
+            </div>
+          </article>
+        </section>
+
+        <section id="skills" className="portfolio-section portfolio-container">
+          <div className="portfolio-section-heading"><span className="portfolio-section-index">05</span><h2>Kỹ năng</h2></div>
+          <div className="portfolio-skills-grid">
+            {skills.map((group) => <article key={group.title}><h3>{group.title}</h3><div className="portfolio-tags">{group.items.map((item) => <span key={item}>{item}</span>)}</div></article>)}
+          </div>
+        </section>
+
+        <section id="contact" className="portfolio-section portfolio-container portfolio-contact-section">
+          <div className="portfolio-section-heading"><span className="portfolio-section-index">06</span><h2>Liên hệ</h2></div>
+          <div className="portfolio-contact-grid">
+            <div><h3>Cùng trao đổi nhé.</h3><p>Nếu anh/chị muốn trao đổi về dự án hoặc cơ hội phù hợp, có thể liên hệ qua email.</p><a className="portfolio-email-link" href={`mailto:${SITE_CONFIG.author.email}`}>{SITE_CONFIG.author.email} <ArrowUpRight size={16} /></a></div>
+            <ContactForm />
+          </div>
+        </section>
+      </main>
+
+      <footer className="portfolio-footer portfolio-container">
+        <a className="portfolio-brand" href="#top"><span className="portfolio-brand-mark">K</span><span>MAI ANH KIỆT</span></a>
+        <p>© {currentYear} Mai Anh Kiệt</p>
+        <button className="portfolio-footer-action" type="button" onClick={() => window.dispatchEvent(new CustomEvent('kietfolio:open-donate-modal', { detail: { type: 'coffee' } }))}>Ủng hộ dự án</button>
+        <a href="#top">Về đầu trang ↑</a>
+      </footer>
+      {comicOpen && (
+        <Suspense fallback={<div className="fixed inset-0 z-50 grid place-items-center bg-black/70" role="status">Đang mở truyện…</div>}>
+          <ComicReadingModal isOpen onClose={() => setComicOpen(false)} />
+        </Suspense>
+      )}
+    </div>
+  )
+}
