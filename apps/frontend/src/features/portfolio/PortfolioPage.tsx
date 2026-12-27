@@ -202,7 +202,7 @@ export function PortfolioPage() {
             </div>
           </div>
           <aside className="portfolio-orbit-scene portfolio-hero-reveal" aria-label="Minh họa quỹ đạo công nghệ">
-            <PortfolioOrb />
+            <PortfolioOrb active={introComplete} />
             <span className="portfolio-orbit orbit-one" />
             <span className="portfolio-orbit orbit-two" />
             <span className="portfolio-orbit orbit-three" />

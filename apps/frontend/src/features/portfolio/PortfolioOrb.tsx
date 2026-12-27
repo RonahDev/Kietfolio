@@ -1,26 +1,39 @@
 import { useEffect, useRef } from 'react'
 
-export function PortfolioOrb() {
+interface PortfolioOrbProps {
+  active: boolean
+}
+
+export function PortfolioOrb({ active }: PortfolioOrbProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null)
 
   useEffect(() => {
+    if (!active) return
     const canvas = canvasRef.current
     const host = canvas?.parentElement
     if (!canvas || !host) return
     const reducedMotion = typeof window.matchMedia === 'function'
       && window.matchMedia('(prefers-reduced-motion: reduce)').matches
     const compactDevice = window.innerWidth <= 780 || (typeof window.matchMedia === 'function' && window.matchMedia('(pointer: coarse)').matches)
-    if (reducedMotion || compactDevice) return
+    const navigatorProfile = navigator as Navigator & {
+      deviceMemory?: number
+      connection?: { saveData?: boolean }
+    }
+    const lowPowerDevice = navigatorProfile.connection?.saveData === true
+      || (navigatorProfile.deviceMemory !== undefined && navigatorProfile.deviceMemory <= 4)
+      || (navigator.hardwareConcurrency > 0 && navigator.hardwareConcurrency <= 4)
+    if (reducedMotion || compactDevice || lowPowerDevice) return
 
     let alive = true
     let frame = 0
     let lastFrame = 0
-    const importTimer = window.setTimeout(() => { void initialize() }, 1300)
     let renderer: import('three').WebGLRenderer | undefined
     let scene: import('three').Scene | undefined
     let camera: import('three').PerspectiveCamera | undefined
     let orbitGroup: import('three').Group | undefined
     let observer: ResizeObserver | undefined
+    let isVisible = true
+    const importTimer = window.setTimeout(() => { void initialize() }, 900)
 
     const initialize = async () => {
       try {
@@ -67,16 +80,29 @@ export function PortfolioOrb() {
             frame = 0
             return
           }
-          if (time - lastFrame >= 1000 / 24 && renderer && scene && camera && orbitGroup) {
+          if (time - lastFrame >= 1000 / 30 && renderer && scene && camera && orbitGroup) {
+            const frameScale = lastFrame ? Math.min((time - lastFrame) / (1000 / 30), 2) : 1
             lastFrame = time
-            orbitGroup.rotation.y += 0.0016
-            orbitGroup.rotation.x += 0.00055
+            orbitGroup.rotation.y += 0.00125 * frameScale
+            orbitGroup.rotation.x += 0.00043 * frameScale
             renderer.render(scene, camera)
           }
           frame = window.requestAnimationFrame(animate)
         }
         const start = () => {
-          if (!frame && document.visibilityState !== 'hidden') frame = window.requestAnimationFrame(animate)
+          if (!frame && isVisible && document.visibilityState !== 'hidden') {
+            lastFrame = 0
+            frame = window.requestAnimationFrame(animate)
+          }
+        }
+        const onIntersectionChange = (entries: IntersectionObserverEntry[]) => {
+          isVisible = entries[0]?.isIntersecting ?? false
+          if (!isVisible && frame) {
+            window.cancelAnimationFrame(frame)
+            frame = 0
+          } else if (isVisible) {
+            start()
+          }
         }
         const onVisibilityChange = () => {
           if (document.visibilityState === 'hidden') {
@@ -92,6 +118,10 @@ export function PortfolioOrb() {
         } else {
           window.addEventListener('resize', resize, { passive: true })
         }
+        const visibilityObserver = typeof IntersectionObserver !== 'undefined'
+          ? new IntersectionObserver(onIntersectionChange, { threshold: 0 })
+          : undefined
+        visibilityObserver?.observe(host)
         document.addEventListener('visibilitychange', onVisibilityChange)
         start()
 
@@ -99,6 +129,7 @@ export function PortfolioOrb() {
           document.removeEventListener('visibilitychange', onVisibilityChange)
           window.removeEventListener('resize', resize)
           observer?.disconnect()
+          visibilityObserver?.disconnect()
           if (frame) window.cancelAnimationFrame(frame)
           scene?.traverse((object) => {
             if (!(object instanceof THREE.Mesh)) return
@@ -114,13 +145,12 @@ export function PortfolioOrb() {
     }
 
     let cleanupScene = () => {}
-    void initialize()
     return () => {
       alive = false
       window.clearTimeout(importTimer)
       cleanupScene()
     }
-  }, [])
+  }, [active])
 
   return <canvas ref={canvasRef} className="portfolio-orbit-webgl" aria-hidden="true" />
 }

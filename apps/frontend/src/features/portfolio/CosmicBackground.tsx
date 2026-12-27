@@ -34,24 +34,31 @@ interface ShootingStar {
   mint: boolean
 }
 
-const INITIAL_FRAME_INTERVAL = 1000 / 24
+const TARGET_FRAME_INTERVAL = 1000 / 30
+const TWENTY_FPS_INTERVAL = 1000 / 20
+const FIFTEEN_FPS_INTERVAL = 1000 / 15
+const TWELVE_FPS_INTERVAL = 1000 / 12
 
 const randomBetween = (min: number, max: number) => min + Math.random() * (max - min)
 
 export function CosmicBackground() {
   const backgroundRef = useRef<HTMLDivElement>(null)
   const canvasRef = useRef<HTMLCanvasElement>(null)
+  const staticCanvasRef = useRef<HTMLCanvasElement>(null)
 
   useEffect(() => {
     const canvas = canvasRef.current
+    const staticCanvas = staticCanvasRef.current
     const background = backgroundRef.current
     let context: CanvasRenderingContext2D | null = null
+    let staticContext: CanvasRenderingContext2D | null = null
     try {
       context = canvas?.getContext('2d', { alpha: true }) ?? null
+      staticContext = staticCanvas?.getContext('2d', { alpha: true }) ?? null
     } catch {
       return
     }
-    if (!canvas || !background || !context) return
+    if (!canvas || !staticCanvas || !background || !context || !staticContext) return
 
     let width = 0
     let height = 0
@@ -59,7 +66,8 @@ export function CosmicBackground() {
     let lastFrame = 0
     let fpsSampleStart = 0
     let sampledFrames = 0
-    let renderInterval = INITIAL_FRAME_INTERVAL
+    let renderInterval = TARGET_FRAME_INTERVAL
+    let drawTimeTotal = 0
     let pointerFrame = 0
     let stars: Star[] = []
     let dust: CosmicDust[] = []
@@ -67,8 +75,19 @@ export function CosmicBackground() {
     const motionQuery = typeof window.matchMedia === 'function'
       ? window.matchMedia('(prefers-reduced-motion: reduce)')
       : null
+    const finePointerQuery = typeof window.matchMedia === 'function'
+      ? window.matchMedia('(hover: hover) and (pointer: fine)')
+      : null
     let motionReduced = motionQuery?.matches ?? false
-    let isMobile = false
+    const supportsParallax = finePointerQuery?.matches ?? false
+    const navigatorProfile = navigator as Navigator & {
+      deviceMemory?: number
+      connection?: { saveData?: boolean }
+    }
+    const lowPowerDevice = navigatorProfile.connection?.saveData === true
+      || (navigatorProfile.deviceMemory !== undefined && navigatorProfile.deviceMemory <= 4)
+      || (navigator.hardwareConcurrency > 0 && navigator.hardwareConcurrency <= 4)
+    let isCompact = false
 
     const resetMeteor = (meteor: ShootingStar, staggered = false) => {
       const horizontal = Math.random() < 0.36
@@ -77,10 +96,10 @@ export function CosmicBackground() {
         : (Math.random() < 0.5 ? -1 : 1) * randomBetween(0.24, 0.68)
       const direction = Math.random() < 0.16 ? -1 : 1
       const angle = direction > 0 ? slope : Math.PI + slope
-      meteor.speed = randomBetween(isMobile ? 155 : 185, isMobile ? 315 : 395)
+      meteor.speed = randomBetween(isCompact ? 155 : 185, isCompact ? 315 : 395)
       meteor.vx = Math.cos(angle) * meteor.speed
       meteor.vy = Math.sin(angle) * meteor.speed
-      meteor.length = randomBetween(isMobile ? 42 : 54, isMobile ? 105 : 148)
+      meteor.length = randomBetween(isCompact ? 42 : 54, isCompact ? 105 : 148)
       meteor.width = randomBetween(0.65, 1.25)
       meteor.brightness = randomBetween(0.22, 0.58)
       meteor.maxAge = randomBetween(4.2, 8.5)
@@ -100,17 +119,21 @@ export function CosmicBackground() {
       const bounds = background.getBoundingClientRect()
       width = bounds.width
       height = bounds.height
-      const pixelRatio = Math.min(window.devicePixelRatio || 1, 1.25)
+      isCompact = window.innerWidth <= 780 || !supportsParallax
+      renderInterval = TARGET_FRAME_INTERVAL
+      const devicePixelRatio = window.devicePixelRatio || 1
+      const pixelRatio = Math.min(devicePixelRatio, lowPowerDevice || isCompact ? 1 : 1.1)
+      const starPixelRatio = Math.min(devicePixelRatio, lowPowerDevice || isCompact ? 0.8 : 1)
       canvas.width = Math.max(1, Math.round(width * pixelRatio))
       canvas.height = Math.max(1, Math.round(height * pixelRatio))
-      canvas.style.width = `${width}px`
-      canvas.style.height = `${height}px`
+      staticCanvas.width = Math.max(1, Math.round(width * starPixelRatio))
+      staticCanvas.height = Math.max(1, Math.round(height * starPixelRatio))
       context?.setTransform(pixelRatio, 0, 0, pixelRatio, 0, 0)
+      staticContext?.setTransform(starPixelRatio, 0, 0, starPixelRatio, 0, 0)
 
-      isMobile = typeof window.matchMedia === 'function' && window.matchMedia('(max-width: 600px)').matches
-      const starCount = isMobile ? 72 : 148
-      const dustCount = isMobile ? 12 : 26
-      const meteorCount = isMobile ? 7 : 14
+      const starCount = lowPowerDevice ? (isCompact ? 52 : 96) : (isCompact ? 72 : 148)
+      const dustCount = lowPowerDevice ? (isCompact ? 6 : 12) : (isCompact ? 12 : 26)
+      const meteorCount = lowPowerDevice ? (isCompact ? 5 : 9) : (isCompact ? 7 : 14)
       stars = Array.from({ length: starCount }, () => {
         const foreground = Math.random() < 0.14
         return {
@@ -146,7 +169,8 @@ export function CosmicBackground() {
         mint: true,
       }))
       shootingStars.forEach((meteor) => resetMeteor(meteor, true))
-      draw(performance.now(), false)
+      drawStaticStars()
+      drawMotion(performance.now(), false)
     }
 
     const update = (deltaSeconds: number) => {
@@ -171,7 +195,21 @@ export function CosmicBackground() {
       }
     }
 
-    const draw = (time: number, animate: boolean) => {
+    const drawStaticStars = () => {
+      if (!staticContext) return
+      staticContext.clearRect(0, 0, width, height)
+      for (const star of stars) {
+        if (star.foreground) continue
+        staticContext.globalAlpha = star.alpha
+        staticContext.fillStyle = '#9edce4'
+        staticContext.beginPath()
+        staticContext.arc(star.x, star.y, star.radius, 0, Math.PI * 2)
+        staticContext.fill()
+      }
+      staticContext.globalAlpha = 1
+    }
+
+    const drawMotion = (time: number, animate: boolean) => {
       if (!context) return
       context.clearRect(0, 0, width, height)
 
@@ -185,9 +223,10 @@ export function CosmicBackground() {
       }
 
       for (const star of stars) {
+        if (!star.foreground) continue
         const twinkle = animate ? Math.sin(time / 1200 * star.twinkleSpeed + star.phase) * 0.12 : 0
         context.globalAlpha = Math.max(0.07, star.alpha + twinkle)
-        context.fillStyle = star.foreground ? '#d9fff7' : '#9edce4'
+        context.fillStyle = '#d9fff7'
         context.beginPath()
         context.arc(star.x, star.y, star.radius, 0, Math.PI * 2)
         context.fill()
@@ -236,14 +275,22 @@ export function CosmicBackground() {
         const deltaSeconds = Math.min((time - lastFrame) / 1000, 0.12)
         lastFrame = time
         update(deltaSeconds)
-        draw(time, true)
+        const drawStartedAt = performance.now()
+        drawMotion(time, true)
+        drawTimeTotal += performance.now() - drawStartedAt
         sampledFrames += 1
 
         if (time - fpsSampleStart >= 2200) {
           const measuredFps = sampledFrames * 1000 / (time - fpsSampleStart)
-          renderInterval = measuredFps < 16 ? 1000 / 12 : measuredFps < 19 ? 1000 / 15 : measuredFps < 22 ? 1000 / 18 : INITIAL_FRAME_INTERVAL
+          const averageDrawTime = sampledFrames ? drawTimeTotal / sampledFrames : 0
+          const slowDraw = averageDrawTime > renderInterval * 0.7
+          renderInterval = measuredFps < 13 ? TWELVE_FPS_INTERVAL
+            : measuredFps < 17 ? FIFTEEN_FPS_INTERVAL
+              : measuredFps < 27 || slowDraw ? TWENTY_FPS_INTERVAL
+                : TARGET_FRAME_INTERVAL
           fpsSampleStart = time
           sampledFrames = 0
+          drawTimeTotal = 0
         }
       }
       frameId = window.requestAnimationFrame(animate)
@@ -254,6 +301,7 @@ export function CosmicBackground() {
       lastFrame = 0
       fpsSampleStart = 0
       sampledFrames = 0
+      drawTimeTotal = 0
       frameId = window.requestAnimationFrame(animate)
     }
     const stop = () => {
@@ -268,14 +316,13 @@ export function CosmicBackground() {
       motionReduced = event.matches
       if (motionReduced) {
         stop()
-        draw(performance.now(), false)
+        drawMotion(performance.now(), false)
       } else {
         start()
       }
     }
     const onPointerMove = (event: PointerEvent) => {
-      const coarsePointer = typeof window.matchMedia === 'function' && window.matchMedia('(pointer: coarse)').matches
-      if (motionReduced || event.pointerType === 'touch' || coarsePointer || pointerFrame) return
+      if (motionReduced || event.pointerType === 'touch' || !supportsParallax || pointerFrame) return
       pointerFrame = window.requestAnimationFrame(() => {
         const x = (event.clientX / Math.max(window.innerWidth, 1) - 0.5) * 7
         const y = (event.clientY / Math.max(window.innerHeight, 1) - 0.5) * 7
@@ -288,14 +335,14 @@ export function CosmicBackground() {
     resize()
     if (!motionReduced) start()
     window.addEventListener('resize', resize, { passive: true })
-    window.addEventListener('pointermove', onPointerMove, { passive: true })
+    if (supportsParallax) window.addEventListener('pointermove', onPointerMove, { passive: true })
     document.addEventListener('visibilitychange', onVisibilityChange)
     motionQuery?.addEventListener('change', onMotionPreferenceChange)
     return () => {
       stop()
       if (pointerFrame) window.cancelAnimationFrame(pointerFrame)
       window.removeEventListener('resize', resize)
-      window.removeEventListener('pointermove', onPointerMove)
+      if (supportsParallax) window.removeEventListener('pointermove', onPointerMove)
       document.removeEventListener('visibilitychange', onVisibilityChange)
       motionQuery?.removeEventListener('change', onMotionPreferenceChange)
     }
@@ -304,6 +351,7 @@ export function CosmicBackground() {
   return (
     <div ref={backgroundRef} className="portfolio-cosmic-background" aria-hidden="true">
       <canvas ref={canvasRef} className="portfolio-star-canvas" />
+      <canvas ref={staticCanvasRef} className="portfolio-static-star-canvas" />
       <div className="portfolio-nebula portfolio-nebula-one" />
       <div className="portfolio-nebula portfolio-nebula-two" />
       <div className="portfolio-cosmic-horizon" />
