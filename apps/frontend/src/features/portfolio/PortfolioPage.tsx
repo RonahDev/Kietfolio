@@ -1,9 +1,15 @@
 import { ArrowDown, ArrowUpRight, Check, Copy, Mail, Menu, Send, X } from 'lucide-react'
-import { lazy, Suspense, useState } from 'react'
-import { useAuth } from '@/hooks'
+import gsap from 'gsap'
+import { lazy, Suspense, useEffect, useRef, useState } from 'react'
+import { useAuth, useScrollReveal } from '@/hooks'
 import { SITE_CONFIG } from '@/config/site'
 import { GithubIcon, LinkedinIcon } from '@/components/ui'
 import { useContactForm } from '@/features/contact/hooks/useContactForm'
+import { isReducedMotion } from '@/animations'
+import { CosmicBackground } from './CosmicBackground'
+import { PortfolioIntro } from './PortfolioIntro'
+import { PortfolioOrb } from './PortfolioOrb'
+import { shouldPlayPortfolioIntro } from './portfolioIntroState'
 
 const ComicReadingModal = lazy(() => import('@/features/entertainment').then((module) => ({ default: module.ComicReadingModal })))
 
@@ -67,12 +73,63 @@ export function PortfolioPage() {
   const { user, isAdmin, isVip, openAuthModal, openAdminModal, openVipModal, signOutUser } = useAuth()
   const [menuOpen, setMenuOpen] = useState(false)
   const [comicOpen, setComicOpen] = useState(false)
+  const [activeSection, setActiveSection] = useState('')
+  const [introComplete, setIntroComplete] = useState(() => !shouldPlayPortfolioIntro())
+  const heroRef = useRef<HTMLElement>(null)
+  const aboutRef = useScrollReveal<HTMLElement>({ distance: 18, duration: 0.58 })
+  const projectsRef = useScrollReveal<HTMLElement>({ distance: 20, duration: 0.62, stagger: 0.1 })
+  const entertainmentRef = useScrollReveal<HTMLElement>({ distance: 20, duration: 0.62, stagger: 0.1 })
+  const experienceRef = useScrollReveal<HTMLElement>({ distance: 18, duration: 0.58 })
+  const skillsRef = useScrollReveal<HTMLElement>({ distance: 20, duration: 0.62, stagger: 0.1 })
+  const contactRef = useScrollReveal<HTMLElement>({ distance: 18, duration: 0.58 })
 
   const closeMenu = () => setMenuOpen(false)
 
+  useEffect(() => {
+    const hero = heroRef.current
+    if (!hero || !introComplete || isReducedMotion()) return
+    const context = gsap.context(() => {
+      gsap.fromTo('.portfolio-hero-reveal', { opacity: 0, y: 18 }, {
+        opacity: 1,
+        y: 0,
+        duration: 0.68,
+        stagger: 0.11,
+        ease: 'power3.out',
+        clearProps: 'transform',
+      })
+    }, hero)
+    return () => context.revert()
+  }, [introComplete])
+
+  useEffect(() => {
+    if (!menuOpen) return
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') closeMenu()
+    }
+    window.addEventListener('keydown', onKeyDown)
+    return () => window.removeEventListener('keydown', onKeyDown)
+  }, [menuOpen])
+
+  useEffect(() => {
+    const sections = navigation
+      .map(({ href }) => document.querySelector<HTMLElement>(href))
+      .filter((section): section is HTMLElement => Boolean(section))
+    if (!('IntersectionObserver' in window) || sections.length === 0) return
+    const observer = new IntersectionObserver((entries) => {
+      const visible = entries
+        .filter((entry) => entry.isIntersecting)
+        .sort((a, b) => b.intersectionRatio - a.intersectionRatio)[0]
+      if (visible) setActiveSection(visible.target.id)
+    }, { rootMargin: '-18% 0px -64% 0px', threshold: [0, 0.15, 0.4] })
+    sections.forEach((section) => observer.observe(section))
+    return () => observer.disconnect()
+  }, [])
+
   return (
-    <div className="portfolio-page min-h-screen bg-[#0b0d10] text-[#edf1f5]">
+    <div className={`portfolio-page min-h-screen bg-[#0b0d10] text-[#edf1f5]${introComplete ? ' portfolio-intro-done' : ' portfolio-intro-running'}`}>
+      <CosmicBackground />
       <a className="portfolio-skip-link" href="#main-content">Bỏ qua điều hướng</a>
+      {!introComplete && <PortfolioIntro onComplete={() => setIntroComplete(true)} />}
 
       <header className="portfolio-header">
         <div className="portfolio-container portfolio-header-inner">
@@ -82,7 +139,7 @@ export function PortfolioPage() {
           </a>
 
           <nav className="portfolio-nav" aria-label="Điều hướng chính">
-            {navigation.map((item) => <a key={item.href} href={item.href}>{item.label}</a>)}
+            {navigation.map((item) => <a key={item.href} href={item.href} className={activeSection === item.href.slice(1) ? 'is-active' : undefined} aria-current={activeSection === item.href.slice(1) ? 'location' : undefined}>{item.label}</a>)}
           </nav>
 
           <div className="portfolio-header-actions">
@@ -114,7 +171,7 @@ export function PortfolioPage() {
         {menuOpen && (
           <nav className="portfolio-mobile-nav" aria-label="Điều hướng di động">
             {navigation.map((item) => (
-              <a key={item.href} href={item.href} onClick={closeMenu}>{item.label}</a>
+              <a key={item.href} href={item.href} onClick={closeMenu} className={activeSection === item.href.slice(1) ? 'is-active' : undefined} aria-current={activeSection === item.href.slice(1) ? 'location' : undefined}>{item.label}</a>
             ))}
             {isAdmin && <button type="button" onClick={() => { closeMenu(); openAdminModal() }}>Quản trị</button>}
             {user && !isVip && <button type="button" onClick={() => { closeMenu(); openVipModal() }}>Nâng cấp VIP</button>}
@@ -125,34 +182,38 @@ export function PortfolioPage() {
       </header>
 
       <main id="main-content">
-        <section id="top" className="portfolio-hero portfolio-container">
+        <section id="top" ref={heroRef} className="portfolio-hero portfolio-container">
           <div className="portfolio-hero-copy">
-            <p className="portfolio-eyebrow"><span className="portfolio-status-dot" /> SINH VIÊN KỸ THUẬT PHẦN MỀM · FPT</p>
-            <h1>Xin chào, tôi là<br /><span>Mai Anh Kiệt.</span></h1>
-            <p className="portfolio-lead">
+            <p className="portfolio-eyebrow portfolio-hero-reveal"><span className="portfolio-status-dot" /> SOFTWARE ENGINEERING STUDENT · FPT UNIVERSITY</p>
+            <h1 className="portfolio-hero-reveal">Xin chào, tôi là<br /><span>Mai Anh Kiệt.</span></h1>
+            <p className="portfolio-lead portfolio-hero-reveal">
               Tôi xây dựng sản phẩm web rõ ràng, hữu ích và dễ sử dụng — từ giao diện đến API và dữ liệu.
             </p>
-            <div className="portfolio-hero-actions">
+            <div className="portfolio-hero-actions portfolio-hero-reveal">
               <a className="portfolio-primary-button" href="#projects">Xem dự án <ArrowDown size={16} /></a>
               <a className="portfolio-secondary-button" href={`mailto:${SITE_CONFIG.author.email}`}>Liên hệ với tôi</a>
             </div>
-            <div className="portfolio-hero-links" aria-label="Liên kết cá nhân">
+            <div className="portfolio-hero-links portfolio-hero-reveal" aria-label="Liên kết cá nhân">
               <a href={SITE_CONFIG.author.github} target="_blank" rel="noreferrer"><GithubIcon className="h-[17px] w-[17px]" /> GitHub</a>
               <a href={SITE_CONFIG.author.linkedin} target="_blank" rel="noreferrer"><LinkedinIcon className="h-[17px] w-[17px]" /> LinkedIn</a>
               <a href={`mailto:${SITE_CONFIG.author.email}`}><Mail size={17} /> Email</a>
             </div>
           </div>
-          <aside className="portfolio-hero-note" aria-label="Thông tin nhanh">
-            <span className="portfolio-note-label">HIỆN TẠI</span>
-            <strong>Software Engineering</strong>
-            <span>FPT University · 2024—2027</span>
-            <div className="portfolio-note-divider" />
-            <span className="portfolio-note-label">TẬP TRUNG</span>
-            <span>React · TypeScript · Node.js · PostgreSQL</span>
+          <aside className="portfolio-orbit-scene portfolio-hero-reveal" aria-label="Minh họa quỹ đạo công nghệ">
+            <PortfolioOrb />
+            <span className="portfolio-orbit orbit-one" />
+            <span className="portfolio-orbit orbit-two" />
+            <span className="portfolio-orbit orbit-three" />
+            <span className="portfolio-orbit-node node-one" aria-hidden="true" />
+            <span className="portfolio-orbit-node node-two" aria-hidden="true" />
+            <span className="portfolio-orbit-node node-three" aria-hidden="true" />
+            <div className="portfolio-orbit-core"><span>K</span><small>FULL-STACK<br />DEVELOPMENT</small></div>
+            <span className="portfolio-orbit-label orbit-label-top">SYSTEMS · 01</span>
+            <span className="portfolio-orbit-label orbit-label-bottom">FPT UNIVERSITY · 2024—2027</span>
           </aside>
         </section>
 
-        <section id="about" className="portfolio-section portfolio-container">
+        <section id="about" ref={aboutRef} className="portfolio-section portfolio-container">
           <div className="portfolio-section-heading">
             <span className="portfolio-section-index">01</span>
             <h2>Giới thiệu</h2>
@@ -166,12 +227,12 @@ export function PortfolioPage() {
           </div>
         </section>
 
-        <section id="projects" className="portfolio-section portfolio-container">
+        <section id="projects" ref={projectsRef} className="portfolio-section portfolio-container">
           <div className="portfolio-section-heading">
             <span className="portfolio-section-index">02</span>
             <h2>Dự án nổi bật</h2>
           </div>
-          <article className="portfolio-project-card">
+          <article className="portfolio-project-card portfolio-interactive-card" data-reveal>
             <div className="portfolio-project-topline"><span>DỰ ÁN CÁ NHÂN</span><span>FULL-STACK WEB</span></div>
             <div className="portfolio-project-content">
               <div>
@@ -191,21 +252,21 @@ export function PortfolioPage() {
           </article>
         </section>
 
-        <section id="entertainment" className="portfolio-section portfolio-container">
+        <section id="entertainment" ref={entertainmentRef} className="portfolio-section portfolio-container">
           <div className="portfolio-section-heading">
             <span className="portfolio-section-index">03</span>
             <div><h2>Khu vực giải trí</h2><p className="portfolio-section-caption">Các trải nghiệm được phát triển trong Kietfolio.</p></div>
           </div>
           <div className="portfolio-media-grid">
-            <button type="button" onClick={() => openPlatform('cinema')}><span>01 / CINEMA</span><strong>Khám phá phim</strong><small>Mở khu vực phim <ArrowUpRight size={14} /></small></button>
-            <button type="button" onClick={() => openPlatform('music')}><span>02 / MUSIC</span><strong>Nghe nhạc</strong><small>Mở khu vực âm nhạc <ArrowUpRight size={14} /></small></button>
-            <button type="button" onClick={() => setComicOpen(true)}><span>03 / READING</span><strong>Đọc truyện</strong><small>Mở thư viện truyện <ArrowUpRight size={14} /></small></button>
+            <button type="button" data-reveal onClick={() => openPlatform('cinema')}><span>01 / CINEMA</span><strong>Khám phá phim</strong><small>Mở khu vực phim <ArrowUpRight size={14} /></small></button>
+            <button type="button" data-reveal onClick={() => openPlatform('music')}><span>02 / MUSIC</span><strong>Nghe nhạc</strong><small>Mở khu vực âm nhạc <ArrowUpRight size={14} /></small></button>
+            <button type="button" data-reveal onClick={() => setComicOpen(true)}><span>03 / READING</span><strong>Đọc truyện</strong><small>Mở thư viện truyện <ArrowUpRight size={14} /></small></button>
           </div>
         </section>
 
-        <section id="experience" className="portfolio-section portfolio-container">
+        <section id="experience" ref={experienceRef} className="portfolio-section portfolio-container">
           <div className="portfolio-section-heading"><span className="portfolio-section-index">04</span><h2>Kinh nghiệm</h2></div>
-          <article className="portfolio-experience-row">
+          <article className="portfolio-experience-row" data-reveal>
             <div className="portfolio-experience-date">2025 — Hiện tại</div>
             <div><h3>Điều phối kho <span>· SPX Express</span></h3><p>Thu Dau Mot Hub · Bình Dương</p>
               <ul><li>Phân loại và quét mã kiện hàng trong hoạt động kho hằng ngày.</li><li>Điều phối 30–50 nhân sự theo từng thời điểm và phối hợp để đáp ứng tiến độ giao hàng.</li><li>Hỗ trợ trưởng ca xử lý công việc phát sinh trong các đợt sản lượng tăng cao.</li></ul>
@@ -213,14 +274,14 @@ export function PortfolioPage() {
           </article>
         </section>
 
-        <section id="skills" className="portfolio-section portfolio-container">
+        <section id="skills" ref={skillsRef} className="portfolio-section portfolio-container">
           <div className="portfolio-section-heading"><span className="portfolio-section-index">05</span><h2>Kỹ năng</h2></div>
           <div className="portfolio-skills-grid">
-            {skills.map((group) => <article key={group.title}><h3>{group.title}</h3><div className="portfolio-tags">{group.items.map((item) => <span key={item}>{item}</span>)}</div></article>)}
+            {skills.map((group) => <article key={group.title} data-reveal><h3>{group.title}</h3><div className="portfolio-tags">{group.items.map((item) => <span key={item}>{item}</span>)}</div></article>)}
           </div>
         </section>
 
-        <section id="contact" className="portfolio-section portfolio-container portfolio-contact-section">
+        <section id="contact" ref={contactRef} className="portfolio-section portfolio-container portfolio-contact-section">
           <div className="portfolio-section-heading"><span className="portfolio-section-index">06</span><h2>Liên hệ</h2></div>
           <div className="portfolio-contact-grid">
             <div><h3>Cùng trao đổi nhé.</h3><p>Nếu anh/chị muốn trao đổi về dự án hoặc cơ hội phù hợp, có thể liên hệ qua email.</p><a className="portfolio-email-link" href={`mailto:${SITE_CONFIG.author.email}`}>{SITE_CONFIG.author.email} <ArrowUpRight size={16} /></a></div>
