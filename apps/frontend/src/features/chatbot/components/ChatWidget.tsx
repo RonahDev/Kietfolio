@@ -10,7 +10,6 @@ import {
   Maximize2,
   Copy,
   Check,
-  Bot,
   ExternalLink,
   ArrowRight,
 } from 'lucide-react'
@@ -187,7 +186,7 @@ export const ChatWidget: React.FC = () => {
             <X className="w-5 h-5 text-[#00d2ff]" />
           ) : (
             <>
-              <Bot className="w-5 h-5 text-[#00d2ff] group-hover:rotate-12 transition-transform" />
+              <img className="portfolio-chat-avatar" src="/images/portfolio/ai-companion.webp" alt="" />
               {/* Unread indicator */}
               {hasUnread && (
                 <span className="absolute -top-1 -right-1 flex h-3.5 w-3.5">
@@ -217,7 +216,7 @@ export const ChatWidget: React.FC = () => {
               <div className="relative">
                 <div className="w-8 h-8 rounded-full bg-gradient-to-br from-[#00d2ff] to-[#0066cc] p-[1.5px] flex items-center justify-center shadow-[0_0_12px_rgba(0,210,255,0.4)]">
                   <div className="w-full h-full bg-[#080d19] rounded-full flex items-center justify-center">
-                    <Bot className="w-4 h-4 text-[#00d2ff]" />
+                    <img className="portfolio-chat-header-avatar" src="/images/portfolio/ai-companion.webp" alt="" />
                   </div>
                 </div>
                 {/* Active pulse */}

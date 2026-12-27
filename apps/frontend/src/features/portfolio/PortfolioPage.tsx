@@ -3,12 +3,11 @@ import gsap from 'gsap'
 import { lazy, Suspense, useEffect, useRef, useState } from 'react'
 import { useAuth, useScrollReveal } from '@/hooks'
 import { SITE_CONFIG } from '@/config/site'
-import { GithubIcon, LinkedinIcon } from '@/components/ui'
+import { GithubIcon, LinkedinIcon, TechIcon } from '@/components/ui'
 import { useContactForm } from '@/features/contact/hooks/useContactForm'
+import { skillCategories } from '@/features/skills/data/skills'
 import { isReducedMotion } from '@/animations'
 import { CosmicBackground } from './CosmicBackground'
-import { PortfolioIntro } from './PortfolioIntro'
-import { shouldPlayPortfolioIntro } from './portfolioIntroState'
 
 const ComicReadingModal = lazy(() => import('@/features/entertainment').then((module) => ({ default: module.ComicReadingModal })))
 
@@ -22,12 +21,6 @@ const navigation = [
   { href: '#contact', label: 'Liên hệ' },
 ]
 const currentYear = new Date().getFullYear()
-
-const skills = [
-  { title: 'Frontend', items: ['React', 'TypeScript', 'JavaScript', 'Tailwind CSS'] },
-  { title: 'Backend', items: ['Node.js', 'Express', 'REST API', 'Prisma'] },
-  { title: 'Database & tools', items: ['PostgreSQL', 'Git', 'Docker', 'Vercel'] },
-]
 
 function openPlatform(view: 'cinema' | 'music') {
   window.location.hash = `#${view}`
@@ -75,7 +68,6 @@ export function PortfolioPage() {
   const [menuOpen, setMenuOpen] = useState(false)
   const [comicOpen, setComicOpen] = useState(false)
   const [activeSection, setActiveSection] = useState('top')
-  const [introComplete, setIntroComplete] = useState(() => !shouldPlayPortfolioIntro())
   const heroRef = useRef<HTMLElement>(null)
   const aboutRef = useScrollReveal<HTMLElement>({ distance: 18, duration: 0.58, immediateRender: false })
   const projectsRef = useScrollReveal<HTMLElement>({ distance: 20, duration: 0.62, stagger: 0.1, immediateRender: false })
@@ -88,7 +80,7 @@ export function PortfolioPage() {
 
   useEffect(() => {
     const hero = heroRef.current
-    if (!hero || !introComplete || isReducedMotion()) return
+    if (!hero || isReducedMotion()) return
     const context = gsap.context(() => {
       gsap.fromTo('.portfolio-hero-reveal', { opacity: 0, y: 18 }, {
         opacity: 1,
@@ -100,7 +92,7 @@ export function PortfolioPage() {
       })
     }, hero)
     return () => context.revert()
-  }, [introComplete])
+  }, [])
 
   useEffect(() => {
     if (!menuOpen) return
@@ -127,10 +119,9 @@ export function PortfolioPage() {
   }, [])
 
   return (
-    <div className={`portfolio-page min-h-screen bg-[#0b0d10] text-[#edf1f5]${introComplete ? ' portfolio-intro-done' : ' portfolio-intro-running'}`}>
+    <div className="portfolio-page min-h-screen bg-[#0b0d10] text-[#edf1f5]">
       <CosmicBackground />
       <a className="portfolio-skip-link" href="#main-content">Bỏ qua điều hướng</a>
-      {!introComplete && <PortfolioIntro onComplete={() => setIntroComplete(true)} />}
 
       <header className="portfolio-header">
         <div className="portfolio-container portfolio-header-inner">
@@ -239,11 +230,11 @@ export function PortfolioPage() {
         <section id="projects" ref={projectsRef} className="portfolio-section portfolio-feature-projects">
           <div className="portfolio-section-heading">
             <span className="portfolio-section-index">02</span>
-            <h2>Dự án nổi bật</h2>
+            <div><h2>Dự án</h2><p className="portfolio-section-caption">Một sản phẩm đang được phát triển và vận hành.</p></div>
           </div>
           <article className="portfolio-project-card portfolio-interactive-card" data-reveal>
-            <div className="portfolio-project-topline"><span>DỰ ÁN CÁ NHÂN</span><span>FULL-STACK WEB</span></div>
-            <div className="portfolio-project-banner" aria-hidden="true"><span>KIETFOLIO / 01</span><strong>A personal portfolio<br />with a media universe.</strong><i>SCROLL TO EXPLORE ↓</i></div>
+            <div className="portfolio-project-topline"><span>DỰ ÁN CÁ NHÂN · FULL-STACK WEB</span><span>PORTFOLIO + MEDIA</span></div>
+            <div className="portfolio-project-banner" aria-label="Không gian làm việc phát triển Kietfolio" role="img"><span>KIETFOLIO / PERSONAL PROJECT</span><strong>Một portfolio.<br />Nhiều trải nghiệm.</strong><i>REACT · TYPESCRIPT · NODE.JS</i></div>
             <div className="portfolio-project-content">
               <div className="portfolio-project-summary">
                 <h3>Kietfolio</h3>
@@ -253,6 +244,10 @@ export function PortfolioPage() {
                   <li>API Node.js và Express; Prisma kết nối PostgreSQL.</li>
                   <li>Có luồng tài khoản, playlist nhạc và lưu tiến độ đọc.</li>
                 </ul>
+                <div className="portfolio-project-actions">
+                  <a className="portfolio-primary-button" href="https://kietfolio-blond.vercel.app/" target="_blank" rel="noreferrer">Mở website <ArrowUpRight size={15} /></a>
+                  <a className="portfolio-secondary-button" href="https://github.com/RonahDev/Kietfolio" target="_blank" rel="noreferrer">GitHub <ArrowUpRight size={15} /></a>
+                </div>
               </div>
               <aside className="portfolio-project-architecture" aria-label="Cấu trúc công nghệ của Kietfolio">
                 <div className="portfolio-architecture-heading"><span>PROJECT SYSTEM</span><span>01 / 01</span></div>
@@ -262,9 +257,7 @@ export function PortfolioPage() {
                   <div><dt>API</dt><dd>Node.js · Express</dd></div>
                   <div><dt>Dữ liệu</dt><dd>Prisma · PostgreSQL</dd></div>
                 </dl>
-                <a className="portfolio-project-link" href="https://github.com/RonahDev/Kietfolio" target="_blank" rel="noreferrer">
-                  Xem mã nguồn <ArrowUpRight size={17} />
-                </a>
+                <span className="portfolio-project-link-label">MÃ NGUỒN CÔNG KHAI TRÊN GITHUB</span>
               </aside>
             </div>
             <div className="portfolio-tags"><span>React</span><span>TypeScript</span><span>Node.js</span><span>PostgreSQL</span><span>Prisma</span><span>Vercel</span></div>
@@ -278,35 +271,38 @@ export function PortfolioPage() {
             <div><h2>Khu vực giải trí</h2><p className="portfolio-section-caption">Các trải nghiệm được phát triển trong Kietfolio.</p></div>
           </div>
           <div className="portfolio-media-grid">
-            <button className="portfolio-media-card portfolio-media-cinema" type="button" data-reveal onClick={() => openPlatform('cinema')}><div className="portfolio-media-card-top"><span>01 / CINEMA</span><Film size={19} /></div><strong>Khám phá phim</strong><small>Mở khu vực phim <ArrowUpRight size={14} /></small></button>
-            <button className="portfolio-media-card portfolio-media-music" type="button" data-reveal onClick={() => openPlatform('music')}><div className="portfolio-media-card-top"><span>02 / MUSIC</span><Music2 size={19} /></div><strong>Nghe nhạc</strong><small>Mở khu vực âm nhạc <ArrowUpRight size={14} /></small></button>
-            <button className="portfolio-media-card portfolio-media-reading" type="button" data-reveal onClick={() => setComicOpen(true)}><div className="portfolio-media-card-top"><span>03 / READING</span><BookOpen size={19} /></div><strong>Đọc truyện</strong><small>Mở thư viện truyện <ArrowUpRight size={14} /></small></button>
-          </div>
-        </section>
-
-        <div className="portfolio-detail-grid">
-        <section id="experience" ref={experienceRef} className="portfolio-section portfolio-detail-experience">
-          <div className="portfolio-section-heading"><span className="portfolio-section-index">04</span><h2>Kinh nghiệm</h2></div>
-          <article className="portfolio-experience-row" data-reveal>
-            <div className="portfolio-experience-date">2025 — Hiện tại</div>
-            <div><h3>Điều phối kho <span>· SPX Express</span></h3><p>Thu Dau Mot Hub · Bình Dương</p>
-              <ul><li>Phân loại và quét mã kiện hàng trong hoạt động kho hằng ngày.</li><li>Điều phối 30–50 nhân sự theo từng thời điểm và phối hợp để đáp ứng tiến độ giao hàng.</li><li>Hỗ trợ trưởng ca xử lý công việc phát sinh trong các đợt sản lượng tăng cao.</li></ul>
+            <button className="portfolio-media-card portfolio-media-cinema" type="button" data-reveal onClick={() => openPlatform('cinema')}><span className="portfolio-media-card-top"><span>01 / CINEMA</span><Film size={19} /></span><strong>Rạp chiếu phim</strong><small>Khám phá nội dung điện ảnh <ArrowUpRight size={14} /></small><span className="portfolio-media-card-hint">VÀO KHU PHIM</span></button>
+            <div className="portfolio-media-stack">
+              <button className="portfolio-media-card portfolio-media-music" type="button" data-reveal onClick={() => openPlatform('music')}><span className="portfolio-media-card-top"><span>02 / MUSIC</span><Music2 size={19} /></span><strong>Music stage</strong><small>Nghe nhạc và quản lý playlist <ArrowUpRight size={14} /></small><span className="portfolio-media-card-hint">MỞ ÂM NHẠC</span></button>
+              <button className="portfolio-media-card portfolio-media-reading" type="button" data-reveal onClick={() => setComicOpen(true)}><span className="portfolio-media-card-top"><span>03 / READING</span><BookOpen size={19} /></span><strong>Thư viện truyện</strong><small>Đọc truyện và lưu tiến độ <ArrowUpRight size={14} /></small><span className="portfolio-media-card-hint">MỞ THƯ VIỆN</span></button>
             </div>
-          </article>
-        </section>
-
-        <section id="skills" ref={skillsRef} className="portfolio-section portfolio-detail-skills">
-          <div className="portfolio-section-heading"><span className="portfolio-section-index">05</span><h2>Kỹ năng</h2></div>
-          <div className="portfolio-skills-grid">
-            {skills.map((group) => <article key={group.title} data-reveal><h3>{group.title}</h3><div className="portfolio-tags">{group.items.map((item) => <span key={item}>{item}</span>)}</div></article>)}
           </div>
         </section>
-        </div>
+
+        <section id="experience" ref={experienceRef} className="portfolio-section portfolio-container portfolio-detail-experience">
+          <div className="portfolio-section-heading"><span className="portfolio-section-index">04</span><h2>Kinh nghiệm</h2></div>
+          <div className="portfolio-experience-layout">
+            <article className="portfolio-experience-row" data-reveal>
+              <div className="portfolio-experience-date"><span className="portfolio-timeline-dot" />2025 — Hiện tại</div>
+              <div className="portfolio-experience-copy"><span className="portfolio-experience-kicker">VẬN HÀNH · LOGISTICS</span><h3>Điều phối kho <span>· SPX Express</span></h3><p>Hub Thủ Dầu Một · Bình Dương</p>
+                <ul><li>Phân loại và quét mã kiện hàng trong hoạt động kho hằng ngày.</li><li>Điều phối 30–50 nhân sự theo từng thời điểm và phối hợp để đáp ứng tiến độ giao hàng.</li><li>Hỗ trợ trưởng ca xử lý công việc phát sinh trong các đợt sản lượng tăng cao.</li></ul>
+              </div>
+            </article>
+            <figure className="portfolio-experience-visual" data-reveal><img src="/images/portfolio/experience-campus-spx.webp" alt="Minh họa FPT University và SPX Express dưới bầu trời sao" loading="lazy" decoding="async" /><figcaption><span>FPT UNIVERSITY</span><span>SPX EXPRESS</span></figcaption></figure>
+          </div>
+        </section>
+
+        <section id="skills" ref={skillsRef} className="portfolio-section portfolio-container portfolio-detail-skills">
+          <div className="portfolio-section-heading"><span className="portfolio-section-index">05</span><div><h2>Kỹ năng & công cụ</h2><p className="portfolio-section-caption">Những công nghệ đang có trong hồ sơ kỹ năng của dự án.</p></div></div>
+          <div className="portfolio-skills-grid">
+            {skillCategories.map((group) => <article key={group.id} data-reveal><div className="portfolio-skill-heading"><span className="portfolio-skill-orbit"><TechIcon name={group.skills[0]?.name ?? group.title.vi} className="h-5 w-5" /></span><div><h3>{group.title.vi}</h3><p>{group.subtitle.vi}</p></div></div><div className="portfolio-skill-list">{group.skills.map((skill) => <span className="portfolio-skill-item" key={`${group.id}-${skill.name}`}><TechIcon name={skill.name} className="h-4 w-4" /><span>{skill.name}</span>{skill.badge && <small>{skill.badge}</small>}</span>)}</div></article>)}
+          </div>
+        </section>
 
         <section id="contact" ref={contactRef} className="portfolio-section portfolio-container portfolio-contact-section">
           <div className="portfolio-section-heading"><span className="portfolio-section-index">06</span><h2>Liên hệ</h2></div>
           <div className="portfolio-contact-grid">
-            <div><h3>Cùng trao đổi nhé.</h3><p>Nếu anh/chị muốn trao đổi về dự án hoặc cơ hội phù hợp, có thể liên hệ qua email.</p><a className="portfolio-email-link" href={`mailto:${SITE_CONFIG.author.email}`}>{SITE_CONFIG.author.email} <ArrowUpRight size={16} /></a></div>
+            <div className="portfolio-contact-intro"><div className="portfolio-contact-art"><img src="/images/portfolio/contact-landscape.webp" alt="Cảnh quan fantasy dưới bầu trời sao" loading="lazy" decoding="async" /><span>LET'S BUILD SOMETHING USEFUL</span></div><h3>Cùng trao đổi nhé.</h3><p>Nếu anh/chị muốn trao đổi về dự án hoặc cơ hội phù hợp, có thể liên hệ qua email.</p><a className="portfolio-email-link" href={`mailto:${SITE_CONFIG.author.email}`}>{SITE_CONFIG.author.email} <ArrowUpRight size={16} /></a><div className="portfolio-contact-socials"><a href={SITE_CONFIG.author.github} target="_blank" rel="noreferrer" aria-label="GitHub"><GithubIcon className="h-[18px] w-[18px]" /></a><a href={SITE_CONFIG.author.linkedin} target="_blank" rel="noreferrer" aria-label="LinkedIn"><LinkedinIcon className="h-[18px] w-[18px]" /></a><a href={`mailto:${SITE_CONFIG.author.email}`} aria-label="Email"><Mail size={18} /></a></div></div>
             <PortfolioContactForm />
           </div>
         </section>
