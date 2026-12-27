@@ -1,6 +1,13 @@
 import { useEffect, useRef } from 'react'
 
 type MeteorKind = 'grand' | 'medium' | 'small'
+type MeteorPalette = 'ice' | 'solar' | 'violet'
+
+const grandPalettes: Record<MeteorPalette, { tail: string; middle: string; glow: string; head: string; sparkle: string }> = {
+  ice: { tail: '54, 130, 255', middle: '73, 213, 255', glow: '139, 233, 213', head: '244, 255, 255', sparkle: '#b5ebff' },
+  solar: { tail: '117, 82, 255', middle: '245, 112, 206', glow: '255, 160, 86', head: '255, 245, 203', sparkle: '#ffd39b' },
+  violet: { tail: '69, 116, 255', middle: '177, 107, 255', glow: '255, 143, 204', head: '255, 245, 236', sparkle: '#efc8ff' },
+}
 
 interface Star {
   x: number
@@ -38,6 +45,8 @@ interface ShootingStar {
   emissionClock: number
   emissionInterval: number
   burstAt: number
+  palette: MeteorPalette
+  companion: boolean
   mint: boolean
 }
 
@@ -51,7 +60,7 @@ interface SparkParticle {
   age: number
   life: number
   active: boolean
-  mint: boolean
+  color: string
 }
 
 const TARGET_FRAME_INTERVAL = 1000 / 30
@@ -184,6 +193,10 @@ export function CosmicBackground() {
 
       meteor.age = staggered ? Math.random() * meteor.maxAge * 0.3 : 0
       meteor.emissionClock = Math.random() * meteor.emissionInterval
+      meteor.palette = meteor.kind === 'grand'
+        ? (Math.random() < 0.56 ? 'solar' : Math.random() < 0.68 ? 'ice' : 'violet')
+        : 'ice'
+      meteor.companion = false
       meteor.mint = Math.random() < (meteor.kind === 'small' ? 0.55 : 0.74)
       if (staggered) {
         meteor.x = randomBetween(width * 0.08, width * 0.92)
@@ -215,7 +228,9 @@ export function CosmicBackground() {
       spark.age = 0
       spark.life = randomBetween(0.38, cluster ? 0.82 : 0.68)
       spark.active = true
-      spark.mint = meteor.mint
+      spark.color = meteor.kind === 'grand' || meteor.companion
+        ? grandPalettes[meteor.palette].sparkle
+        : meteor.mint ? '#a2f5e6' : '#a8ddff'
     }
 
     const resize = () => {
@@ -267,7 +282,7 @@ export function CosmicBackground() {
         const meteor: ShootingStar = {
           kind: 'grand', x: 0, y: 0, vx: 0, vy: 0, speed: 0, length: 0, width: 0,
           brightness: 0, maxAge: 1, age: 0, delay: 0, emissionClock: 0,
-          emissionInterval: 0.1, burstAt: 0, mint: true,
+          emissionInterval: 0.1, burstAt: 0, palette: 'ice', companion: false, mint: true,
         }
         resetMeteor(meteor, true, index === 0 ? 0 : randomBetween(2.4, 5.2))
         meteors.push(meteor)
@@ -278,7 +293,7 @@ export function CosmicBackground() {
         const meteor: ShootingStar = {
           kind: 'medium', x: 0, y: 0, vx: 0, vy: 0, speed: 0, length: 0, width: 0,
           brightness: 0, maxAge: 1, age: 0, delay: 0, emissionClock: 0,
-          emissionInterval: 0.25, burstAt: Number.POSITIVE_INFINITY, mint: true,
+          emissionInterval: 0.25, burstAt: Number.POSITIVE_INFINITY, palette: 'ice', companion: false, mint: true,
         }
         resetMeteor(meteor, true, mediumDelays[index])
         meteors.push(meteor)
@@ -287,13 +302,13 @@ export function CosmicBackground() {
         const meteor: ShootingStar = {
           kind: 'small', x: 0, y: 0, vx: 0, vy: 0, speed: 0, length: 0, width: 0,
           brightness: 0, maxAge: 1, age: 0, delay: 0, emissionClock: 0,
-          emissionInterval: 0.4, burstAt: Number.POSITIVE_INFINITY, mint: true,
+          emissionInterval: 0.4, burstAt: Number.POSITIVE_INFINITY, palette: 'ice', companion: false, mint: true,
         }
         resetMeteor(meteor, true, smallDelays[index])
         meteors.push(meteor)
       }
       sparks = Array.from({ length: isCompact ? 44 : lowPowerDevice ? 64 : 104 }, () => ({
-        x: 0, y: 0, vx: 0, vy: 0, radius: 0, alpha: 0, age: 0, life: 1, active: false, mint: true,
+        x: 0, y: 0, vx: 0, vy: 0, radius: 0, alpha: 0, age: 0, life: 1, active: false, color: '#a2f5e6',
       }))
       sparkCursor = 0
       drawStaticStars()
@@ -357,6 +372,10 @@ export function CosmicBackground() {
               companion.maxAge = randomBetween(0.75, 1.25)
               companion.age = 0
               companion.delay = 0
+              companion.palette = index === 0
+                ? (meteor.palette === 'solar' ? 'ice' : 'solar')
+                : meteor.palette
+              companion.companion = true
               companion.mint = meteor.mint
             }
             meteor.burstAt = Number.POSITIVE_INFINITY
@@ -393,12 +412,18 @@ export function CosmicBackground() {
       const fadeIn = Math.min(1, meteor.age / (meteor.kind === 'grand' ? 0.38 : 0.22))
       const fadeOut = Math.min(1, (meteor.maxAge - meteor.age) / (meteor.kind === 'grand' ? 0.8 : 0.45))
       const intensity = meteor.brightness * fadeIn * fadeOut
-      const rgb = meteor.mint ? '139, 233, 213' : '139, 206, 240'
+      const isGrandStyle = meteor.kind === 'grand' || meteor.companion
+      const palette = grandPalettes[meteor.palette]
+      const rgb = isGrandStyle ? palette.tail : meteor.mint ? '139, 233, 213' : '139, 206, 240'
+      const middleRgb = isGrandStyle ? palette.middle : rgb
+      const glowRgb = isGrandStyle ? palette.glow : rgb
+      const headRgb = isGrandStyle ? palette.head : '245, 255, 254'
       const trail = context.createLinearGradient(tailX, tailY, meteor.x, meteor.y)
       trail.addColorStop(0, `rgba(${rgb}, 0)`)
-      trail.addColorStop(0.42, `rgba(${rgb}, ${intensity * (meteor.kind === 'small' ? 0.16 : 0.28)})`)
-      trail.addColorStop(0.78, `rgba(${rgb}, ${intensity * (meteor.kind === 'small' ? 0.48 : 0.72)})`)
-      trail.addColorStop(1, `rgba(245, 255, 254, ${intensity})`)
+      trail.addColorStop(0.4, `rgba(${rgb}, ${intensity * (meteor.kind === 'small' ? 0.16 : 0.28)})`)
+      trail.addColorStop(0.7, `rgba(${middleRgb}, ${intensity * (meteor.kind === 'small' ? 0.42 : 0.68)})`)
+      trail.addColorStop(0.9, `rgba(${glowRgb}, ${intensity * 0.86})`)
+      trail.addColorStop(1, `rgba(${headRgb}, ${intensity})`)
       context.globalAlpha = 1
       context.lineCap = 'round'
       context.strokeStyle = trail
@@ -406,31 +431,100 @@ export function CosmicBackground() {
       context.moveTo(tailX, tailY)
       context.lineTo(meteor.x, meteor.y)
 
-      if (meteor.kind === 'grand') {
+      if (isGrandStyle) {
+        const outerEndX = meteor.x - unitX * meteor.width * 13
+        const outerEndY = meteor.y - unitY * meteor.width * 13
+        const middleEndX = meteor.x - unitX * meteor.width * 8
+        const middleEndY = meteor.y - unitY * meteor.width * 8
+        const coreEndX = meteor.x - unitX * meteor.width * 4
+        const coreEndY = meteor.y - unitY * meteor.width * 4
+
         context.lineWidth = meteor.width * 8
-        context.stroke()
-        context.lineWidth = meteor.width * 3.2
-        context.stroke()
-        context.lineWidth = meteor.width
-        context.strokeStyle = `rgba(244, 255, 253, ${intensity * 0.94})`
         context.beginPath()
         context.moveTo(tailX, tailY)
-        context.lineTo(meteor.x, meteor.y)
+        context.lineTo(outerEndX, outerEndY)
+        context.stroke()
+        context.lineWidth = meteor.width * 3.2
+        context.beginPath()
+        context.moveTo(tailX, tailY)
+        context.lineTo(middleEndX, middleEndY)
+        context.stroke()
+        context.lineWidth = meteor.width
+        context.strokeStyle = `rgba(${headRgb}, ${intensity * 0.94})`
+        context.beginPath()
+        context.moveTo(tailX, tailY)
+        context.lineTo(coreEndX, coreEndY)
         context.stroke()
 
-        const bloom = context.createRadialGradient(meteor.x, meteor.y, 0, meteor.x, meteor.y, meteor.width * 8)
-        bloom.addColorStop(0, `rgba(255, 255, 255, ${intensity * 0.95})`)
-        bloom.addColorStop(0.16, `rgba(${rgb}, ${intensity * 0.72})`)
-        bloom.addColorStop(1, `rgba(${rgb}, 0)`)
-        context.fillStyle = bloom
+        // Draw the head as a forward-pointing plasma shape. A circular radial bloom
+        // made the comet look like a glowing ball instead of the long flare in the
+        // supplied visual reference.
+        context.save()
+        context.translate(meteor.x, meteor.y)
+        context.rotate(Math.atan2(unitY, unitX))
+
+        context.strokeStyle = `rgba(${glowRgb}, ${intensity * 0.22})`
+        context.lineWidth = meteor.width * 7
         context.beginPath()
-        context.arc(meteor.x, meteor.y, meteor.width * 8, 0, Math.PI * 2)
+        context.moveTo(-meteor.width * 12, 0)
+        context.lineTo(meteor.width * 8, 0)
+        context.stroke()
+
+        const flare = context.createLinearGradient(-meteor.width * 13, 0, meteor.width * 10, 0)
+        flare.addColorStop(0, `rgba(${rgb}, 0)`)
+        flare.addColorStop(0.35, `rgba(${middleRgb}, ${intensity * 0.44})`)
+        flare.addColorStop(0.7, `rgba(${glowRgb}, ${intensity * 0.88})`)
+        flare.addColorStop(0.92, `rgba(${headRgb}, ${intensity})`)
+        flare.addColorStop(1, `rgba(255, 255, 255, ${intensity * 0.72})`)
+        context.fillStyle = flare
+        context.beginPath()
+        context.moveTo(-meteor.width * 13, 0)
+        context.quadraticCurveTo(-meteor.width * 5, -meteor.width * 3.2, meteor.width * 1.2, -meteor.width * 2.4)
+        context.quadraticCurveTo(meteor.width * 7, -meteor.width * 1.2, meteor.width * 10, 0)
+        context.quadraticCurveTo(meteor.width * 7, meteor.width * 1.2, meteor.width * 1.2, meteor.width * 2.4)
+        context.quadraticCurveTo(-meteor.width * 5, meteor.width * 3.2, -meteor.width * 13, 0)
+        context.closePath()
         context.fill()
+
+        const core = context.createLinearGradient(-meteor.width * 8, 0, meteor.width * 8, 0)
+        core.addColorStop(0, `rgba(${middleRgb}, 0)`)
+        core.addColorStop(0.48, `rgba(${glowRgb}, ${intensity * 0.82})`)
+        core.addColorStop(0.82, `rgba(${headRgb}, ${intensity})`)
+        core.addColorStop(1, `rgba(255, 255, 255, ${intensity * 0.92})`)
+        context.fillStyle = core
+        context.beginPath()
+        context.moveTo(-meteor.width * 8, 0)
+        context.quadraticCurveTo(-meteor.width * 3, -meteor.width * 1.6, meteor.width * 1.5, -meteor.width * 1.05)
+        context.lineTo(meteor.width * 8, 0)
+        context.lineTo(meteor.width * 1.5, meteor.width * 1.05)
+        context.quadraticCurveTo(-meteor.width * 3, meteor.width * 1.6, -meteor.width * 8, 0)
+        context.closePath()
+        context.fill()
+
+        // Uneven rays give the head a sharp, energetic flare instead of a round star.
+        context.lineCap = 'round'
+        const rays = [
+          { x: 1, y: 0, length: 13, alpha: 0.9 },
+          { x: -1, y: 0, length: 7, alpha: 0.65 },
+          { x: 0, y: -1, length: 5.4, alpha: 0.82 },
+          { x: 0, y: 1, length: 4.1, alpha: 0.62 },
+          { x: 0.72, y: -0.7, length: 4.7, alpha: 0.7 },
+          { x: -0.64, y: 0.76, length: 3.3, alpha: 0.52 },
+        ]
+        for (const ray of rays) {
+          context.strokeStyle = `rgba(${headRgb}, ${intensity * ray.alpha})`
+          context.lineWidth = Math.max(0.7, meteor.width * (ray.length > 8 ? 0.45 : 0.28))
+          context.beginPath()
+          context.moveTo(-ray.x * meteor.width * 1.2, -ray.y * meteor.width * 1.2)
+          context.lineTo(ray.x * meteor.width * ray.length, ray.y * meteor.width * ray.length)
+          context.stroke()
+        }
+        context.restore()
 
         for (const fragment of [0.28, 0.44]) {
           const fragmentX = meteor.x - unitX * meteor.length * fragment
           const fragmentY = meteor.y - unitY * meteor.length * fragment
-          context.strokeStyle = `rgba(221, 255, 250, ${intensity * (0.48 - fragment * 0.5)})`
+          context.strokeStyle = `rgba(${headRgb}, ${intensity * (0.48 - fragment * 0.5)})`
           context.lineWidth = Math.max(0.65, meteor.width * 0.55)
           context.beginPath()
           context.moveTo(fragmentX - unitX * 12, fragmentY - unitY * 12)
@@ -453,10 +547,20 @@ export function CosmicBackground() {
         }
       }
 
-      context.fillStyle = `rgba(245, 255, 254, ${Math.min(1, intensity * 1.2)})`
-      context.beginPath()
-      context.arc(meteor.x, meteor.y, meteor.kind === 'grand' ? meteor.width * 1.55 : meteor.width, 0, Math.PI * 2)
-      context.fill()
+      if (!isGrandStyle) {
+        context.fillStyle = `rgba(${headRgb}, ${Math.min(1, intensity * 1.2)})`
+        context.beginPath()
+        context.ellipse(
+          meteor.x,
+          meteor.y,
+          meteor.width * 1.7,
+          meteor.width * 0.68,
+          Math.atan2(unitY, unitX),
+          0,
+          Math.PI * 2,
+        )
+        context.fill()
+      }
     }
 
     const drawMotion = (time: number, animate: boolean) => {
@@ -487,7 +591,7 @@ export function CosmicBackground() {
           if (!spark.active) continue
           const alpha = spark.alpha * Math.max(0, 1 - spark.age / spark.life)
           context.globalAlpha = alpha
-          context.fillStyle = spark.mint ? '#a2f5e6' : '#a8ddff'
+          context.fillStyle = spark.color
           context.beginPath()
           context.arc(spark.x, spark.y, spark.radius, 0, Math.PI * 2)
           context.fill()
