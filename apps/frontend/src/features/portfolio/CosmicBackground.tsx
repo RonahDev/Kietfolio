@@ -100,8 +100,8 @@ export function CosmicBackground() {
       meteor.vx = Math.cos(angle) * meteor.speed
       meteor.vy = Math.sin(angle) * meteor.speed
       meteor.length = randomBetween(isCompact ? 42 : 54, isCompact ? 105 : 148)
-      meteor.width = randomBetween(0.65, 1.25)
-      meteor.brightness = randomBetween(0.22, 0.58)
+      meteor.width = randomBetween(isCompact ? 1 : 1.3, isCompact ? 1.55 : 1.9)
+      meteor.brightness = randomBetween(0.46, 0.78)
       meteor.maxAge = randomBetween(4.2, 8.5)
       meteor.age = staggered ? Math.random() * meteor.maxAge * 0.48 : 0
       meteor.mint = Math.random() < 0.68
@@ -238,24 +238,36 @@ export function CosmicBackground() {
           const unitY = meteor.vy / meteor.speed
           const tailX = meteor.x - unitX * meteor.length
           const tailY = meteor.y - unitY * meteor.length
-          const fadeIn = Math.min(1, meteor.age / 0.42)
-          const fadeOut = Math.min(1, (meteor.maxAge - meteor.age) / 0.7)
+          const fadeIn = Math.min(1, meteor.age / 0.28)
+          const fadeOut = Math.min(1, (meteor.maxAge - meteor.age) / 0.5)
           const intensity = meteor.brightness * fadeIn * fadeOut
           const rgb = meteor.mint ? '139, 233, 213' : '139, 206, 240'
           const trail = context.createLinearGradient(tailX, tailY, meteor.x, meteor.y)
           trail.addColorStop(0, `rgba(${rgb}, 0)`)
-          trail.addColorStop(0.68, `rgba(${rgb}, ${intensity * 0.25})`)
-          trail.addColorStop(1, `rgba(232, 255, 251, ${intensity * 0.9})`)
+          trail.addColorStop(0.42, `rgba(${rgb}, ${intensity * 0.18})`)
+          trail.addColorStop(0.78, `rgba(${rgb}, ${intensity * 0.55})`)
+          trail.addColorStop(1, `rgba(232, 255, 251, ${intensity})`)
           context.globalAlpha = 1
           context.strokeStyle = trail
-          context.lineWidth = meteor.width
+          context.lineWidth = meteor.width * 2.8
+          context.lineCap = 'round'
           context.beginPath()
           context.moveTo(tailX, tailY)
           context.lineTo(meteor.x, meteor.y)
           context.stroke()
-          context.fillStyle = `rgba(237, 255, 252, ${intensity})`
+          context.lineWidth = Math.max(0.8, meteor.width * 0.72)
+          context.strokeStyle = `rgba(238, 255, 253, ${intensity * 0.78})`
           context.beginPath()
-          context.arc(meteor.x, meteor.y, Math.max(0.7, meteor.width * 0.8), 0, Math.PI * 2)
+          context.moveTo(meteor.x - unitX * meteor.length * 0.3, meteor.y - unitY * meteor.length * 0.3)
+          context.lineTo(meteor.x, meteor.y)
+          context.stroke()
+          context.fillStyle = `rgba(${rgb}, ${intensity * 0.24})`
+          context.beginPath()
+          context.arc(meteor.x, meteor.y, meteor.width * 2.5, 0, Math.PI * 2)
+          context.fill()
+          context.fillStyle = `rgba(247, 255, 254, ${Math.min(1, intensity * 1.2)})`
+          context.beginPath()
+          context.arc(meteor.x, meteor.y, Math.max(1.2, meteor.width * 0.92), 0, Math.PI * 2)
           context.fill()
         }
       }
