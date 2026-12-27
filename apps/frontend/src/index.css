@@ -1180,7 +1180,7 @@ p {
 .portfolio-footer-action { color: #aab7d4; }
 
 .portfolio-chat-panel {
-  position: relative;
+  position: fixed;
   isolation: isolate;
   border-color: rgba(133, 196, 255, .3) !important;
   background: rgba(6, 10, 29, .88) !important;
