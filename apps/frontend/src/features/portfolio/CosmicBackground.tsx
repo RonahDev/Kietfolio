@@ -6,24 +6,37 @@ interface Star {
   radius: number
   alpha: number
   phase: number
-  speed: number
+  twinkleSpeed: number
+  foreground: boolean
+}
+
+interface CosmicDust {
+  x: number
+  y: number
+  radius: number
+  alpha: number
+  driftX: number
+  driftY: number
+  phase: number
 }
 
 interface ShootingStar {
   x: number
   y: number
+  vx: number
+  vy: number
+  speed: number
   length: number
-  velocity: number
-  angle: number
-  alpha: number
+  width: number
+  brightness: number
+  maxAge: number
+  age: number
+  mint: boolean
 }
 
-const FRAME_INTERVAL = 1000 / 24
+const INITIAL_FRAME_INTERVAL = 1000 / 24
 
-function prefersReducedMotion() {
-  return typeof window.matchMedia === 'function'
-    && window.matchMedia('(prefers-reduced-motion: reduce)').matches
-}
+const randomBetween = (min: number, max: number) => min + Math.random() * (max - min)
 
 export function CosmicBackground() {
   const backgroundRef = useRef<HTMLDivElement>(null)
@@ -44,11 +57,44 @@ export function CosmicBackground() {
     let height = 0
     let frameId = 0
     let lastFrame = 0
-    let nextShootingStarAt = 0
-    let shootingStar: ShootingStar | null = null
+    let fpsSampleStart = 0
+    let sampledFrames = 0
+    let renderInterval = INITIAL_FRAME_INTERVAL
     let pointerFrame = 0
     let stars: Star[] = []
-    const motionReduced = prefersReducedMotion()
+    let dust: CosmicDust[] = []
+    let shootingStars: ShootingStar[] = []
+    const motionQuery = typeof window.matchMedia === 'function'
+      ? window.matchMedia('(prefers-reduced-motion: reduce)')
+      : null
+    let motionReduced = motionQuery?.matches ?? false
+    let isMobile = false
+
+    const resetMeteor = (meteor: ShootingStar, staggered = false) => {
+      const horizontal = Math.random() < 0.36
+      const slope = horizontal
+        ? randomBetween(-0.09, 0.09)
+        : (Math.random() < 0.5 ? -1 : 1) * randomBetween(0.24, 0.68)
+      const direction = Math.random() < 0.16 ? -1 : 1
+      const angle = direction > 0 ? slope : Math.PI + slope
+      meteor.speed = randomBetween(isMobile ? 155 : 185, isMobile ? 315 : 395)
+      meteor.vx = Math.cos(angle) * meteor.speed
+      meteor.vy = Math.sin(angle) * meteor.speed
+      meteor.length = randomBetween(isMobile ? 42 : 54, isMobile ? 105 : 148)
+      meteor.width = randomBetween(0.65, 1.25)
+      meteor.brightness = randomBetween(0.22, 0.58)
+      meteor.maxAge = randomBetween(4.2, 8.5)
+      meteor.age = staggered ? Math.random() * meteor.maxAge * 0.48 : 0
+      meteor.mint = Math.random() < 0.68
+
+      if (staggered) {
+        meteor.x = Math.random() * width
+        meteor.y = Math.random() * height
+      } else {
+        meteor.x = meteor.vx >= 0 ? -meteor.length - randomBetween(0, 100) : width + meteor.length + randomBetween(0, 100)
+        meteor.y = randomBetween(height * 0.04, height * 0.96)
+      }
+    }
 
     const resize = () => {
       const bounds = background.getBoundingClientRect()
@@ -59,83 +105,155 @@ export function CosmicBackground() {
       canvas.height = Math.max(1, Math.round(height * pixelRatio))
       canvas.style.width = `${width}px`
       canvas.style.height = `${height}px`
-      context.setTransform(pixelRatio, 0, 0, pixelRatio, 0, 0)
+      context?.setTransform(pixelRatio, 0, 0, pixelRatio, 0, 0)
 
-      const isMobile = typeof window.matchMedia === 'function' && window.matchMedia('(max-width: 600px)').matches
-      const count = isMobile ? 72 : 148
-      stars = Array.from({ length: count }, () => ({
+      isMobile = typeof window.matchMedia === 'function' && window.matchMedia('(max-width: 600px)').matches
+      const starCount = isMobile ? 72 : 148
+      const dustCount = isMobile ? 12 : 26
+      const meteorCount = isMobile ? 7 : 14
+      stars = Array.from({ length: starCount }, () => {
+        const foreground = Math.random() < 0.14
+        return {
+          x: Math.random() * width,
+          y: Math.random() * height,
+          radius: foreground ? randomBetween(0.85, 1.35) : randomBetween(0.25, 0.8),
+          alpha: foreground ? randomBetween(0.24, 0.55) : randomBetween(0.12, 0.42),
+          phase: Math.random() * Math.PI * 2,
+          twinkleSpeed: randomBetween(0.2, 1.15),
+          foreground,
+        }
+      })
+      dust = Array.from({ length: dustCount }, () => ({
         x: Math.random() * width,
         y: Math.random() * height,
-        radius: Math.random() * 1.05 + 0.25,
-        alpha: Math.random() * 0.48 + 0.12,
+        radius: randomBetween(0.5, 1.2),
+        alpha: randomBetween(0.035, 0.12),
+        driftX: randomBetween(-5, 5),
+        driftY: randomBetween(-3.5, 3.5),
         phase: Math.random() * Math.PI * 2,
-        speed: Math.random() * 0.75 + 0.2,
       }))
+      shootingStars = Array.from({ length: meteorCount }, () => ({
+        x: 0,
+        y: 0,
+        vx: 0,
+        vy: 0,
+        speed: 0,
+        length: 0,
+        width: 1,
+        brightness: 0,
+        maxAge: 1,
+        age: 0,
+        mint: true,
+      }))
+      shootingStars.forEach((meteor) => resetMeteor(meteor, true))
       draw(performance.now(), false)
     }
 
+    const update = (deltaSeconds: number) => {
+      for (const particle of dust) {
+        particle.x += particle.driftX * deltaSeconds
+        particle.y += particle.driftY * deltaSeconds
+        if (particle.x < -2) particle.x = width + 2
+        if (particle.x > width + 2) particle.x = -2
+        if (particle.y < -2) particle.y = height + 2
+        if (particle.y > height + 2) particle.y = -2
+      }
+
+      for (const meteor of shootingStars) {
+        meteor.x += meteor.vx * deltaSeconds
+        meteor.y += meteor.vy * deltaSeconds
+        meteor.age += deltaSeconds
+        const outside = meteor.x < -meteor.length - 20
+          || meteor.x > width + meteor.length + 20
+          || meteor.y < -meteor.length - 20
+          || meteor.y > height + meteor.length + 20
+        if (outside || meteor.age >= meteor.maxAge) resetMeteor(meteor)
+      }
+    }
+
     const draw = (time: number, animate: boolean) => {
+      if (!context) return
       context.clearRect(0, 0, width, height)
+
+      for (const particle of dust) {
+        const breathe = animate ? Math.sin(time / 1700 + particle.phase) * 0.025 : 0
+        context.globalAlpha = Math.max(0.015, particle.alpha + breathe)
+        context.fillStyle = '#81cbd3'
+        context.beginPath()
+        context.arc(particle.x, particle.y, particle.radius, 0, Math.PI * 2)
+        context.fill()
+      }
+
       for (const star of stars) {
-        const twinkle = animate ? Math.sin(time / 1300 * star.speed + star.phase) * 0.13 : 0
-        context.globalAlpha = Math.max(0.08, star.alpha + twinkle)
-        context.fillStyle = star.radius > 0.92 ? '#d9fff7' : '#9edce4'
+        const twinkle = animate ? Math.sin(time / 1200 * star.twinkleSpeed + star.phase) * 0.12 : 0
+        context.globalAlpha = Math.max(0.07, star.alpha + twinkle)
+        context.fillStyle = star.foreground ? '#d9fff7' : '#9edce4'
         context.beginPath()
         context.arc(star.x, star.y, star.radius, 0, Math.PI * 2)
         context.fill()
       }
 
-      if (animate && shootingStar) {
-        const headX = shootingStar.x
-        const headY = shootingStar.y
-        const tailX = headX - Math.cos(shootingStar.angle) * shootingStar.length
-        const tailY = headY - Math.sin(shootingStar.angle) * shootingStar.length
-        const trail = context.createLinearGradient(tailX, tailY, headX, headY)
-        trail.addColorStop(0, 'rgba(139, 233, 213, 0)')
-        trail.addColorStop(0.78, `rgba(139, 233, 213, ${shootingStar.alpha * 0.45})`)
-        trail.addColorStop(1, `rgba(232, 255, 251, ${shootingStar.alpha})`)
-        context.globalAlpha = 1
-        context.strokeStyle = trail
-        context.lineWidth = 1.2
-        context.beginPath()
-        context.moveTo(tailX, tailY)
-        context.lineTo(headX, headY)
-        context.stroke()
-        shootingStar.x += Math.cos(shootingStar.angle) * shootingStar.velocity
-        shootingStar.y += Math.sin(shootingStar.angle) * shootingStar.velocity
-        shootingStar.alpha -= 0.012
-        if (shootingStar.alpha <= 0 || headX > width + 80 || headY > height + 80) shootingStar = null
+      if (animate) {
+        for (const meteor of shootingStars) {
+          const unitX = meteor.vx / meteor.speed
+          const unitY = meteor.vy / meteor.speed
+          const tailX = meteor.x - unitX * meteor.length
+          const tailY = meteor.y - unitY * meteor.length
+          const fadeIn = Math.min(1, meteor.age / 0.42)
+          const fadeOut = Math.min(1, (meteor.maxAge - meteor.age) / 0.7)
+          const intensity = meteor.brightness * fadeIn * fadeOut
+          const rgb = meteor.mint ? '139, 233, 213' : '139, 206, 240'
+          const trail = context.createLinearGradient(tailX, tailY, meteor.x, meteor.y)
+          trail.addColorStop(0, `rgba(${rgb}, 0)`)
+          trail.addColorStop(0.68, `rgba(${rgb}, ${intensity * 0.25})`)
+          trail.addColorStop(1, `rgba(232, 255, 251, ${intensity * 0.9})`)
+          context.globalAlpha = 1
+          context.strokeStyle = trail
+          context.lineWidth = meteor.width
+          context.beginPath()
+          context.moveTo(tailX, tailY)
+          context.lineTo(meteor.x, meteor.y)
+          context.stroke()
+          context.fillStyle = `rgba(237, 255, 252, ${intensity})`
+          context.beginPath()
+          context.arc(meteor.x, meteor.y, Math.max(0.7, meteor.width * 0.8), 0, Math.PI * 2)
+          context.fill()
+        }
       }
       context.globalAlpha = 1
     }
 
     const animate = (time: number) => {
-      if (document.visibilityState === 'hidden') {
+      if (document.visibilityState === 'hidden' || motionReduced) {
         frameId = 0
         return
       }
-      if (time - lastFrame >= FRAME_INTERVAL) {
+      if (!lastFrame) {
         lastFrame = time
-        if (time >= nextShootingStarAt && !shootingStar) {
-          const startsFromTop = Math.random() > 0.42
-          shootingStar = {
-            x: startsFromTop ? Math.random() * width * 0.85 : -25,
-            y: startsFromTop ? -20 : Math.random() * height * 0.42,
-            length: 56 + Math.random() * 58,
-            velocity: 8 + Math.random() * 3,
-            angle: Math.PI / 4 + (Math.random() - 0.5) * 0.2,
-            alpha: 0.75,
-          }
-          nextShootingStarAt = time + 15000 + Math.random() * 12000
-        }
+        fpsSampleStart = time
+      }
+      if (time - lastFrame >= renderInterval) {
+        const deltaSeconds = Math.min((time - lastFrame) / 1000, 0.12)
+        lastFrame = time
+        update(deltaSeconds)
         draw(time, true)
+        sampledFrames += 1
+
+        if (time - fpsSampleStart >= 2200) {
+          const measuredFps = sampledFrames * 1000 / (time - fpsSampleStart)
+          renderInterval = measuredFps < 16 ? 1000 / 12 : measuredFps < 19 ? 1000 / 15 : measuredFps < 22 ? 1000 / 18 : INITIAL_FRAME_INTERVAL
+          fpsSampleStart = time
+          sampledFrames = 0
+        }
       }
       frameId = window.requestAnimationFrame(animate)
     }
 
     const start = () => {
       if (motionReduced || document.visibilityState === 'hidden' || frameId) return
-      nextShootingStarAt = performance.now() + 9000 + Math.random() * 10000
+      lastFrame = 0
+      fpsSampleStart = 0
+      sampledFrames = 0
       frameId = window.requestAnimationFrame(animate)
     }
     const stop = () => {
@@ -146,10 +264,18 @@ export function CosmicBackground() {
       if (document.visibilityState === 'hidden') stop()
       else start()
     }
+    const onMotionPreferenceChange = (event: MediaQueryListEvent) => {
+      motionReduced = event.matches
+      if (motionReduced) {
+        stop()
+        draw(performance.now(), false)
+      } else {
+        start()
+      }
+    }
     const onPointerMove = (event: PointerEvent) => {
       const coarsePointer = typeof window.matchMedia === 'function' && window.matchMedia('(pointer: coarse)').matches
-      if (event.pointerType === 'touch' || coarsePointer) return
-      if (pointerFrame) return
+      if (motionReduced || event.pointerType === 'touch' || coarsePointer || pointerFrame) return
       pointerFrame = window.requestAnimationFrame(() => {
         const x = (event.clientX / Math.max(window.innerWidth, 1) - 0.5) * 7
         const y = (event.clientY / Math.max(window.innerHeight, 1) - 0.5) * 7
@@ -164,12 +290,14 @@ export function CosmicBackground() {
     window.addEventListener('resize', resize, { passive: true })
     window.addEventListener('pointermove', onPointerMove, { passive: true })
     document.addEventListener('visibilitychange', onVisibilityChange)
+    motionQuery?.addEventListener('change', onMotionPreferenceChange)
     return () => {
       stop()
       if (pointerFrame) window.cancelAnimationFrame(pointerFrame)
       window.removeEventListener('resize', resize)
       window.removeEventListener('pointermove', onPointerMove)
       document.removeEventListener('visibilitychange', onVisibilityChange)
+      motionQuery?.removeEventListener('change', onMotionPreferenceChange)
     }
   }, [])
 

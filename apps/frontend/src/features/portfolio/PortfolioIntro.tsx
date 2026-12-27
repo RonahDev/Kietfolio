@@ -35,12 +35,16 @@ export function PortfolioIntro({ onComplete }: PortfolioIntroProps) {
       const timeline = gsap.timeline({ onComplete: finish })
       timelineRef.current = timeline
       timeline
-        .fromTo('.portfolio-intro-stars', { opacity: 0 }, { opacity: 0.86, duration: 0.35, ease: 'power1.out' })
-        .fromTo('.portfolio-intro-beam', { xPercent: -120, opacity: 0 }, { xPercent: 120, opacity: 0.8, duration: 0.72, ease: 'power2.inOut' }, 0.2)
-        .fromTo('.portfolio-intro-mark', { opacity: 0, scale: 0.78, y: 10 }, { opacity: 1, scale: 1, y: 0, duration: 0.65, ease: 'power3.out' }, 0.52)
-        .fromTo('.portfolio-intro-name span', { opacity: 0, y: 16 }, { opacity: 1, y: 0, duration: 0.36, stagger: 0.08, ease: 'power2.out' }, 0.98)
-        .fromTo('.portfolio-intro-role', { opacity: 0, y: 10 }, { opacity: 1, y: 0, duration: 0.36, ease: 'power2.out' }, 1.45)
-        .to(root, { opacity: 0, duration: 0.35, ease: 'power2.inOut' }, 2.05)
+        .fromTo('.portfolio-intro-stars', { opacity: 0 }, { opacity: 0.86, duration: 0.58, ease: 'power1.out' })
+        .fromTo('.portfolio-intro-ambient', { opacity: 0 }, { opacity: 0.68, duration: 1.15, ease: 'power2.out' }, 0.08)
+        .fromTo('.portfolio-intro-beam', { xPercent: -120, opacity: 0 }, { xPercent: 120, opacity: 0.8, duration: 0.82, ease: 'power2.inOut' }, 0.28)
+        .fromTo('.portfolio-intro-portal', { xPercent: -50, yPercent: -50, scale: 0.06, opacity: 0, rotation: -18 }, { xPercent: -50, yPercent: -50, scale: 1, opacity: 0.92, rotation: 0, duration: 1.28, ease: 'power3.out' }, 0.62)
+        .fromTo('.portfolio-intro-mark', { opacity: 0, scale: 0.68, y: 16 }, { opacity: 1, scale: 1, y: 0, duration: 0.62, ease: 'back.out(1.35)' }, 1.5)
+        .fromTo('.portfolio-intro-name span', { opacity: 0, y: 16 }, { opacity: 1, y: 0, duration: 0.36, stagger: 0.08, ease: 'power2.out' }, 1.93)
+        .fromTo('.portfolio-intro-role', { opacity: 0, y: 10 }, { opacity: 1, y: 0, duration: 0.36, ease: 'power2.out' }, 2.42)
+        .to('.portfolio-intro-portal', { scale: 5.4, opacity: 0, duration: 0.74, ease: 'power3.in' }, 2.88)
+        .to('.portfolio-intro-center', { scale: 1.16, opacity: 0, duration: 0.64, ease: 'power3.in' }, 2.98)
+        .to(root, { opacity: 0, duration: 0.42, ease: 'power2.inOut' }, 3.3)
     }, root)
 
     return () => {
@@ -67,7 +71,9 @@ export function PortfolioIntro({ onComplete }: PortfolioIntroProps) {
   return (
     <div ref={rootRef} className="portfolio-intro" role="region" aria-label="Màn hình giới thiệu Kiệtfolio">
       <div className="portfolio-intro-stars" />
+      <div className="portfolio-intro-ambient" />
       <div className="portfolio-intro-beam" />
+      <div className="portfolio-intro-portal" aria-hidden="true"><span className="portfolio-intro-portal-core" /></div>
       <button className="portfolio-intro-skip" type="button" onClick={skipIntro}>Bỏ qua intro</button>
       <div className="portfolio-intro-center">
         <span className="portfolio-intro-mark" aria-hidden="true">K</span>

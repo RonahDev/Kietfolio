@@ -29,4 +29,12 @@ describe('PortfolioIntro', () => {
     await waitFor(() => expect(onComplete).toHaveBeenCalledTimes(1))
     expect(sessionStorage.getItem('kietfolio-portfolio-intro-seen')).toBe('true')
   })
+
+  it('renders the portal as a decorative layer during the opening sequence', () => {
+    const { container } = render(<PortfolioIntro onComplete={vi.fn()} />)
+    const portal = container.querySelector('.portfolio-intro-portal')
+
+    expect(portal).not.toBeNull()
+    expect(portal?.getAttribute('aria-hidden')).toBe('true')
+  })
 })
