@@ -1,4 +1,4 @@
-import { ArrowDown, ArrowUpRight, BookOpen, Check, Copy, Film, Home, Mail, Menu, Music2, Send, X } from 'lucide-react'
+import { ArrowDown, ArrowUpRight, BookOpen, Check, Copy, Film, Heart, Home, Mail, Menu, Music2, Send, X } from 'lucide-react'
 import gsap from 'gsap'
 import { lazy, Suspense, useEffect, useRef, useState } from 'react'
 import { useAuth, useScrollReveal } from '@/hooks'
@@ -25,6 +25,10 @@ const currentYear = new Date().getFullYear()
 function openPlatform(view: 'cinema' | 'music') {
   window.location.hash = `#${view}`
   window.dispatchEvent(new CustomEvent('kietfolio:navigate-view', { detail: { view } }))
+}
+
+function openProjectSupport() {
+  window.dispatchEvent(new CustomEvent('kietfolio:open-donate-modal', { detail: { type: 'coffee' } }))
 }
 
 function PortfolioContactForm() {
@@ -147,18 +151,24 @@ export function PortfolioPage() {
               </button>
             )}
             {user && <button className="portfolio-text-button" type="button" onClick={signOutUser}>Đăng xuất</button>}
+            <button className="portfolio-support-button" type="button" onClick={openProjectSupport}><Heart size={16} fill="currentColor" aria-hidden="true" /> Ủng hộ dự án</button>
             <a className="portfolio-contact-button" href="#contact">Kết nối <ArrowUpRight size={15} /></a>
           </div>
 
-          <button
-            className="portfolio-menu-button"
-            type="button"
-            aria-label={menuOpen ? 'Đóng menu' : 'Mở menu'}
-            aria-expanded={menuOpen}
-            onClick={() => setMenuOpen((open) => !open)}
-          >
-            {menuOpen ? <X size={21} /> : <Menu size={21} />}
-          </button>
+          <div className="portfolio-mobile-actions">
+            <button className="portfolio-support-button" type="button" onClick={() => { closeMenu(); openProjectSupport() }} aria-label="Ủng hộ dự án">
+              <Heart size={16} fill="currentColor" aria-hidden="true" /><span>Ủng hộ</span>
+            </button>
+            <button
+              className="portfolio-menu-button"
+              type="button"
+              aria-label={menuOpen ? 'Đóng menu' : 'Mở menu'}
+              aria-expanded={menuOpen}
+              onClick={() => setMenuOpen((open) => !open)}
+            >
+              {menuOpen ? <X size={21} /> : <Menu size={21} />}
+            </button>
+          </div>
         </div>
         {menuOpen && (
           <nav className="portfolio-mobile-nav" aria-label="Điều hướng di động">
@@ -233,16 +243,17 @@ export function PortfolioPage() {
             <div><h2>Dự án</h2><p className="portfolio-section-caption">Một sản phẩm đang được phát triển và vận hành.</p></div>
           </div>
           <article className="portfolio-project-card portfolio-interactive-card" data-reveal>
-            <div className="portfolio-project-topline"><span>DỰ ÁN CÁ NHÂN · FULL-STACK WEB</span><span>PORTFOLIO + MEDIA</span></div>
+            <div className="portfolio-project-topline"><span>LEADER · DEVELOPER · DỰ ÁN CÁ NHÂN</span><span>PORTFOLIO + MEDIA</span></div>
             <div className="portfolio-project-banner" aria-label="Không gian làm việc phát triển Kietfolio" role="img"><span>KIETFOLIO / PERSONAL PROJECT</span><strong>Một portfolio.<br />Nhiều trải nghiệm.</strong><i>REACT · TYPESCRIPT · NODE.JS</i></div>
             <div className="portfolio-project-content">
               <div className="portfolio-project-summary">
                 <h3>Kietfolio</h3>
                 <p>Portfolio cá nhân tích hợp khám phá phim, nghe nhạc và đọc truyện trong cùng một nền tảng.</p>
                 <ul className="portfolio-project-points">
-                  <li>Frontend React, TypeScript và Vite, tổ chức theo feature.</li>
-                  <li>API Node.js và Express; Prisma kết nối PostgreSQL.</li>
-                  <li>Có luồng tài khoản, playlist nhạc và lưu tiến độ đọc.</li>
+                  <li>Phát triển website portfolio tích hợp khám phá phim, nghe nhạc và đọc truyện.</li>
+                  <li>Xây dựng frontend React, TypeScript, Vite; tổ chức theo feature Cinema, Music, Authentication và Admin.</li>
+                  <li>Phát triển API Node.js, Express, Prisma và PostgreSQL cho tài khoản, playlist nhạc và tiến độ đọc.</li>
+                  <li>Triển khai ứng dụng trên Vercel.</li>
                 </ul>
                 <div className="portfolio-project-actions">
                   <a className="portfolio-primary-button" href="https://kietfolio-blond.vercel.app/" target="_blank" rel="noreferrer">Mở website <ArrowUpRight size={15} /></a>
@@ -284,8 +295,15 @@ export function PortfolioPage() {
           <div className="portfolio-experience-layout">
             <article className="portfolio-experience-row" data-reveal>
               <div className="portfolio-experience-date"><span className="portfolio-timeline-dot" />2025 — Hiện tại</div>
-              <div className="portfolio-experience-copy"><span className="portfolio-experience-kicker">VẬN HÀNH · LOGISTICS</span><h3>Điều phối kho <span>· SPX Express</span></h3><p>Hub Thủ Dầu Một · Bình Dương</p>
-                <ul><li>Phân loại và quét mã kiện hàng trong hoạt động kho hằng ngày.</li><li>Điều phối 30–50 nhân sự theo từng thời điểm và phối hợp để đáp ứng tiến độ giao hàng.</li><li>Hỗ trợ trưởng ca xử lý công việc phát sinh trong các đợt sản lượng tăng cao.</li></ul>
+              <div className="portfolio-experience-copy"><span className="portfolio-experience-kicker">VẬN HÀNH · LOGISTICS</span><h3>Senior Analyst, Hub <span>· SPX Express</span></h3><p>Hub Thủ Dầu Một · Bình Dương</p>
+                <ul>
+                  <li>Thực hiện phân loại và quét mã kiện hàng trong hoạt động kho hằng ngày.</li>
+                  <li>Quản lý, điều phối 30–50 rider cùng một thời điểm.</li>
+                  <li>Phối hợp với các thành viên trong nhóm để đáp ứng thời hạn giao hàng.</li>
+                  <li>Nhiều lần đảm nhận vai trò trưởng ca, điều phối công việc và hỗ trợ các thành viên trong nhóm.</li>
+                  <li>Phán đoán, xử lý tình huống khi lượng hàng tăng cao vào các đợt sale đôi, lễ và Tết.</li>
+                  <li>Chịu được áp lực, thích nghi với môi trường làm việc khắc nghiệt và cường độ cao.</li>
+                </ul>
               </div>
             </article>
             <figure className="portfolio-experience-visual" data-reveal><img src="/images/portfolio/experience-campus-spx.webp" alt="Minh họa FPT University và SPX Express dưới bầu trời sao" loading="lazy" decoding="async" /><figcaption><span>FPT UNIVERSITY</span><span>SPX EXPRESS</span></figcaption></figure>
@@ -311,7 +329,6 @@ export function PortfolioPage() {
       <footer className="portfolio-footer portfolio-container">
         <a className="portfolio-brand" href="#top"><span className="portfolio-brand-mark">K</span><span>MAI ANH KIỆT</span></a>
         <p>© {currentYear} Mai Anh Kiệt</p>
-        <button className="portfolio-footer-action" type="button" onClick={() => window.dispatchEvent(new CustomEvent('kietfolio:open-donate-modal', { detail: { type: 'coffee' } }))}>Ủng hộ dự án</button>
         <a href="#top">Về đầu trang ↑</a>
       </footer>
       {comicOpen && (
