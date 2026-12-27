@@ -16,6 +16,7 @@ const ComicReadingModal = lazy(() => import('@/features/entertainment').then((mo
 const navigation = [
   { href: '#about', label: 'Giới thiệu' },
   { href: '#projects', label: 'Dự án' },
+  { href: '#entertainment', label: 'Giải trí' },
   { href: '#experience', label: 'Kinh nghiệm' },
   { href: '#skills', label: 'Kỹ năng' },
   { href: '#contact', label: 'Liên hệ' },
@@ -191,6 +192,7 @@ export function PortfolioPage() {
             </p>
             <div className="portfolio-hero-actions portfolio-hero-reveal">
               <a className="portfolio-primary-button" href="#projects">Xem dự án <ArrowDown size={16} /></a>
+              <a className="portfolio-secondary-button" href="#entertainment"><Film size={15} /> Khu giải trí</a>
               <a className="portfolio-secondary-button" href={`mailto:${SITE_CONFIG.author.email}`}>Liên hệ với tôi</a>
             </div>
             <div className="portfolio-hero-links portfolio-hero-reveal" aria-label="Liên kết cá nhân">
