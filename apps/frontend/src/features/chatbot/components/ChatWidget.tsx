@@ -60,6 +60,15 @@ export const ChatWidget: React.FC = () => {
     }
   }, [isOpen, isMinimized])
 
+  useEffect(() => {
+    const openFromPortfolio = () => {
+      if (!isOpen) toggleOpen()
+      else if (isMinimized) toggleMinimize()
+    }
+    window.addEventListener('kietfolio:open-chatbot', openFromPortfolio)
+    return () => window.removeEventListener('kietfolio:open-chatbot', openFromPortfolio)
+  }, [isOpen, isMinimized, toggleOpen, toggleMinimize])
+
   const handleSend = (e?: React.FormEvent) => {
     if (e) e.preventDefault()
     if (!input.trim() || isTyping) return

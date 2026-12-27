@@ -1,4 +1,4 @@
-import { ArrowDown, ArrowUpRight, BookOpen, Check, Copy, Film, Heart, Home, Mail, Menu, Music2, Send, X } from 'lucide-react'
+import { ArrowDown, ArrowUpRight, BookOpen, Check, Copy, Film, Heart, Home, Mail, Menu, MessageCircle, Music2, Send, X } from 'lucide-react'
 import gsap from 'gsap'
 import { lazy, Suspense, useEffect, useRef, useState } from 'react'
 import { useAuth, useScrollReveal } from '@/hooks'
@@ -29,6 +29,10 @@ function openPlatform(view: 'cinema' | 'music') {
 
 function openProjectSupport() {
   window.dispatchEvent(new CustomEvent('kietfolio:open-donate-modal', { detail: { type: 'coffee' } }))
+}
+
+function openChatbot() {
+  window.dispatchEvent(new CustomEvent('kietfolio:open-chatbot'))
 }
 
 function PortfolioContactForm() {
@@ -151,6 +155,7 @@ export function PortfolioPage() {
               </button>
             )}
             {user && <button className="portfolio-text-button" type="button" onClick={signOutUser}>Đăng xuất</button>}
+            <button className="portfolio-chat-nav-button" type="button" onClick={openChatbot} aria-label="Mở Kiệt Bot"><MessageCircle size={17} aria-hidden="true" /><span>Kiệt Bot</span></button>
             <button className="portfolio-support-button" type="button" onClick={openProjectSupport}><Heart size={16} fill="currentColor" aria-hidden="true" /> Ủng hộ dự án</button>
             <a className="portfolio-contact-button" href="#contact">Kết nối <ArrowUpRight size={15} /></a>
           </div>
@@ -159,6 +164,7 @@ export function PortfolioPage() {
             <button className="portfolio-support-button" type="button" onClick={() => { closeMenu(); openProjectSupport() }} aria-label="Ủng hộ dự án">
               <Heart size={16} fill="currentColor" aria-hidden="true" /><span>Ủng hộ</span>
             </button>
+            <button className="portfolio-chat-nav-button" type="button" onClick={openChatbot} aria-label="Mở Kiệt Bot"><MessageCircle size={18} aria-hidden="true" /></button>
             <button
               className="portfolio-menu-button"
               type="button"
