@@ -219,12 +219,12 @@ export function PortfolioPage() {
           </div>
           <div className="portfolio-about-grid">
             <div className="portfolio-about-copy">
-              <p className="portfolio-about-lead">Tôi là Mai Anh Kiệt, sinh viên Kỹ thuật phần mềm tại FPT University.</p>
+              <p className="portfolio-about-lead">Tôi là Mai Anh Kiệt, sinh viên Kỹ thuật phần mềm tại FPT University. Niềm yêu thích máy tính và game khơi gợi sự tò mò của tôi về cách website và phần mềm được tạo nên; từ đó tôi chọn theo đuổi IT để tiếp tục học hỏi, thử nghiệm và xây dựng sản phẩm hữu ích.</p>
               <div className="portfolio-about-detail">
-                <p>Đam mê công nghệ, thích khám phá và luôn học hỏi để tạo ra những sản phẩm có giá trị.</p>
-                <p>Kietfolio là dự án full-stack cá nhân kết hợp portfolio với các khu vực phim, nhạc và truyện. Qua dự án, tôi thực hành tổ chức frontend theo feature, xây dựng API và lưu dữ liệu quan hệ.</p>
+                <p>Bên cạnh chuyên môn, tôi chủ động tìm cơ hội rèn kỹ năng điều hành và phối hợp con người. Công việc Senior Analyst, Hub tại kho SPX Express, đơn vị vận chuyển của Shopee, cho tôi trải nghiệm môi trường vận hành cường độ cao, điều phối 30–50 rider cùng lúc và nhiều lần đảm nhận vai trò trưởng ca.</p>
+                <p>Các đợt sale cao điểm, lễ và Tết giúp tôi rèn tinh thần trách nhiệm, khả năng thích ứng và sự bình tĩnh trước áp lực. Tôi muốn phát triển song song chuyên môn Full-stack Development cùng kỹ năng giao tiếp, phối hợp và quản lý để đóng góp tốt hơn cho đội ngũ.</p>
               </div>
-              <div className="portfolio-about-facts"><span>FPT University · 2024–2027</span><span>SPX Express · 2025–nay</span><span>Full-stack Developer</span></div>
+              <div className="portfolio-about-facts"><span>Sinh ngày · 22/10/2005</span><span>FPT University · 2024–2027</span><span>SPX Express · 2025–nay</span><span>Full-stack Developer</span></div>
               <a className="portfolio-primary-button portfolio-about-cta" href="#experience">Tìm hiểu thêm <ArrowUpRight size={15} /></a>
             </div>
             <div className="portfolio-about-visual" aria-label="Minh họa không gian làm việc phát triển Kietfolio" role="img">
@@ -313,7 +313,7 @@ export function PortfolioPage() {
         <section id="skills" ref={skillsRef} className="portfolio-section portfolio-container portfolio-detail-skills">
           <div className="portfolio-section-heading"><span className="portfolio-section-index">05</span><div><h2>Kỹ năng & công cụ</h2><p className="portfolio-section-caption">Những công nghệ đang có trong hồ sơ kỹ năng của dự án.</p></div></div>
           <div className="portfolio-skills-grid">
-            {skillCategories.map((group) => <article key={group.id} data-reveal><div className="portfolio-skill-heading"><span className="portfolio-skill-orbit"><TechIcon name={group.skills[0]?.name ?? group.title.vi} className="h-5 w-5" /></span><div><h3>{group.title.vi}</h3><p>{group.subtitle.vi}</p></div></div><div className="portfolio-skill-list">{group.skills.map((skill) => <span className="portfolio-skill-item" key={`${group.id}-${skill.name}`}><TechIcon name={skill.name} className="h-4 w-4" /><span>{skill.name}</span>{skill.badge && <small>{skill.badge}</small>}</span>)}</div></article>)}
+            {skillCategories.map((group) => <article key={group.id} data-reveal><div className="portfolio-skill-heading"><span className="portfolio-skill-orbit"><TechIcon name={group.skills[0]?.name ?? group.title.vi} className="h-6 w-6" /></span><div><h3>{group.title.vi}</h3><p>{group.subtitle.vi}</p></div></div><div className="portfolio-skill-list">{group.skills.map((skill) => <span className="portfolio-skill-item" key={`${group.id}-${skill.name}`}><TechIcon name={skill.name} className="h-5 w-5" /><span>{skill.name}</span>{skill.badge && <small>{skill.badge}</small>}</span>)}</div></article>)}
           </div>
         </section>
 

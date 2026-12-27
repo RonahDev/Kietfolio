@@ -1599,3 +1599,64 @@ p {
   .portfolio-brand { gap: 7px; font-size: 9px; }
 }
 
+/* Improve reading comfort and give the technology marks more visual weight. */
+.portfolio-section-heading h2 { font-size: clamp(24px, 2.3vw, 34px); }
+.portfolio-section-caption { font-size: 14px; line-height: 1.6; }
+.portfolio-feature-about .portfolio-about-lead { font-size: clamp(19px, 1.65vw, 23px); line-height: 1.55; }
+.portfolio-feature-about .portfolio-about-detail p { margin-top: 12px; color: #c6d2ed; font-size: 14px; line-height: 1.72; }
+.portfolio-about-facts span { font-size: 10px; }
+.portfolio-about-cta { min-height: 44px; padding-inline: 17px; font-size: 13px; }
+
+.portfolio-project-topline { font-size: 10px; }
+.portfolio-feature-projects .portfolio-project-content h3 { font-size: 22px; }
+.portfolio-feature-projects .portfolio-project-content p,
+.portfolio-feature-projects .portfolio-project-points { color: #c8d3ee; font-size: 13px; line-height: 1.68; }
+.portfolio-feature-projects .portfolio-project-architecture dd { font-size: 10px; }
+.portfolio-feature-projects .portfolio-tags span { font-size: 10px; }
+
+.portfolio-media-grid .portfolio-media-card > small { color: #e1e7fa; font-size: 12px; line-height: 1.5; }
+.portfolio-media-card-hint { font-size: 9px; }
+.portfolio-detail-experience .portfolio-experience-row h3 { font-size: clamp(19px, 1.7vw, 23px); }
+.portfolio-detail-experience .portfolio-experience-row p,
+.portfolio-detail-experience .portfolio-experience-row ul { color: #d1daf0; font-size: 13px; line-height: 1.68; }
+.portfolio-experience-date { font-size: 12px; }
+.portfolio-experience-kicker { font-size: 9px; }
+
+.portfolio-detail-skills .portfolio-skills-grid { gap: clamp(12px, 1.4vw, 20px); }
+.portfolio-detail-skills .portfolio-skills-grid article { padding: 20px; border-color: rgba(154, 188, 255, .38); }
+.portfolio-skill-heading { min-height: 54px; gap: 12px; }
+.portfolio-skill-orbit {
+  width: 48px;
+  height: 48px;
+  border-color: rgba(145, 210, 255, .62);
+  background: radial-gradient(circle at 35% 20%, rgba(112, 190, 255, .36), rgba(112, 92, 205, .2) 68%);
+  box-shadow: inset 0 1px rgba(255, 255, 255, .12), 0 0 18px rgba(78, 151, 255, .2);
+}
+.portfolio-skill-orbit svg { filter: brightness(1.18) saturate(1.18) drop-shadow(0 0 5px rgba(122, 214, 255, .42)); }
+.portfolio-detail-skills .portfolio-skill-heading h3 { color: #f4f6ff; font-size: 15px; }
+.portfolio-skill-heading p { color: #bdc9e3; font-size: 12px; line-height: 1.55; }
+.portfolio-skill-list { gap: 8px; margin-top: 16px; }
+.portfolio-skill-item {
+  min-height: 38px;
+  gap: 8px;
+  padding: 7px 10px;
+  border-color: rgba(151, 184, 255, .34);
+  background: rgba(7, 13, 35, .88);
+  color: #f0f4ff;
+  font-size: 12px;
+}
+.portfolio-skill-item > svg { filter: brightness(1.22) saturate(1.22) drop-shadow(0 0 5px rgba(110, 208, 255, .38)); }
+.portfolio-skill-item small { color: #aeefff; font-size: 9px; }
+
+.portfolio-contact-grid > div:first-child h3 { font-size: 26px; }
+.portfolio-contact-grid > div:first-child p { color: #c5d0ea; font-size: 14px; line-height: 1.7; }
+.portfolio-form label { font-size: 13px; }
+.portfolio-form input, .portfolio-form textarea { font-size: 14px; }
+
+@media (max-width: 780px) {
+  .portfolio-feature-about .portfolio-about-detail p { font-size: 13px; }
+  .portfolio-detail-experience .portfolio-experience-row ul { font-size: 12px; }
+  .portfolio-detail-skills .portfolio-skills-grid article { padding: 16px; }
+  .portfolio-skill-item { font-size: 12px; }
+}
+
