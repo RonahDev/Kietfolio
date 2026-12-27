@@ -163,7 +163,7 @@ export const ChatWidget: React.FC = () => {
       {/* ----------------------------------------------------------------- */}
       {/* Floating Launcher Action Button (FAB)                             */}
       {/* ----------------------------------------------------------------- */}
-      <div className="fixed bottom-6 right-6 z-40 flex items-center gap-3">
+      <div className="portfolio-chat-launcher fixed bottom-6 right-6 z-40 flex items-center gap-3">
         {/* Subtle breathing greeting pill on desktop when closed */}
         {!isOpen && (
           <button
@@ -205,7 +205,7 @@ export const ChatWidget: React.FC = () => {
       {/* ----------------------------------------------------------------- */}
       {isOpen && (
         <div
-          className={`fixed bottom-22 right-4 sm:right-6 z-50 w-[92vw] sm:w-[410px] rounded-2xl bg-[#080d19]/98 backdrop-blur-2xl border border-[#1e293b] shadow-[0_20px_60px_rgba(0,0,0,0.85)] flex flex-col overflow-hidden transition-all duration-300 font-sans ${
+          className={`portfolio-chat-panel fixed bottom-22 right-4 sm:right-6 z-50 w-[92vw] sm:w-[410px] rounded-2xl bg-[#080d19]/98 backdrop-blur-2xl border border-[#1e293b] shadow-[0_20px_60px_rgba(0,0,0,0.85)] flex flex-col overflow-hidden transition-all duration-300 font-sans ${
             isMinimized ? 'h-16' : 'h-[540px] max-h-[82vh]'
           }`}
           role="dialog"
@@ -286,7 +286,7 @@ export const ChatWidget: React.FC = () => {
           {/* Body & Messages (Hidden when minimized) */}
           {!isMinimized && (
             <>
-              <div className="flex-1 overflow-y-auto p-4 space-y-3.5 scrollbar-thin scrollbar-thumb-[#1e293b] text-xs">
+              <div className="portfolio-chat-messages flex-1 overflow-y-auto p-4 space-y-3.5 scrollbar-thin scrollbar-thumb-[#1e293b] text-xs">
                 {messages.map((msg) => {
                   const isUser = msg.sender === 'user'
                   return (
@@ -384,7 +384,7 @@ export const ChatWidget: React.FC = () => {
               </div>
 
               {/* Bottom Input Area */}
-              <div className="p-3 bg-[#0a0f1d] border-t border-[#1e293b]">
+              <div className="portfolio-chat-input-area p-3 bg-[#0a0f1d] border-t border-[#1e293b]">
                 <form onSubmit={handleSend} className="relative flex items-center gap-2">
                   <input
                     ref={inputRef}

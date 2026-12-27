@@ -8,7 +8,6 @@ import { useContactForm } from '@/features/contact/hooks/useContactForm'
 import { isReducedMotion } from '@/animations'
 import { CosmicBackground } from './CosmicBackground'
 import { PortfolioIntro } from './PortfolioIntro'
-import { PortfolioOrb } from './PortfolioOrb'
 import { shouldPlayPortfolioIntro } from './portfolioIntroState'
 
 const ComicReadingModal = lazy(() => import('@/features/entertainment').then((module) => ({ default: module.ComicReadingModal })))
@@ -201,41 +200,23 @@ export function PortfolioPage() {
               <a href={`mailto:${SITE_CONFIG.author.email}`}><Mail size={17} /> Email</a>
             </div>
           </div>
-          <aside className="portfolio-orbit-scene portfolio-hero-reveal" aria-label="Minh họa quỹ đạo công nghệ">
-            <PortfolioOrb active={introComplete} />
-            <span className="portfolio-orbit orbit-one" />
-            <span className="portfolio-orbit orbit-two" />
-            <span className="portfolio-orbit orbit-three" />
-            <span className="portfolio-orbit-node node-one" aria-hidden="true" />
-            <span className="portfolio-orbit-node node-two" aria-hidden="true" />
-            <span className="portfolio-orbit-node node-three" aria-hidden="true" />
-            <div className="portfolio-orbit-core"><span>K</span><small>FULL-STACK<br />DEVELOPMENT</small></div>
-            <span className="portfolio-orbit-label orbit-label-top">SYSTEMS · 01</span>
-            <span className="portfolio-orbit-label orbit-label-bottom">FPT UNIVERSITY · 2024—2027</span>
+          <aside className="portfolio-hero-profile-card portfolio-hero-reveal" aria-label="Thông tin học tập và định hướng">
+            <span className="portfolio-profile-card-label"><span className="portfolio-status-dot" /> SOFTWARE ENGINEERING</span>
+            <div className="portfolio-profile-card-row"><span className="portfolio-profile-card-icon">01</span><div><strong>FPT University</strong><small>2024 — 2027</small></div></div>
+            <div className="portfolio-profile-card-row"><span className="portfolio-profile-card-icon">02</span><div><strong>Full-stack Development</strong><small>React · TypeScript · Node.js</small></div></div>
+            <div className="portfolio-profile-card-foot"><span>KIETFOLIO</span><span>PERSONAL PROJECT</span></div>
           </aside>
-        </section>
-
-        <section id="about" ref={aboutRef} className="portfolio-section portfolio-container">
-          <div className="portfolio-section-heading">
-            <span className="portfolio-section-index">01</span>
-            <h2>Giới thiệu</h2>
-          </div>
-          <div className="portfolio-about-grid">
-            <p className="portfolio-about-lead">Tôi là sinh viên Kỹ thuật phần mềm, thích biến vấn đề thực tế thành trải nghiệm số dễ hiểu và có thể sử dụng.</p>
-            <div className="portfolio-about-detail">
-              <p>Kietfolio là dự án full-stack cá nhân kết hợp portfolio với các khu vực phim, nhạc và truyện. Qua dự án, tôi thực hành tổ chức frontend theo feature, xây dựng API và lưu dữ liệu quan hệ.</p>
-              <p>Kinh nghiệm điều phối tại SPX Express giúp tôi hiểu thêm về quy trình vận hành, phối hợp nhóm và cách xử lý công việc khi khối lượng tăng cao.</p>
-            </div>
-          </div>
+          <a className="portfolio-scroll-cue" href="#projects"><span>Cuộn xuống</span><ArrowDown size={15} /></a>
         </section>
 
         <section id="projects" ref={projectsRef} className="portfolio-section portfolio-container">
           <div className="portfolio-section-heading">
-            <span className="portfolio-section-index">02</span>
+            <span className="portfolio-section-index">01</span>
             <h2>Dự án nổi bật</h2>
           </div>
           <article className="portfolio-project-card portfolio-interactive-card" data-reveal>
             <div className="portfolio-project-topline"><span>DỰ ÁN CÁ NHÂN</span><span>FULL-STACK WEB</span></div>
+            <div className="portfolio-project-banner" aria-hidden="true"><span>KIETFOLIO / 01</span><strong>A personal portfolio<br />with a media universe.</strong><i>SCROLL TO EXPLORE ↓</i></div>
             <div className="portfolio-project-content">
               <div className="portfolio-project-summary">
                 <h3>Kietfolio</h3>
@@ -263,15 +244,37 @@ export function PortfolioPage() {
           </article>
         </section>
 
+        <section id="about" ref={aboutRef} className="portfolio-section portfolio-container">
+          <div className="portfolio-section-heading">
+            <span className="portfolio-section-index">02</span>
+            <h2>Giới thiệu</h2>
+          </div>
+          <div className="portfolio-about-grid">
+            <div className="portfolio-about-copy">
+              <p className="portfolio-about-lead">Tôi là sinh viên Kỹ thuật phần mềm, thích biến vấn đề thực tế thành trải nghiệm số dễ hiểu và có thể sử dụng.</p>
+              <div className="portfolio-about-detail">
+                <p>Kietfolio là dự án full-stack cá nhân kết hợp portfolio với các khu vực phim, nhạc và truyện. Qua dự án, tôi thực hành tổ chức frontend theo feature, xây dựng API và lưu dữ liệu quan hệ.</p>
+                <p>Kinh nghiệm điều phối tại SPX Express giúp tôi hiểu thêm về quy trình vận hành, phối hợp nhóm và cách xử lý công việc khi khối lượng tăng cao.</p>
+              </div>
+            </div>
+            <div className="portfolio-about-visual" aria-label="Minh họa không gian làm việc phát triển Kietfolio" role="img">
+              <div className="portfolio-about-window"><span /><span /><span /><i>kietfolio.dev</i><b>K</b><small>Build with purpose.</small></div>
+              <div className="portfolio-about-laptop-base" />
+              <span className="portfolio-about-orbit orbit-a" /><span className="portfolio-about-orbit orbit-b" />
+              <span className="portfolio-about-visual-caption">DESIGN · BUILD · SHIP</span>
+            </div>
+          </div>
+        </section>
+
         <section id="entertainment" ref={entertainmentRef} className="portfolio-section portfolio-container">
           <div className="portfolio-section-heading">
             <span className="portfolio-section-index">03</span>
             <div><h2>Khu vực giải trí</h2><p className="portfolio-section-caption">Các trải nghiệm được phát triển trong Kietfolio.</p></div>
           </div>
           <div className="portfolio-media-grid">
-            <button type="button" data-reveal onClick={() => openPlatform('cinema')}><div className="portfolio-media-card-top"><span>01 / CINEMA</span><Film size={19} /></div><strong>Khám phá phim</strong><small>Mở khu vực phim <ArrowUpRight size={14} /></small></button>
-            <button type="button" data-reveal onClick={() => openPlatform('music')}><div className="portfolio-media-card-top"><span>02 / MUSIC</span><Music2 size={19} /></div><strong>Nghe nhạc</strong><small>Mở khu vực âm nhạc <ArrowUpRight size={14} /></small></button>
-            <button type="button" data-reveal onClick={() => setComicOpen(true)}><div className="portfolio-media-card-top"><span>03 / READING</span><BookOpen size={19} /></div><strong>Đọc truyện</strong><small>Mở thư viện truyện <ArrowUpRight size={14} /></small></button>
+            <button className="portfolio-media-card portfolio-media-cinema" type="button" data-reveal onClick={() => openPlatform('cinema')}><div className="portfolio-media-card-top"><span>01 / CINEMA</span><Film size={19} /></div><strong>Khám phá phim</strong><small>Mở khu vực phim <ArrowUpRight size={14} /></small></button>
+            <button className="portfolio-media-card portfolio-media-music" type="button" data-reveal onClick={() => openPlatform('music')}><div className="portfolio-media-card-top"><span>02 / MUSIC</span><Music2 size={19} /></div><strong>Nghe nhạc</strong><small>Mở khu vực âm nhạc <ArrowUpRight size={14} /></small></button>
+            <button className="portfolio-media-card portfolio-media-reading" type="button" data-reveal onClick={() => setComicOpen(true)}><div className="portfolio-media-card-top"><span>03 / READING</span><BookOpen size={19} /></div><strong>Đọc truyện</strong><small>Mở thư viện truyện <ArrowUpRight size={14} /></small></button>
           </div>
         </section>
 
