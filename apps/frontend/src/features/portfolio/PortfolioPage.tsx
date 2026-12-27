@@ -225,13 +225,8 @@ export function PortfolioPage() {
           </div>
           <div className="portfolio-about-grid">
             <div className="portfolio-about-copy">
-              <p className="portfolio-about-lead">Tôi là Mai Anh Kiệt, sinh viên Kỹ thuật phần mềm tại FPT University. Niềm yêu thích máy tính và game khơi gợi sự tò mò của tôi về cách website và phần mềm được tạo nên; từ đó tôi chọn theo đuổi IT để tiếp tục học hỏi, thử nghiệm và xây dựng sản phẩm hữu ích.</p>
-              <div className="portfolio-about-detail">
-                <p>Bên cạnh chuyên môn, tôi chủ động tìm cơ hội rèn kỹ năng điều hành và phối hợp con người. Công việc Senior Analyst, Hub tại kho SPX Express, đơn vị vận chuyển của Shopee, cho tôi trải nghiệm môi trường vận hành cường độ cao, điều phối 30–50 rider cùng lúc và nhiều lần đảm nhận vai trò trưởng ca.</p>
-                <p>Các đợt sale cao điểm, lễ và Tết giúp tôi rèn tinh thần trách nhiệm, khả năng thích ứng và sự bình tĩnh trước áp lực. Tôi muốn phát triển song song chuyên môn Full-stack Development cùng kỹ năng giao tiếp, phối hợp và quản lý để đóng góp tốt hơn cho đội ngũ.</p>
-              </div>
-              <div className="portfolio-about-facts"><span>Sinh ngày · 22/10/2005</span><span>FPT University · 2024–2027</span><span>SPX Express · 2025–nay</span><span>Full-stack Developer</span></div>
-              <a className="portfolio-primary-button portfolio-about-cta" href="#experience">Tìm hiểu thêm <ArrowUpRight size={15} /></a>
+              <p className="portfolio-about-lead">Niềm yêu thích máy tính và game khiến tôi tò mò về cách phần mềm được tạo nên. Sự tò mò ấy đưa tôi đến với IT và thôi thúc tôi chủ động học hỏi những điều mới.</p>
+              <a className="portfolio-primary-button portfolio-about-cta" href="#experience">Xem kinh nghiệm <ArrowUpRight size={15} /></a>
             </div>
             <div className="portfolio-about-visual" aria-label="Minh họa không gian làm việc phát triển Kietfolio" role="img">
               <div className="portfolio-about-window"><span /><span /><span /><i>kietfolio.dev</i><b>K</b><small>Build with purpose.</small></div>
