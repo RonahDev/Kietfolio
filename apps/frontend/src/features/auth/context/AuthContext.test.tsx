@@ -116,6 +116,25 @@ describe('AuthContext & Google Authentication Flow', () => {
     expect(result.current.error).toBeTruthy()
     expect(result.current.isAdmin).toBe(false)
   })
+
+  it('keeps Google sign-in unavailable when Firebase is not configured', async () => {
+    const { result } = renderHook(() => useAuth(), { wrapper })
+
+    act(() => {
+      result.current.openAuthModal('signin')
+    })
+
+    await act(async () => {
+      await result.current.signInWithGoogle()
+    })
+
+    expect(result.current.user).toBeNull()
+    expect(result.current.isAuthModalOpen).toBe(true)
+    expect(result.current.authModalMode).toBe('signin')
+    expect(result.current.error).toContain('Google sign-in is not configured')
+    expect(result.current.isLoading).toBe(false)
+  })
+
   it('handles email registration and sign in with password', async () => {
     const { result } = renderHook(() => useAuth(), { wrapper })
     let registeredName = 'Test User'

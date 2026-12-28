@@ -50,10 +50,6 @@ export const AuthModal: React.FC = () => {
   const activeTab: 'signin' | 'signup' | 'gmail' =
     userTab ?? (authModalMode === 'signup' ? 'signup' : authModalMode === 'gmail' ? 'gmail' : 'signin')
 
-  // Direct Personal Gmail form fields
-  const [gmailInput, setGmailInput] = useState('')
-  const [gmailNameInput, setGmailNameInput] = useState('')
-
   // Sign In form fields
   const [signInEmail, setSignInEmail] = useState('')
   const [signInPassword, setSignInPassword] = useState('')
@@ -80,27 +76,11 @@ export const AuthModal: React.FC = () => {
   const handleGoogleClick = async () => {
     setLocalError(null)
     clearError()
-    if (isFirebaseReady) {
-      await signInWithGoogle()
-    } else {
+    if (!isFirebaseReady) {
       setUserTab('gmail')
-    }
-  }
-
-  const handleGmailSubmit = async (e: React.FormEvent) => {
-    e.preventDefault()
-    setLocalError(null)
-    const trimmed = gmailInput.trim().toLowerCase()
-    if (!trimmed || !trimmed.includes('@')) {
-      setLocalError(
-        language === 'vi'
-          ? 'Vui lòng nhập địa chỉ Gmail/Email hợp lệ (ví dụ: yourname@gmail.com).'
-          : 'Please enter a valid personal Gmail/Email address.'
-      )
       return
     }
-
-    await signInWithGoogle(trimmed, gmailNameInput.trim() || undefined)
+    await signInWithGoogle()
   }
 
   const handleSignInSubmit = async (e: React.FormEvent) => {
@@ -272,95 +252,48 @@ export const AuthModal: React.FC = () => {
           {/* TAB 1: GOOGLE / GMAIL CÁ NHÂN */}
           {activeTab === 'gmail' && (
             <div className="space-y-4 font-mono text-xs animate-in fade-in">
-              {/* Informational Banner */}
               <div className="p-3 rounded-sm bg-[#070d18] border border-[#172847] flex items-start gap-3">
                 <GoogleIcon className="w-5 h-5 shrink-0 mt-0.5" />
                 <div className="space-y-1 text-[#cbd5e1] leading-relaxed text-[11px]">
                   <p className="font-bold text-[#f1f5f9]">
                     {language === 'vi'
-                      ? 'Đăng nhập bằng tài khoản Google / Gmail cá nhân'
-                      : 'Sign in with your personal Google / Gmail account'}
+                      ? 'Xác thực bằng tài khoản Google'
+                      : 'Verify with your Google account'}
                   </p>
                   <p className="text-[#94a3b8]">
                     {language === 'vi'
-                      ? 'Nhập địa chỉ Gmail của bạn để xác thực phiên làm việc, tạo avatar cá nhân và kích hoạt hiệu ứng đặc biệt.'
-                      : 'Enter your personal Gmail to authenticate, generate your custom avatar, and sync profile.'}
+                      ? 'Google sẽ xác minh danh tính trước khi tạo phiên đăng nhập. Chỉ nhập địa chỉ Gmail không thể xác thực tài khoản.'
+                      : 'Google verifies your identity before a session is created. Entering a Gmail address alone cannot authenticate an account.'}
                   </p>
                 </div>
               </div>
 
-              {/* Official Google OAuth Popup button if Firebase is configured */}
-              {isFirebaseReady && (
-                <div className="space-y-1.5">
-                  <button
-                    type="button"
-                    disabled={isLoading}
-                    onClick={() => signInWithGoogle()}
-                    className="w-full flex items-center justify-center gap-3 px-4 py-3 rounded-sm bg-white hover:bg-slate-100 text-[#050a14] font-mono font-bold text-xs uppercase tracking-wider transition-all shadow-[0_0_20px_rgba(255,255,255,0.2)] cursor-pointer disabled:opacity-50 hover:scale-[1.01] active:scale-[0.99]"
-                  >
-                    <GoogleIcon className="w-4 h-4 shrink-0" />
-                    <span>
-                      {isLoading
-                        ? language === 'vi' ? 'Đang kết nối Google...' : 'Connecting...'
-                        : language === 'vi' ? 'Mở cửa sổ đăng nhập Google chính thức' : 'Open Official Google OAuth Popup'}
-                    </span>
-                  </button>
-                  <p className="text-[10px] text-center text-[#64748b]">
-                    {language === 'vi' ? 'Hoặc nhập trực tiếp địa chỉ Gmail cá nhân bên dưới:' : 'Or enter personal Gmail directly below:'}
-                  </p>
-                </div>
+              <button
+                type="button"
+                disabled={isLoading || !isFirebaseReady}
+                onClick={() => void signInWithGoogle()}
+                className="w-full flex items-center justify-center gap-3 px-4 py-3 rounded-sm bg-white hover:bg-slate-100 text-[#050a14] font-mono font-bold text-xs uppercase tracking-wider transition-all shadow-[0_0_20px_rgba(255,255,255,0.2)] cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed hover:scale-[1.01] active:scale-[0.99]"
+              >
+                <GoogleIcon className="w-4 h-4 shrink-0" />
+                <span>
+                  {isLoading
+                    ? language === 'vi' ? 'Đang kết nối Google...' : 'Connecting...'
+                    : language === 'vi' ? 'Tiếp tục với Google' : 'Continue with Google'}
+                </span>
+              </button>
+
+              {!isFirebaseReady && (
+                <p role="status" className="rounded-sm border border-amber-500/30 bg-amber-950/30 p-3 text-[11px] leading-relaxed text-amber-100">
+                  {language === 'vi'
+                    ? 'Đăng nhập Google chưa được cấu hình cho môi trường này. Anh có thể dùng đăng nhập email và mật khẩu.'
+                    : 'Google sign-in is not configured for this environment. You can use email and password sign-in.'}
+                </p>
               )}
 
-              {/* Direct Personal Gmail Form */}
-              <form onSubmit={handleGmailSubmit} className="space-y-3.5">
-                <div>
-                  <label className="block text-[11px] uppercase text-[#94a3b8] mb-1.5 flex items-center gap-1.5">
-                    <Mail className="w-3.5 h-3.5 text-[#00d2ff]" />
-                    <span>{language === 'vi' ? 'Địa chỉ Gmail cá nhân *' : 'Personal Gmail Address *'}</span>
-                  </label>
-                  <input
-                    type="email"
-                    required
-                    value={gmailInput}
-                    onChange={(e) => setGmailInput(e.target.value)}
-                    placeholder="yourname@gmail.com"
-                    className="w-full px-3.5 py-2.5 text-xs rounded-sm bg-[#070d18] border border-[#172847] focus:border-[#00d2ff] focus:ring-1 focus:ring-[#00d2ff] text-[#f1f5f9] placeholder-[#64748b] transition-all outline-none"
-                  />
-                </div>
-
-                <div>
-                  <label className="block text-[11px] uppercase text-[#94a3b8] mb-1.5 flex items-center gap-1.5">
-                    <User className="w-3.5 h-3.5 text-[#00d2ff]" />
-                    <span>{language === 'vi' ? 'Họ và tên hiển thị (tùy chọn)' : 'Display Name (Optional)'}</span>
-                  </label>
-                  <input
-                    type="text"
-                    value={gmailNameInput}
-                    onChange={(e) => setGmailNameInput(e.target.value)}
-                    placeholder={language === 'vi' ? 'Ví dụ: Nguyễn Văn A' : 'e.g. John Doe'}
-                    className="w-full px-3.5 py-2.5 text-xs rounded-sm bg-[#070d18] border border-[#172847] focus:border-[#00d2ff] focus:ring-1 focus:ring-[#00d2ff] text-[#f1f5f9] placeholder-[#64748b] transition-all outline-none"
-                  />
-                </div>
-
-                <button
-                  type="submit"
-                  disabled={isLoading}
-                  className="w-full flex items-center justify-center gap-2 px-4 py-3 rounded-sm bg-[#00d2ff] hover:bg-[#38bdf8] text-[#050a14] font-mono font-bold text-xs uppercase tracking-wider transition-all shadow-[0_0_20px_rgba(0,210,255,0.35)] cursor-pointer mt-2 disabled:opacity-50 hover:scale-[1.01] active:scale-[0.99]"
-                >
-                  <GoogleIcon className="w-4 h-4 shrink-0" />
-                  <span>
-                    {isLoading
-                      ? language === 'vi' ? 'Đang xác thực...' : 'Verifying...'
-                      : language === 'vi' ? 'TIẾP TỤC VỚI GMAIL NÀY' : 'CONTINUE WITH THIS GMAIL'}
-                  </span>
-                  <ArrowRight className="w-3.5 h-3.5" />
-                </button>
-              </form>
-
-              {/* Quick 1-click accounts */}
+              {/* Demo accounts remain separate from Google identity verification. */}
               <div className="pt-2 border-t border-[#172847] space-y-2">
                 <span className="text-[10px] text-[#64748b] uppercase tracking-wider block text-center">
-                  {language === 'vi' ? 'HOẶC CHỌN TÀI KHOẢN MẪU (1-CLICK)' : 'OR SELECT PRESET ACCOUNT (1-CLICK)'}
+                  {language === 'vi' ? 'HOẶC DÙNG TÀI KHOẢN DEMO' : 'OR USE A DEMO ACCOUNT'}
                 </span>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                   <button
@@ -379,15 +312,15 @@ export const AuthModal: React.FC = () => {
 
                   <button
                     type="button"
-                    onClick={() => signInWithGoogle('visitor@gmail.com', 'Khách Tham Quan')}
+                    onClick={() => signInDemo(false)}
                     className="p-2.5 rounded-sm bg-[#070d18] hover:bg-[#0c182e] border border-[#172847] hover:border-[#38bdf8]/60 text-left transition-all cursor-pointer group"
                   >
                     <div className="text-[11px] font-bold text-[#f1f5f9] flex items-center gap-1.5">
-                      <span>👤 Khách Tham Quan</span>
+                      <span>👤 Khách Tham Quan Demo</span>
                       <span className="text-[9px] px-1 py-0.2 rounded-xs bg-slate-800 text-slate-300">MEMBER</span>
                     </div>
                     <div className="text-[10px] text-[#94a3b8] truncate font-mono mt-0.5">
-                      visitor@gmail.com
+                      {language === 'vi' ? 'Tài khoản demo' : 'Demo account'}
                     </div>
                   </button>
                 </div>

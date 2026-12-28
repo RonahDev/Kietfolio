@@ -305,58 +305,55 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   }, [])
 
   // 4. Sign In with Google (Verified Google OAuth & Personal Gmail)
-  const signInWithGoogle = useCallback(
-    async (customEmail?: string, _customDisplayName?: string) => {
+  const signInWithGoogle = useCallback(async () => {
       setError(null)
       setIsLoading(true)
 
-      // 1. If personal Gmail/Email is provided directly
-      if (customEmail && customEmail.trim()) {
-        setError('Please sign in through Google OAuth so the account can be verified.')
+      if (!auth || !googleProvider || !isFirebaseReady) {
+        setError('Google sign-in is not configured for this environment. Use email and password or contact support.')
         setIsLoading(false)
         return
       }
 
-      // 2. If Firebase is genuinely configured with real keys, try official popup
-      if (auth && googleProvider && isFirebaseReady) {
-        try {
-          const result = await signInWithPopup(auth, googleProvider)
-          const idToken = await result.user.getIdToken()
-          const response = await fetch('/api/auth/google', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ uid: result.user.uid, email: result.user.email, displayName: result.user.displayName, photoURL: result.user.photoURL, idToken }),
-          })
-          const resultData = await response.json()
-          if (!response.ok || !resultData?.success || !resultData?.data?.token) throw new Error('Google account verification failed')
-          localStorage.setItem(JWT_TOKEN_KEY, resultData.data.token)
-          const mapped: AuthUser = { ...mapFirebaseUser(result.user), role: resultData.data.user.role === 'admin' ? 'admin' : 'member' }
-          setUser(mapped)
-          localStorage.setItem(SESSION_STORAGE_KEY, JSON.stringify(mapped))
+      try {
+        const result = await signInWithPopup(auth, googleProvider)
+        const idToken = await result.user.getIdToken()
+        const response = await fetch('/api/auth/google', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ uid: result.user.uid, email: result.user.email, displayName: result.user.displayName, photoURL: result.user.photoURL, idToken }),
+        })
+        const resultData = await response.json()
+        if (!response.ok || !resultData?.success || !resultData?.data?.token) throw new Error('Google account verification failed')
+        localStorage.setItem(JWT_TOKEN_KEY, resultData.data.token)
+        const mapped: AuthUser = { ...mapFirebaseUser(result.user), role: resultData.data.user.role === 'admin' ? 'admin' : 'member' }
+        setUser(mapped)
+        localStorage.setItem(SESSION_STORAGE_KEY, JSON.stringify(mapped))
 
-          setIsAuthModalOpen(false)
+        setIsAuthModalOpen(false)
+        setIsLoading(false)
+        triggerCelebratoryWhale()
+      } catch (err: unknown) {
+        const errCode = (err as { code?: string })?.code || ''
+        const rawMsg = err instanceof Error ? err.message : ''
+
+        if (errCode === 'auth/popup-closed-by-user' || rawMsg.includes('popup-closed-by-user')) {
+          setError(null)
           setIsLoading(false)
-          triggerCelebratoryWhale()
           return
-        } catch (err: unknown) {
-          const errCode = (err as { code?: string })?.code || ''
-          const rawMsg = err instanceof Error ? err.message : ''
-
-          if (errCode === 'auth/popup-closed-by-user' || rawMsg.includes('popup-closed-by-user')) {
-            setError(null)
-            setIsLoading(false)
-            return
-          }
-          // Popup failed, fallback to Gmail input tab
         }
-      }
 
-      // 3. Fallback: switch to personal Gmail input tab so the user can enter their personal Gmail
-      setIsLoading(false)
-      setAuthModalMode('gmail')
-    },
-    [isFirebaseReady]
-  )
+        const message = errCode === 'auth/unauthorized-domain'
+          ? 'This production domain is not authorized for Google sign-in.'
+          : errCode === 'auth/popup-blocked'
+            ? 'The Google sign-in popup was blocked. Allow popups and try again.'
+            : errCode === 'auth/network-request-failed'
+              ? 'Google sign-in could not reach the authentication service. Check your connection and try again.'
+              : 'Google sign-in failed. Please try again or use email and password.'
+        setError(message)
+        setIsLoading(false)
+      }
+    }, [isFirebaseReady])
 
   // 5. Direct Custom Gmail Sign In (Safe fallback: never grants Admin)
   const signInWithCustomGmail = useCallback((email: string) => {

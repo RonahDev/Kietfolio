@@ -25,7 +25,7 @@ export interface AuthContextType {
   updateUserRoleByAdmin: (targetUid: string, newRole: UserRole) => Promise<boolean>
   registerWithEmail: (name: string, email: string, password: string) => Promise<boolean>
   signInWithEmail: (email: string, password: string) => Promise<boolean>
-  signInWithGoogle: (customEmail?: string, customDisplayName?: string) => Promise<void>
+  signInWithGoogle: () => Promise<void>
   signInWithCustomGmail: (email: string, displayName?: string) => void
   signInDemo: (asAdmin?: boolean) => void
   signOutUser: () => Promise<void>
