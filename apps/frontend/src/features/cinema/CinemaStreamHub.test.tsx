@@ -23,6 +23,12 @@ vi.mock('./services/cinemaService', () => ({
   fetchKKPhimMovieDetail: vi.fn().mockResolvedValue(null),
   fetchTMDbTrailerKey: vi.fn().mockResolvedValue(null),
   fetchBackendLiveMovies: vi.fn().mockResolvedValue([]),
+  fetchKKPhimCuratedCollections: vi.fn().mockResolvedValue({
+    koreanRomance: [],
+    vietnameseComedy: [],
+    vietnameseTet: [],
+    vietnameseHistory: [],
+  }),
 }))
 
 describe('CinemaStreamHub Component Suite', () => {

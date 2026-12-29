@@ -22,6 +22,7 @@ import {
   Search,
   Bookmark,
   Film,
+  Heart,
   Grid2X2,
   ChevronRight,
 } from 'lucide-react'
@@ -95,6 +96,22 @@ const CinemaMainContent: React.FC<CinemaStreamHubProps> = ({ onBackToPortfolio }
     [movies]
   )
   const vietnameseMovies = useMemo(() => movies.filter((m) => m.isVietnamese), [movies])
+  const koreanRomanceMovies = useMemo(
+    () => movies.filter((m) => m.genres.includes('korean-romance')),
+    [movies],
+  )
+  const vietnameseComedyMovies = useMemo(
+    () => movies.filter((m) => m.genres.includes('vietnamese-comedy')),
+    [movies],
+  )
+  const vietnameseTetMovies = useMemo(
+    () => movies.filter((m) => m.genres.includes('tet-vietnam')),
+    [movies],
+  )
+  const vietnameseHistoryMovies = useMemo(
+    () => movies.filter((m) => m.genres.includes('vietnamese-history')),
+    [movies],
+  )
   const vnTheatricalMovies = useMemo(
     () => movies.filter((m) => m.isTheatrical && m.isVietnamese),
     [movies]
@@ -261,6 +278,42 @@ const CinemaMainContent: React.FC<CinemaStreamHubProps> = ({ onBackToPortfolio }
                 subtitle="Luồng phát trực tiếp tốc độ cao Full HD qua KKPhim HLS Stream"
                 icon={<Film className="w-5 h-5 text-[#c4a7ff]" />}
                 movies={vietnameseMovies}
+              />
+            )}
+
+            {koreanRomanceMovies.length > 0 && (
+              <CinemaCarouselRow
+                title="Tình Cảm Hàn Quốc"
+                subtitle="Phim Hàn lãng mạn, tuyển theo quốc gia và thể loại từ danh mục phim trực tuyến."
+                icon={<Heart className="w-5 h-5 text-rose-400" />}
+                movies={koreanRomanceMovies}
+              />
+            )}
+
+            {vietnameseComedyMovies.length > 0 && (
+              <CinemaCarouselRow
+                title="Phim Hài Việt"
+                subtitle="Những tác phẩm hài Việt Nam được phân loại theo dữ liệu quốc gia và thể loại."
+                icon={<Film className="w-5 h-5 text-amber-300" />}
+                movies={vietnameseComedyMovies}
+              />
+            )}
+
+            {vietnameseTetMovies.length > 0 && (
+              <CinemaCarouselRow
+                title="Phim Tết Việt"
+                subtitle="Các phim Việt có chủ đề Tết, lấy từ kết quả tìm kiếm và đối chiếu quốc gia."
+                icon={<Sparkles className="w-5 h-5 text-[#c4a7ff]" />}
+                movies={vietnameseTetMovies}
+              />
+            )}
+
+            {vietnameseHistoryMovies.length > 0 && (
+              <CinemaCarouselRow
+                title="Lịch Sử Việt Nam"
+                subtitle="Phim Việt thuộc nhóm lịch sử, chiến tranh và cổ trang theo metadata nhà cung cấp."
+                icon={<Award className="w-5 h-5 text-amber-400" />}
+                movies={vietnameseHistoryMovies}
               />
             )}
 

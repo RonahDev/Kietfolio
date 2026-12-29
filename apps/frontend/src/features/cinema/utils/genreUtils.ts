@@ -36,6 +36,12 @@ export const GENRE_REGISTRY: Record<string, GenreMeta> = {
   theatrical_vn: { id: 'theatrical_vn', labelVi: 'Phim Chiếu Rạp Việt Nam', labelEn: 'VN Theaters', isMeta: true },
   anime_theatrical: { id: 'anime_theatrical', labelVi: 'Anime Chiếu Rạp Bản Quyền', labelEn: 'Theatrical Anime', isMeta: true },
 
+  // Provider-backed regional collections (not primary content genres)
+  'korean-romance': { id: 'korean-romance', labelVi: 'Tình cảm Hàn Quốc', labelEn: 'Korean Romance', isMeta: true },
+  'vietnamese-comedy': { id: 'vietnamese-comedy', labelVi: 'Phim hài Việt', labelEn: 'Vietnamese Comedy', isMeta: true },
+  'tet-vietnam': { id: 'tet-vietnam', labelVi: 'Phim Tết Việt', labelEn: 'Vietnamese Tet Films', isMeta: true },
+  'vietnamese-history': { id: 'vietnamese-history', labelVi: 'Lịch sử Việt Nam', labelEn: 'Vietnamese History', isMeta: true },
+
   // Major Anime Franchises
   conan: { id: 'conan', labelVi: 'Thám Tử Conan', labelEn: 'Detective Conan', isMeta: true },
   doraemon: { id: 'doraemon', labelVi: 'Doraemon Movie', labelEn: 'Doraemon', isMeta: true },
@@ -59,6 +65,18 @@ export const CINEMA_GENRE_GROUPS: CinemaGenreGroup[] = [
       { id: 'all', labelVi: 'Tất cả thể loại', labelEn: 'All Genres', groupId: 'collections' },
       { id: 'theatrical_vn', labelVi: 'Phim Chiếu Rạp Việt Nam', labelEn: 'VN Theaters', groupId: 'collections', badge: 'HOT' },
       { id: 'anime_theatrical', labelVi: 'Anime Chiếu Rạp Bản Quyền', labelEn: 'Theatrical Anime', groupId: 'collections', badge: '4K' },
+    ],
+  },
+  {
+    id: 'regional_collections',
+    labelVi: 'Điện ảnh theo khu vực & chủ đề',
+    labelEn: 'Regional & Themed Collections',
+    icon: 'MapPinned',
+    genres: [
+      { id: 'korean-romance', labelVi: 'Tình cảm Hàn Quốc', labelEn: 'Korean Romance', groupId: 'regional_collections' },
+      { id: 'vietnamese-comedy', labelVi: 'Phim hài Việt', labelEn: 'Vietnamese Comedy', groupId: 'regional_collections' },
+      { id: 'tet-vietnam', labelVi: 'Phim Tết Việt', labelEn: 'Vietnamese Tet Films', groupId: 'regional_collections' },
+      { id: 'vietnamese-history', labelVi: 'Lịch sử Việt Nam', labelEn: 'Vietnamese History', groupId: 'regional_collections' },
     ],
   },
   {
@@ -123,6 +141,7 @@ export const GENRE_ALIAS_MAP: Record<string, string> = {
   'hoi-hop': 'action',
   'action-thriller': 'action',
   'hai-huoc': 'comedy',
+  hai: 'comedy',
   'kinh-di': 'horror',
   'ma-quy': 'horror',
   'hoat-hinh': 'animation',

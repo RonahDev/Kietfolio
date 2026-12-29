@@ -489,6 +489,126 @@ export async function fetchKKPhimVietnameseMovies(): Promise<MovieItem[]> {
   return items.length > 0 ? items : CINEMA_MOVIES.filter((m) => m.isVietnamese)
 }
 
+export interface KKPhimCuratedCollections {
+  koreanRomance: MovieItem[]
+  vietnameseComedy: MovieItem[]
+  vietnameseTet: MovieItem[]
+  vietnameseHistory: MovieItem[]
+}
+
+async function fetchKKPhimCollectionItems(endpointPath: string): Promise<KKPhimItemDto[]> {
+  try {
+    const response = await fetch(`${SITE_CONFIG.cinema.kkphimApiBaseUrl}${endpointPath}`)
+    if (!response.ok) return []
+    return extractKKPhimItems(await response.json())
+  } catch (error) {
+    console.warn(`[CinemaService]: Curated collection endpoint ${endpointPath} failed:`, error)
+    return []
+  }
+}
+
+function uniqueProviderItems(items: KKPhimItemDto[]): KKPhimItemDto[] {
+  return [...new Map(items.filter((item) => item.slug).map((item) => [item.slug, item])).values()]
+}
+
+function providerHasCountry(item: KKPhimItemDto, countrySlug: string): boolean {
+  return Boolean(item.country?.some((country) => country.slug === countrySlug))
+}
+
+function providerHasGenre(item: KKPhimItemDto, genreIds: string[]): boolean {
+  return Boolean(item.category?.some((category) => genreIds.includes(normalizeGenreSlug(category.slug || ''))))
+}
+
+function mapCuratedCollection(
+  items: KKPhimItemDto[],
+  collection: { idPrefix: string; genreTag: string; tagline: string; defaultGenres: string[] },
+): MovieItem[] {
+  return uniqueProviderItems(items)
+    .sort((a, b) => (b.year || 0) - (a.year || 0))
+    .slice(0, 18)
+    .map((item) => {
+      const categories = item.category?.map((category) => normalizeGenreSlug(category.slug || '')).filter(Boolean)
+      return mapKKPhimListItem(item, {
+        idPrefix: collection.idPrefix,
+        tagline: collection.tagline,
+        defaultGenres: collection.defaultGenres,
+        defaultYear: new Date().getFullYear(),
+        defaultRating: 8.5,
+        extraFlags: {
+          genres: [...new Set([...(categories?.length ? categories : collection.defaultGenres), collection.genreTag])],
+        },
+      })
+    })
+}
+
+/** Fetch live provider-backed cultural collections and classify only by provider metadata. */
+export async function fetchKKPhimCuratedCollections(): Promise<KKPhimCuratedCollections> {
+  const [koreanPages, vietnamPages, tetItems, historyPages] = await Promise.all([
+    Promise.all(
+      [1, 2, 3, 4].map((page) =>
+        fetchKKPhimCollectionItems(`/v1/api/quoc-gia/han-quoc?page=${page}&limit=24`),
+      ),
+    ),
+    Promise.all(
+      [1, 2, 3, 4].map((page) =>
+        fetchKKPhimCollectionItems(`/v1/api/quoc-gia/viet-nam?page=${page}&limit=24`),
+      ),
+    ),
+    fetchKKPhimCollectionItems('/v1/api/tim-kiem?keyword=tet&limit=30'),
+    Promise.all([
+      fetchKKPhimCollectionItems('/v1/api/the-loai/lich-su?page=1&limit=100'),
+      fetchKKPhimCollectionItems('/v1/api/the-loai/chien-tranh?page=1&limit=100'),
+      fetchKKPhimCollectionItems('/v1/api/the-loai/co-trang?page=1&limit=100'),
+    ]),
+  ])
+
+  const koreanRomance = uniqueProviderItems(koreanPages.flat()).filter(
+    (item) => providerHasCountry(item, 'han-quoc') && providerHasGenre(item, ['romance']),
+  )
+  const vietnameseComedy = uniqueProviderItems(vietnamPages.flat()).filter(
+    (item) => providerHasCountry(item, 'viet-nam') && providerHasGenre(item, ['comedy']),
+  )
+  const vietnameseTet = uniqueProviderItems(tetItems).filter((item) => {
+    const title = `${item.name} ${item.origin_name || ''} ${item.slug}`
+      .normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '')
+      .toLowerCase()
+    return providerHasCountry(item, 'viet-nam') && title.includes('tet')
+  })
+  const vietnameseHistory = uniqueProviderItems(historyPages.flat()).filter(
+    (item) =>
+      providerHasCountry(item, 'viet-nam') &&
+      providerHasGenre(item, ['history', 'war', 'co-trang']),
+  )
+
+  return {
+    koreanRomance: mapCuratedCollection(koreanRomance, {
+      idPrefix: 'kk-korean-romance',
+      genreTag: 'korean-romance',
+      tagline: 'Tuyển tập tình cảm Hàn Quốc theo dữ liệu quốc gia và thể loại từ KKPhim.',
+      defaultGenres: ['romance', 'drama'],
+    }),
+    vietnameseComedy: mapCuratedCollection(vietnameseComedy, {
+      idPrefix: 'kk-vietnamese-comedy',
+      genreTag: 'vietnamese-comedy',
+      tagline: 'Phim hài Việt Nam được phân loại theo dữ liệu quốc gia và thể loại từ KKPhim.',
+      defaultGenres: ['comedy'],
+    }),
+    vietnameseTet: mapCuratedCollection(vietnameseTet, {
+      idPrefix: 'kk-vietnamese-tet',
+      genreTag: 'tet-vietnam',
+      tagline: 'Phim Việt có chủ đề Tết được tìm thấy từ danh mục KKPhim.',
+      defaultGenres: ['comedy', 'family'],
+    }),
+    vietnameseHistory: mapCuratedCollection(vietnameseHistory, {
+      idPrefix: 'kk-vietnamese-history',
+      genreTag: 'vietnamese-history',
+      tagline: 'Tác phẩm lịch sử và chiến tranh Việt Nam theo phân loại KKPhim.',
+      defaultGenres: ['history', 'drama'],
+    }),
+  }
+}
+
 /**
  * Fetch Full Stream Details & M3U8 link for a specific movie from KKPhim
  * Called on-demand when the user clicks "Xem Ngay" on a Vietnamese/KKPhim title

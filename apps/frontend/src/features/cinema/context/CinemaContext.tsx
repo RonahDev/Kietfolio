@@ -20,6 +20,7 @@ import {
   fetchTMDbNowPlayingVietnam,
   fetchBackendLiveMovies,
   fetchTMDbTrailerKey,
+  fetchKKPhimCuratedCollections,
 } from '../services/cinemaService'
 import { SITE_CONFIG } from '@/config'
 
@@ -77,6 +78,7 @@ function mergeUniqueMovies(existingMovies: MovieItem[], incomingGroups: MovieIte
       if (existing) {
         map.set(existingId, {
           ...existing,
+          genres: [...new Set([...existing.genres, ...m.genres])],
           videoStreamUrl: existing.videoStreamUrl || m.videoStreamUrl,
           trailerUrl: existing.trailerUrl || m.trailerUrl,
           youtubeKey: existing.youtubeKey || m.youtubeKey,
@@ -183,6 +185,7 @@ export const CinemaProvider: React.FC<{ children: React.ReactNode }> = ({ childr
         tmdbTheatrical,
         officialVnTheatrical,
         backendLive,
+        curatedCollections,
       ] = await Promise.allSettled([
         fetchTMDbTrendingMovies(),
         fetchKKPhimVietnameseMovies(),
@@ -195,13 +198,21 @@ export const CinemaProvider: React.FC<{ children: React.ReactNode }> = ({ childr
         fetchTMDbNowPlayingVietnam(),
         fetchDynamicOfficialTheatrical(),
         fetchBackendLiveMovies(),
+        fetchKKPhimCuratedCollections(),
       ])
 
       const fulfilled = (res: PromiseSettledResult<MovieItem[]>) =>
         res.status === 'fulfilled' ? res.value : []
+      const curated = curatedCollections.status === 'fulfilled'
+        ? curatedCollections.value
+        : { koreanRomance: [], vietnameseComedy: [], vietnameseTet: [], vietnameseHistory: [] }
 
       setMovies((prev) =>
         mergeUniqueMovies(prev, [
+          curated.koreanRomance,
+          curated.vietnameseComedy,
+          curated.vietnameseTet,
+          curated.vietnameseHistory,
           OFFICIAL_THEATRICAL_ANIME_MOVIES,
           OFFICIAL_ACTION_THRILLER_MOVIES,
           fulfilled(officialVnTheatrical),

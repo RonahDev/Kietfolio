@@ -14,10 +14,16 @@ import {
 import { CINEMA_MOVIES } from '../data/moviesData'
 
 describe('Cinema Genre Taxonomy & Grouping Suite', () => {
-  it('defines 4 structured genre groups with proper metadata', () => {
-    expect(CINEMA_GENRE_GROUPS).toHaveLength(4)
+  it('defines 5 structured genre groups with proper metadata', () => {
+    expect(CINEMA_GENRE_GROUPS).toHaveLength(5)
     const groupIds = CINEMA_GENRE_GROUPS.map((g) => g.id)
-    expect(groupIds).toEqual(['collections', 'cinema_genres', 'anime_franchises', 'tech_and_docs'])
+    expect(groupIds).toEqual([
+      'collections',
+      'regional_collections',
+      'cinema_genres',
+      'anime_franchises',
+      'tech_and_docs',
+    ])
 
     for (const group of CINEMA_GENRE_GROUPS) {
       expect(group.labelVi).toBeTruthy()
@@ -36,6 +42,7 @@ describe('Cinema Genre Taxonomy & Grouping Suite', () => {
   it('accurately normalizes genre aliases and slugs', () => {
     expect(normalizeGenreSlug('hanh-dong')).toBe('action')
     expect(normalizeGenreSlug('hai-huoc')).toBe('comedy')
+    expect(normalizeGenreSlug('hai')).toBe('comedy')
     expect(normalizeGenreSlug('kinh-di')).toBe('horror')
     expect(normalizeGenreSlug('hoat-hinh')).toBe('animation')
     expect(normalizeGenreSlug('trinh-tham')).toBe('mystery')
@@ -49,6 +56,14 @@ describe('Cinema Genre Taxonomy & Grouping Suite', () => {
     expect(getGenreLabel('doraemon')).toBe('Doraemon Movie')
     expect(getGenreLabel('conan')).toBe('Thám Tử Conan')
     expect(getGenreLabel('onepiece')).toBe('One Piece: Vua Hải Tặc')
+  })
+
+  it('filters provider-backed regional collections by their dedicated tags', () => {
+    expect(isMovieMatchingGenre({ genres: ['romance', 'korean-romance'] }, 'korean-romance')).toBe(true)
+    expect(isMovieMatchingGenre({ genres: ['comedy', 'vietnamese-comedy'] }, 'vietnamese-comedy')).toBe(true)
+    expect(isMovieMatchingGenre({ genres: ['family', 'tet-vietnam'] }, 'tet-vietnam')).toBe(true)
+    expect(isMovieMatchingGenre({ genres: ['history', 'vietnamese-history'] }, 'vietnamese-history')).toBe(true)
+    expect(isMovieMatchingGenre({ genres: ['romance'] }, 'korean-romance')).toBe(false)
   })
 
   it('properly categorizes theatrical movies into their respective categories', () => {

@@ -5,6 +5,7 @@ import {
   fetchKKPhimAnimeMovies,
   searchKKPhimMovies,
   fetchTheatricalMovies,
+  fetchKKPhimCuratedCollections,
 } from '../services/cinemaService'
 import { API_FETCHED_MOVIES } from '../data/apiFetchedMovies'
 
@@ -120,6 +121,54 @@ describe('Cinema External API Expansion & Snapshot Verification', () => {
     expect(anime[0].id).toBe('kk-anime-tien-nghich')
     expect(anime[0].isAnimeTheatrical).toBe(true)
     expect(anime[0].genres).toContain('animation')
+  })
+
+  it('builds Korean romance and Vietnamese comedy, Tet, and history collections from provider metadata', async () => {
+    const makeItem = (
+      name: string,
+      slug: string,
+      countrySlug: string,
+      categorySlugs: string[],
+    ) => ({
+      name,
+      origin_name: name,
+      slug,
+      poster_url: `uploads/${slug}-poster.jpg`,
+      thumb_url: `uploads/${slug}-backdrop.jpg`,
+      year: 2024,
+      country: [{ slug: countrySlug }],
+      category: categorySlugs.map((categorySlug) => ({ slug: categorySlug })),
+    })
+
+    const koreanRomance = makeItem('Tình Đầu Khó Nói', 'tinh-dau-kho-noi', 'han-quoc', ['tinh-cam'])
+    const koreanAction = makeItem('Hành Động Hàn', 'hanh-dong-han', 'han-quoc', ['hanh-dong'])
+    const vietnameseComedy = makeItem('30 Chưa Phải Tết', '30-chua-phai-tet', 'viet-nam', ['hai-huoc'])
+    const vietnameseHistory = makeItem('Địa Đạo', 'dia-dao', 'viet-nam', ['chien-tranh', 'lich-su'])
+    const vietnameseTet = makeItem('Tết Mùa Thương Nhớ', 'tet-mua-thuong-nho', 'viet-nam', ['tinh-cam'])
+    const foreignTet = makeItem('Tet Story', 'tet-story', 'han-quoc', ['tinh-cam'])
+
+    const fetchSpy = vi.spyOn(globalThis, 'fetch').mockImplementation(async (input) => {
+      const url = String(input)
+      const items = url.includes('/quoc-gia/han-quoc')
+        ? [koreanRomance, koreanAction]
+        : url.includes('/tim-kiem?keyword=tet')
+          ? [vietnameseTet, foreignTet]
+          : url.includes('/the-loai/')
+            ? [vietnameseHistory]
+            : [vietnameseComedy, vietnameseHistory]
+
+      return { ok: true, json: async () => ({ data: { items } }) } as Response
+    })
+
+    const collections = await fetchKKPhimCuratedCollections()
+
+    expect(fetchSpy).toHaveBeenCalledWith(expect.stringContaining('/v1/api/quoc-gia/han-quoc?page=1'))
+    expect(collections.koreanRomance.map((movie) => movie.slug)).toEqual(['tinh-dau-kho-noi'])
+    expect(collections.vietnameseComedy.map((movie) => movie.slug)).toEqual(['30-chua-phai-tet'])
+    expect(collections.vietnameseTet.map((movie) => movie.slug)).toEqual(['tet-mua-thuong-nho'])
+    expect(collections.vietnameseHistory.map((movie) => movie.slug)).toEqual(['dia-dao'])
+    expect(collections.vietnameseComedy[0].genres).toContain('vietnamese-comedy')
+    expect(collections.vietnameseHistory[0].isVietnamese).toBe(true)
   })
 
   it('searchKKPhimMovies skips short queries (< 2 chars) and encodes valid search requests', async () => {
