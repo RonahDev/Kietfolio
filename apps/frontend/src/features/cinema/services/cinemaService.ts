@@ -310,6 +310,18 @@ export async function fetchKKPhimAnimeMovies(page = 1): Promise<MovieItem[]> {
   })
 }
 
+/** Fetch the provider's broader animation genre, including international family cartoons. */
+export async function fetchKKPhimAnimationMovies(page = 1): Promise<MovieItem[]> {
+  return fetchKKPhimListEndpoint(`/v1/api/the-loai/hoat-hinh?page=${page}&limit=16`, 16, {
+    idPrefix: 'kk-animation',
+    tagline: 'Phim hoạt hình đa quốc gia được cập nhật từ KKPhim.',
+    defaultGenres: ['animation', 'family', 'adventure'],
+    defaultYear: new Date().getFullYear(),
+    defaultRating: 8.7,
+    extraFlags: { isTrending: true },
+  })
+}
+
 /**
  * Search Movies Dynamically via KKPhim Live Search API
  */

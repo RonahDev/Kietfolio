@@ -116,18 +116,28 @@ const CinemaMainContent: React.FC<CinemaStreamHubProps> = ({ onBackToPortfolio }
     () => movies.filter((m) => m.isTheatrical && m.isVietnamese),
     [movies]
   )
-  const animeTheatricalMovies = useMemo(
+  const animeMovies = useMemo(
     () =>
       movies.filter(
         (m) =>
           m.isAnimeTheatrical ||
           m.genres.includes('anime_theatrical') ||
-          m.genres.includes('doraemon') ||
-          m.genres.includes('conan') ||
-          m.genres.includes('shin') ||
-          m.genres.includes('dragonball') ||
-          m.genres.includes('naruto') ||
+          m.genres.includes('anime') ||
           Boolean(m.franchise)
+      ),
+    [movies]
+  )
+  const animatedMovies = useMemo(
+    () =>
+      movies.filter(
+        (m) =>
+          isMovieMatchingGenre(m, 'animation') &&
+          !(
+            m.isAnimeTheatrical ||
+            m.genres.includes('anime_theatrical') ||
+            m.genres.includes('anime') ||
+            Boolean(m.franchise)
+          )
       ),
     [movies]
   )
@@ -142,7 +152,8 @@ const CinemaMainContent: React.FC<CinemaStreamHubProps> = ({ onBackToPortfolio }
           m.id.startsWith('kk-api-') ||
           m.id.startsWith('kk-le-') ||
           m.id.startsWith('kk-bo-') ||
-          m.id.startsWith('kk-anime-')
+          m.id.startsWith('kk-anime-') ||
+          m.id.startsWith('kk-animation-')
       ),
     [movies]
   )
@@ -215,13 +226,22 @@ const CinemaMainContent: React.FC<CinemaStreamHubProps> = ({ onBackToPortfolio }
               />
             )}
 
-            {/* Anime Theatrical Masterpieces Row */}
-            {animeTheatricalMovies.length > 0 && (
+            {/* Anime Collection Row */}
+            {animeMovies.length > 0 && (
               <CinemaCarouselRow
-                title="Đại Tiệc Anime Chiếu Rạp (Doraemon, Conan, Shin-chan, Dragon Ball, Naruto)"
-                subtitle="Trọn bộ các siêu phẩm hoạt hình chiếu rạp bản quyền chính hãng với trailer 4K sắc nét"
+                title="Anime nổi bật"
+                subtitle="Anime series và phim điện ảnh từ danh mục đang được cập nhật."
                 icon={<Sparkles className="w-5 h-5 text-[#c4a7ff]" />}
-                movies={animeTheatricalMovies}
+                movies={animeMovies}
+              />
+            )}
+
+            {animatedMovies.length > 0 && (
+              <CinemaCarouselRow
+                title="Phim hoạt hình đa quốc gia"
+                subtitle="Hoạt hình gia đình và phiêu lưu từ nhiều quốc gia, đồng bộ theo thể loại của nhà cung cấp."
+                icon={<Film className="w-5 h-5 text-cyan-300" />}
+                movies={animatedMovies}
               />
             )}
 

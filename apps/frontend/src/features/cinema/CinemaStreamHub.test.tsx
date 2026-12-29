@@ -16,6 +16,7 @@ vi.mock('./services/cinemaService', () => ({
   fetchKKPhimSingleMovies: vi.fn().mockResolvedValue([]),
   fetchKKPhimSeriesMovies: vi.fn().mockResolvedValue([]),
   fetchKKPhimAnimeMovies: vi.fn().mockResolvedValue([]),
+  fetchKKPhimAnimationMovies: vi.fn().mockResolvedValue([]),
   searchKKPhimMovies: vi.fn().mockResolvedValue([]),
   fetchTheatricalMovies: vi.fn().mockResolvedValue([]),
   fetchTMDbNowPlayingVietnam: vi.fn().mockResolvedValue([]),
