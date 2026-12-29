@@ -35,7 +35,7 @@ export async function runScheduledMovieSync(
           includeKKPhimSingle: catalogSource === 'single',
           includeKKPhimSeries: catalogSource === 'series',
           includeKKPhimAnimation: catalogSource === 'animation',
-          maxItemsPerSource: catalogSource === 'recent' ? 24 : 12,
+          maxItemsPerSource: 24,
           pagesPerSource: 1,
           requirePersistence: true,
           triggeredBy: `github_actions_${catalogSource}`,

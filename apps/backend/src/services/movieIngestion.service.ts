@@ -316,44 +316,48 @@ export class MovieIngestionService {
 
     const targetItems = items.slice(0, limit)
     const results: NormalizedMoviePayload[] = []
+    const batchSize = 4
 
-    for (const item of targetItems) {
-      const detail = await this.fetchKKPhimDetail(item.slug)
-      const hasPlayableEpisode = detail?.episodes?.some((episode) => episode.linkM3u8 || episode.linkEmbed)
-      if (!detail || !hasPlayableEpisode || !item.poster_url || !item.thumb_url) continue
+    for (let index = 0; index < targetItems.length; index += batchSize) {
+      const batch = targetItems.slice(index, index + batchSize)
+      const batchResults = await Promise.all(batch.map(async (item): Promise<NormalizedMoviePayload | null> => {
+        const detail = await this.fetchKKPhimDetail(item.slug)
+        const hasPlayableEpisode = detail?.episodes?.some((episode) => episode.linkM3u8 || episode.linkEmbed)
+        if (!detail || !hasPlayableEpisode || !item.poster_url || !item.thumb_url) return null
 
-      const media = this.sanitizeKkphimMedia(item.slug, item.poster_url, item.thumb_url)
-      const isSeries =
-        categorySlug === 'phim-bo' ||
-        item.type === 'series' ||
-        (detail?.episodes && detail.episodes.length > 1)
+        const media = this.sanitizeKkphimMedia(item.slug, item.poster_url, item.thumb_url)
+        const isSeries =
+          categorySlug === 'phim-bo' ||
+          item.type === 'series' ||
+          (detail.episodes && detail.episodes.length > 1)
 
-      const payload: NormalizedMoviePayload = {
-        titleVi: item.name,
-        titleOrigin: item.origin_name || item.name,
-        slug: item.slug,
-        type: isSeries ? 'tv_series' : 'movie',
-        synopsis: detail?.synopsis || 'Nội dung chọn lọc chất lượng cao.',
-        posterUrl: media.posterUrl,
-        backdropUrl: media.backdropUrl,
-        videoStreamUrl: detail?.videoStreamUrl || undefined,
-        streamSource: 'kkphim',
-        releaseYear: item.year || new Date().getFullYear(),
-        duration: isSeries ? `${detail?.episodes?.length || 1} Tập` : '1h 50m',
-        rating: 8.7,
-        ageRating: 'PG-13',
-        quality: '1080P FULL HD',
-        audio: 'VIETSUB / THUYẾT MINH',
-        director: detail?.director || 'Đang cập nhật',
-        castData: detail?.castData || [],
-        status: 'published',
-        isTheatrical: false,
-        isFeatured: false,
-        genreIds: detail?.genres?.length ? detail.genres : ['action'],
-        categoryIds: [categoryTag, 'trending'],
-        episodes: detail?.episodes || [],
-      }
-      results.push(payload)
+        return {
+          titleVi: item.name,
+          titleOrigin: item.origin_name || item.name,
+          slug: item.slug,
+          type: isSeries ? 'tv_series' : 'movie',
+          synopsis: detail.synopsis || 'Nội dung chọn lọc chất lượng cao.',
+          posterUrl: media.posterUrl,
+          backdropUrl: media.backdropUrl,
+          videoStreamUrl: detail.videoStreamUrl || undefined,
+          streamSource: 'kkphim',
+          releaseYear: item.year || new Date().getFullYear(),
+          duration: isSeries ? `${detail.episodes?.length || 1} Tập` : '1h 50m',
+          rating: 8.7,
+          ageRating: 'PG-13',
+          quality: '1080P FULL HD',
+          audio: 'VIETSUB / THUYẾT MINH',
+          director: detail.director || 'Đang cập nhật',
+          castData: detail.castData || [],
+          status: 'published',
+          isTheatrical: false,
+          isFeatured: false,
+          genreIds: detail.genres?.length ? detail.genres : ['action'],
+          categoryIds: [categoryTag, 'trending'],
+          episodes: detail.episodes || [],
+        }
+      }))
+      results.push(...batchResults.filter((movie): movie is NormalizedMoviePayload => movie !== null))
     }
 
     return results
@@ -736,7 +740,7 @@ export class MovieIngestionService {
     // 5. Optional Source: KKPhim Single Movies (Phim Lẻ)
     if (opts.includeKKPhimSingle) {
       try {
-        const single = await this.fetchKKPhimCategory('phim-le', 'single-movies', 12)
+        const single = await this.fetchKKPhimCategory('phim-le', 'single-movies', opts.maxItemsPerSource ?? 12)
         collectedMovies.push(...single)
         sources.push('KKPhim Phim Lẻ Tuyển Chọn')
       } catch (e) {
@@ -747,7 +751,7 @@ export class MovieIngestionService {
     // 6. Optional Source: KKPhim TV Series (Phim Bộ)
     if (opts.includeKKPhimSeries) {
       try {
-        const series = await this.fetchKKPhimCategory('phim-bo', 'series', 12)
+        const series = await this.fetchKKPhimCategory('phim-bo', 'series', opts.maxItemsPerSource ?? 12)
         collectedMovies.push(...series)
         sources.push('KKPhim Phim Bộ Đỉnh Cao')
       } catch (e) {
@@ -758,7 +762,7 @@ export class MovieIngestionService {
     // 7. Optional Source: KKPhim Animation (Hoạt Hình)
     if (opts.includeKKPhimAnimation) {
       try {
-        const anim = await this.fetchKKPhimCategory('hoat-hinh', 'animation', 12)
+        const anim = await this.fetchKKPhimCategory('hoat-hinh', 'animation', opts.maxItemsPerSource ?? 12)
         collectedMovies.push(...anim)
         sources.push('KKPhim Hoạt Hình & Anime')
       } catch (e) {
