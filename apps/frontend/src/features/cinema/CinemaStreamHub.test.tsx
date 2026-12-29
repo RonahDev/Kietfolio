@@ -59,6 +59,29 @@ describe('CinemaStreamHub Component Suite', () => {
     expect(screen.getAllByText(/Portfolio/i)[0]).toBeDefined()
   })
 
+  it('reveals the CinemaStream layout only after the curtain intro completes', async () => {
+    sessionStorage.removeItem('kietfolio_cinema_curtain_seen')
+    const { container } = await renderWithProviders(
+      <CinemaStreamHub onBackToPortfolio={vi.fn()} />
+    )
+
+    const appContent = container.querySelector('.cinema-app-content')
+    expect(container.querySelector('.cinema-shell')?.getAttribute('data-intro-active')).toBe('true')
+    expect(appContent?.getAttribute('aria-hidden')).toBe('true')
+    expect(appContent?.hasAttribute('inert')).toBe(true)
+    expect(container.querySelector('.cinema-curtain-smoke')?.getAttribute('aria-hidden')).toBe('true')
+    expect(container.querySelectorAll('.cinema-curtain-smoke__puff')).toHaveLength(3)
+
+    await act(async () => {
+      fireEvent.click(screen.getByTitle('Bỏ qua màn mở rạp (Phím ESC)'))
+    })
+
+    expect(container.querySelector('.cinema-shell')?.getAttribute('data-intro-active')).toBe('false')
+    expect(container.querySelector('.cinema-curtain-smoke')).toBeNull()
+    expect(appContent?.getAttribute('aria-hidden')).toBe('false')
+    expect(appContent?.hasAttribute('inert')).toBe(false)
+  })
+
   it('invokes onBackToPortfolio callback when clicking back button', async () => {
     const onBack = vi.fn()
     await renderWithProviders(<CinemaStreamHub onBackToPortfolio={onBack} />)

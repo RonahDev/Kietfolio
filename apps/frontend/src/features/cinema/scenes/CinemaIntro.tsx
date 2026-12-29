@@ -137,6 +137,13 @@ export const CinemaIntro: React.FC<CinemaIntroProps> = ({ onComplete, onProgress
         />
       )}
 
+      {/* Soft smoke puffs released as the curtains begin to open. */}
+      <div className="cinema-curtain-smoke" aria-hidden="true">
+        <span className="cinema-curtain-smoke__puff cinema-curtain-smoke__puff--center" />
+        <span className="cinema-curtain-smoke__puff cinema-curtain-smoke__puff--left" />
+        <span className="cinema-curtain-smoke__puff cinema-curtain-smoke__puff--right" />
+      </div>
+
       {/* Atmospheric Theater Ambient Vignette */}
       <div className="absolute inset-0 pointer-events-none bg-[radial-gradient(ellipse_at_center,transparent_30%,rgba(0,0,0,0.85)_100%)]" />
 

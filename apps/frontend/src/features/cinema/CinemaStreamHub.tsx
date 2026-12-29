@@ -135,20 +135,29 @@ const CinemaMainContent: React.FC<CinemaStreamHubProps> = ({ onBackToPortfolio }
   const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(false)
 
   return (
-    <div className="cinema-shell" data-sidebar-collapsed={isSidebarCollapsed}>
+    <div
+      className="cinema-shell"
+      data-sidebar-collapsed={isSidebarCollapsed}
+      data-intro-active={isCurtainIntroActive}
+    >
       {/* 3D Realistic Cinema Theater Curtain Opening Sequence */}
       {isCurtainIntroActive && <CinemaIntro onComplete={finishCurtainIntro} />}
 
-      <CinemaNavbar
-        onBackToPortfolio={onBackToPortfolio}
-        isSidebarCollapsed={isSidebarCollapsed}
-        onToggleSidebar={() => setIsSidebarCollapsed((collapsed) => !collapsed)}
-      />
+      <div
+        className="cinema-app-content"
+        aria-hidden={isCurtainIntroActive}
+        inert={isCurtainIntroActive}
+      >
+        <CinemaNavbar
+          onBackToPortfolio={onBackToPortfolio}
+          isSidebarCollapsed={isSidebarCollapsed}
+          onToggleSidebar={() => setIsSidebarCollapsed((collapsed) => !collapsed)}
+        />
 
-      {/* Main Streaming Experience Stream */}
-      <main className="cinema-main">
-        {/* If user is on default home with no filters, show Hero + Categorized Rows */}
-        {isBrowsingAll ? (
+        {/* Main Streaming Experience Stream */}
+        <main className="cinema-main">
+          {/* If user is on default home with no filters, show Hero + Categorized Rows */}
+          {isBrowsingAll ? (
           <>
             <CinemaHero />
 
@@ -291,7 +300,7 @@ const CinemaMainContent: React.FC<CinemaStreamHubProps> = ({ onBackToPortfolio }
               />
             )}
           </>
-        ) : (
+          ) : (
           /* Filtered Grid View (Search, Genre selection, Watchlist, or Tab navigation) */
           <div className="cinema-results-page">
             <div className="flex items-center justify-between mb-8 pb-4 border-b border-[#171f45]">
@@ -351,11 +360,11 @@ const CinemaMainContent: React.FC<CinemaStreamHubProps> = ({ onBackToPortfolio }
               </div>
             )}
           </div>
-        )}
-      </main>
+          )}
+        </main>
 
-      {/* KKPhim Stream Connection Overlay */}
-      {isConnectingStream && (
+        {/* KKPhim Stream Connection Overlay */}
+        {isConnectingStream && (
         <div
           className="fixed inset-0 z-50 flex flex-col items-center justify-center bg-black/85 backdrop-blur-md animate-in fade-in duration-200"
           role="status"
@@ -369,16 +378,17 @@ const CinemaMainContent: React.FC<CinemaStreamHubProps> = ({ onBackToPortfolio }
             Đang phân giải danh sách tập và máy chủ video tốc độ cao
           </p>
         </div>
-      )}
+        )}
 
-      {/* Movie Details Modal */}
-      <CinemaDetailModal />
+        {/* Movie Details Modal */}
+        <CinemaDetailModal />
 
-      {/* Video Player Modal */}
-      <CinemaVideoPlayer />
+        {/* Video Player Modal */}
+        <CinemaVideoPlayer />
 
-      {/* Cinema Minimal Footer */}
-      <CinemaFooter />
+        {/* Cinema Minimal Footer */}
+        <CinemaFooter />
+      </div>
     </div>
   )
 }
