@@ -182,9 +182,13 @@ export const AllSongsView: React.FC = () => {
 }
 
 export const DiscoverView: React.FC = () => {
-  const { categories, curatedTracks, allTracks, playQueue } = useMusicTheater()
+  const { categories, allTracks, playQueue } = useMusicTheater()
   const { language, t } = useMusicI18n()
   const trackById = useMemo(() => new Map(allTracks.map((t) => [t.id, t])), [allTracks])
+  const catalogTracks = useMemo(
+    () => allTracks.filter((track) => track.sourceType === 'curated'),
+    [allTracks]
+  )
 
   return (
     <div className="space-y-8">
@@ -246,7 +250,7 @@ export const DiscoverView: React.FC = () => {
         >
           {t.allSongsTitle}
         </h3>
-        <MusicTrackList tracks={curatedTracks} />
+        <MusicTrackList tracks={catalogTracks} />
       </section>
     </div>
   )

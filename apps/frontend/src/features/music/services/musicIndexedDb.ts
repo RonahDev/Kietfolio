@@ -2,10 +2,11 @@ import { SITE_CONFIG } from '@/config/site'
 import type { MusicHistoryEntry, MusicPlaylist, MusicTrack } from '../types/music'
 
 const DB_NAME = SITE_CONFIG.storageKeys.musicDbName
-const DB_VERSION = 1
+const DB_VERSION = 2
 
 const STORES = {
   tracks: 'tracks',
+  apiTracks: 'apiTracks',
   audioBlobs: 'audioBlobs',
   playlists: 'playlists',
   favorites: 'favorites',
@@ -27,6 +28,7 @@ interface FavoritesRecord {
  */
 const memoryFallback = {
   tracks: new Map<string, MusicTrack>(),
+  apiTracks: new Map<string, MusicTrack>(),
   audioBlobs: new Map<string, Blob>(),
   playlists: new Map<string, MusicPlaylist>(),
   favorites: [] as string[],
@@ -45,6 +47,7 @@ export function resetMusicDbConnectionForTests(): void {
     openDbPromise = null
   }
   memoryFallback.tracks.clear()
+  memoryFallback.apiTracks.clear()
   memoryFallback.audioBlobs.clear()
   memoryFallback.playlists.clear()
   memoryFallback.favorites = []
@@ -66,6 +69,9 @@ function getDb(): Promise<IDBDatabase> {
       const db = request.result
       if (!db.objectStoreNames.contains(STORES.tracks)) {
         db.createObjectStore(STORES.tracks, { keyPath: 'id' })
+      }
+      if (!db.objectStoreNames.contains(STORES.apiTracks)) {
+        db.createObjectStore(STORES.apiTracks, { keyPath: 'id' })
       }
       if (!db.objectStoreNames.contains(STORES.audioBlobs)) {
         db.createObjectStore(STORES.audioBlobs, { keyPath: 'id' })
@@ -147,6 +153,27 @@ export const musicIndexedDb = {
     const db = await getDb()
     const tx = db.transaction(STORES.tracks, 'readonly')
     const results = await wrapRequest<MusicTrack[]>(tx.objectStore(STORES.tracks).getAll())
+    return Array.isArray(results) ? results : []
+  },
+
+  async saveApiTracks(tracks: MusicTrack[]): Promise<void> {
+    if (tracks.length === 0) return
+    if (!hasIndexedDb()) {
+      for (const track of tracks) memoryFallback.apiTracks.set(track.id, track)
+      return
+    }
+    const db = await getDb()
+    const tx = db.transaction(STORES.apiTracks, 'readwrite')
+    const store = tx.objectStore(STORES.apiTracks)
+    for (const track of tracks) store.put(track)
+    await wrapTransaction(tx)
+  },
+
+  async getAllApiTracks(): Promise<MusicTrack[]> {
+    if (!hasIndexedDb()) return Array.from(memoryFallback.apiTracks.values())
+    const db = await getDb()
+    const tx = db.transaction(STORES.apiTracks, 'readonly')
+    const results = await wrapRequest<MusicTrack[]>(tx.objectStore(STORES.apiTracks).getAll())
     return Array.isArray(results) ? results : []
   },
 
@@ -269,6 +296,7 @@ export const musicIndexedDb = {
   async clearAllLocalMusicData(): Promise<void> {
     if (!hasIndexedDb()) {
       memoryFallback.tracks.clear()
+      memoryFallback.apiTracks.clear()
       memoryFallback.audioBlobs.clear()
       memoryFallback.playlists.clear()
       memoryFallback.favorites = []
@@ -277,10 +305,18 @@ export const musicIndexedDb = {
     }
     const db = await getDb()
     const tx = db.transaction(
-      [STORES.tracks, STORES.audioBlobs, STORES.playlists, STORES.favorites, STORES.history],
+      [
+        STORES.tracks,
+        STORES.apiTracks,
+        STORES.audioBlobs,
+        STORES.playlists,
+        STORES.favorites,
+        STORES.history,
+      ],
       'readwrite'
     )
     tx.objectStore(STORES.tracks).clear()
+    tx.objectStore(STORES.apiTracks).clear()
     tx.objectStore(STORES.audioBlobs).clear()
     tx.objectStore(STORES.playlists).clear()
     tx.objectStore(STORES.favorites).clear()

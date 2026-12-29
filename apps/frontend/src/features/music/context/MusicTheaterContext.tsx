@@ -188,16 +188,24 @@ export const MusicTheaterProvider: React.FC<{ children: React.ReactNode }> = ({ 
     let cancelled = false
     async function hydrate() {
       try {
-        const [tracks, savedPlaylists, savedFavorites, savedHistory] = await Promise.all([
+        const [tracks, savedPlaylists, savedFavorites, savedHistory, cachedApiTracks] = await Promise.all([
           musicIndexedDb.getAllImportedTracks(),
           musicIndexedDb.getAllPlaylists(),
           musicIndexedDb.getFavorites(),
           musicIndexedDb.getHistory(),
+          musicIndexedDb.getAllApiTracks(),
         ])
         const remotePlaylists = localStorage.getItem(SITE_CONFIG.storageKeys.jwtToken)
           ? await musicLibraryApi.list().catch(() => [])
           : []
         if (cancelled) return
+        setApiTracks((prev) => {
+          const mergedById = new Map(cachedApiTracks.map((track) => [track.id, track]))
+          for (const track of prev) mergedById.set(track.id, track)
+          const merged = Array.from(mergedById.values())
+          apiTracksRef.current = merged
+          return merged
+        })
         setImportedTracks((prev) => {
           const seen = new Set(prev.map((t) => t.id))
           const merged = [...prev, ...tracks.filter((t) => !seen.has(t.id))]
@@ -239,11 +247,13 @@ export const MusicTheaterProvider: React.FC<{ children: React.ReactNode }> = ({ 
 
   const mergeApiTracks = useCallback((incoming: MusicTrack[]) => {
     if (incoming.length === 0) return
-    setApiTracks((prev) => {
-      const map = new Map<string, MusicTrack>()
-      for (const t of prev) map.set(t.id, t)
-      for (const t of incoming) map.set(t.id, t)
-      return Array.from(map.values())
+    const mergedById = new Map(apiTracksRef.current.map((track) => [track.id, track]))
+    for (const track of incoming) mergedById.set(track.id, track)
+    const merged = Array.from(mergedById.values())
+    apiTracksRef.current = merged
+    setApiTracks(merged)
+    void musicIndexedDb.saveApiTracks(incoming).catch(() => {
+      // Keep the live results available for this session if browser storage is unavailable.
     })
   }, [])
 
@@ -254,7 +264,7 @@ export const MusicTheaterProvider: React.FC<{ children: React.ReactNode }> = ({ 
     setIsSyncingMusicApi(true)
     try {
       const [topRes, vpopRes, globalRes] = await Promise.allSettled([
-        fetchVietnamTopSongsApi(20),
+        fetchVietnamTopSongsApi(50),
         fetchTrendingVpopApi(),
         fetchGlobalTopSongsApi(15),
       ])

@@ -27,7 +27,11 @@ export const MusicDashboardView: React.FC<MusicDashboardViewProps> = ({ onOpenIm
   const { t } = useMusicI18n()
 
   const trackById = new Map(allTracks.map((t) => [t.id, t]))
-  const vpopTracks = allTracks.filter((t) => t.id.startsWith('vpop_'))
+  const vpopTracks = allTracks
+    .filter((track) => track.id.startsWith('vpop_') || track.id.startsWith('itunes_vpop_'))
+    .sort(
+      (a, b) => Number(b.id.startsWith('itunes_vpop_')) - Number(a.id.startsWith('itunes_vpop_'))
+    )
   const recentlyPlayedTracks = historyEntries
     .map((entry) => trackById.get(entry.trackId))
     .filter((t): t is NonNullable<typeof t> => Boolean(t))
@@ -168,7 +172,7 @@ export const MusicDashboardView: React.FC<MusicDashboardViewProps> = ({ onOpenIm
               <ArrowRight className="w-3.5 h-3.5" />
             </button>
           </div>
-          <MusicTrackList tracks={vpopTracks.slice(0, 4)} />
+          <MusicTrackList tracks={vpopTracks.slice(0, 10)} />
         </section>
       )}
 

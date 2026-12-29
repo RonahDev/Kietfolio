@@ -223,10 +223,21 @@ export async function fetchGlobalTopSongsApi(limit = 15): Promise<MusicTrack[]> 
  * Fetch Trending V-Pop hits across top Vietnamese artists via iTunes Search API
  */
 export async function fetchTrendingVpopApi(): Promise<MusicTrack[]> {
-  const featuredQueries = ['V-Pop', 'HIEUTHUHAI', 'tlinh', 'SOOBIN', 'Bích Phương']
+  const featuredQueries = [
+    'V-Pop',
+    'HIEUTHUHAI',
+    'tlinh',
+    'SOOBIN',
+    'Bích Phương',
+    'Sơn Tùng M-TP',
+    'Hòa Minzy',
+    'Mỹ Tâm',
+    'Phan Mạnh Quỳnh',
+    'Vũ.',
+  ]
   try {
     const settled = await Promise.allSettled(
-      featuredQueries.map((q) => searchMusicViaApi(q, 5, 'vn'))
+      featuredQueries.map((q) => searchMusicViaApi(q, 8, 'vn'))
     )
     const merged: MusicTrack[] = []
     const seen = new Set<string>()
