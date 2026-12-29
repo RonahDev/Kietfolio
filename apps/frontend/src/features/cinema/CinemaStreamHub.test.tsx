@@ -67,6 +67,22 @@ describe('CinemaStreamHub Component Suite', () => {
   })
 
   it('reveals the CinemaStream layout only after the curtain intro completes', async () => {
+    // Keep the opening-sequence assertion independent of a reduced-motion stub
+    // left behind by another test file (Vitest runs with isolate disabled).
+    Object.defineProperty(window, 'matchMedia', {
+      configurable: true,
+      writable: true,
+      value: vi.fn().mockImplementation((media: string) => ({
+        matches: false,
+        media,
+        onchange: null,
+        addListener: vi.fn(),
+        removeListener: vi.fn(),
+        addEventListener: vi.fn(),
+        removeEventListener: vi.fn(),
+        dispatchEvent: vi.fn(),
+      })),
+    })
     sessionStorage.removeItem('kietfolio_cinema_curtain_seen')
     const { container } = await renderWithProviders(
       <CinemaStreamHub onBackToPortfolio={vi.fn()} />

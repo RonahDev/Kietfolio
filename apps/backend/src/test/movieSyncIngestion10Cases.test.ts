@@ -253,6 +253,7 @@ describe('Automated Movie Sync & Ingestion Engine — 10 Comprehensive Testcases
       includeKKPhimSingle: true,
       includeKKPhimSeries: true,
       includeKKPhimAnimation: true,
+      maxItemsPerSource: 12,
     })
 
     expect(catSpy).toHaveBeenCalledWith('phim-le', 'single-movies', 12)
