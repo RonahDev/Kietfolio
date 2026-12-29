@@ -89,14 +89,14 @@ export const CinemaNavbar: React.FC<CinemaNavbarProps> = ({ onBackToPortfolio })
           : 'bg-gradient-to-b from-[#08090d]/90 via-[#08090d]/40 to-transparent py-5'
       }`}
     >
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex items-center justify-between gap-4">
+      <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 flex items-center justify-between gap-2 sm:gap-4">
         {/* Left: Brand Identity & Back to Portfolio */}
-        <div className="flex items-center gap-6">
+        <div className="flex min-w-0 items-center gap-2 sm:gap-6">
           <button
             type="button"
             onClick={onBackToPortfolio}
             aria-label="Quay lại Portfolio"
-            className="group flex min-h-11 items-center justify-center gap-1.5 px-3 py-2 rounded-full bg-[#11131a] border border-[#181b24] text-xs font-mono text-[#a1a1aa] hover:text-[#f5f5f5] hover:border-[#a51d35] transition-all cursor-pointer"
+            className="group flex h-11 w-11 shrink-0 items-center justify-center gap-1.5 rounded-full bg-[#11131a] border border-[#181b24] text-xs font-mono text-[#a1a1aa] hover:text-[#f5f5f5] hover:border-[#a51d35] transition-all cursor-pointer sm:w-auto sm:px-3"
             title="Quay lại Portfolio chính của Mai Anh Kiệt"
           >
             <ArrowLeft className="w-3.5 h-3.5 group-hover:-translate-x-0.5 transition-transform" />
@@ -107,15 +107,15 @@ export const CinemaNavbar: React.FC<CinemaNavbarProps> = ({ onBackToPortfolio })
             onClick={() => handleTabClick('all')}
             className="flex items-center gap-2.5 cursor-pointer group"
           >
-            <div className="w-9 h-9 rounded-sm bg-gradient-to-br from-[#a51d35] to-[#5a0f1d] border border-[#d4af70]/40 flex items-center justify-center text-[#d4af70] shadow-[0_0_15px_rgba(165,29,53,0.5)] group-hover:scale-105 transition-transform">
+            <div className="w-8 h-8 shrink-0 rounded-sm bg-gradient-to-br from-[#a51d35] to-[#5a0f1d] border border-[#d4af70]/40 flex items-center justify-center text-[#d4af70] shadow-[0_0_15px_rgba(165,29,53,0.5)] group-hover:scale-105 transition-transform sm:w-9 sm:h-9">
               <Film className="w-5 h-5" />
             </div>
             <div>
               <div className="flex items-center gap-1.5">
-                <span className="text-base sm:text-lg font-black tracking-wider text-[#f5f5f5] font-mono">
+                <span className="whitespace-nowrap text-xs sm:text-lg font-black tracking-wider text-[#f5f5f5] font-mono">
                   CINEMA<span className="text-[#a51d35]">STREAM</span>
                 </span>
-                <span className="px-1.5 py-0.2 rounded-xs bg-[#d4af70]/20 text-[#d4af70] text-[9px] font-mono font-bold tracking-widest uppercase">
+                <span className="hidden sm:inline-flex px-1.5 py-0.2 rounded-xs bg-[#d4af70]/20 text-[#d4af70] text-[9px] font-mono font-bold tracking-widest uppercase">
                   4K
                 </span>
               </div>
@@ -302,7 +302,7 @@ export const CinemaNavbar: React.FC<CinemaNavbarProps> = ({ onBackToPortfolio })
         </div>
 
         {/* Right: Search, Replay Curtain, User Profile */}
-        <div className="flex items-center gap-3">
+        <div className="flex shrink-0 items-center gap-1 sm:gap-3">
           {/* Search Box */}
           <div className="relative flex items-center">
             {isSearchOpen ? (
@@ -332,7 +332,7 @@ export const CinemaNavbar: React.FC<CinemaNavbarProps> = ({ onBackToPortfolio })
                 type="button"
                 onClick={() => setIsSearchOpen(true)}
                 aria-label="Tìm kiếm phim"
-                className="inline-flex h-11 w-11 items-center justify-center rounded-full text-[#a1a1aa] hover:text-[#f5f5f5] hover:bg-[#11131a] transition-colors cursor-pointer"
+                className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-[#a1a1aa] hover:text-[#f5f5f5] hover:bg-[#11131a] transition-colors cursor-pointer"
                 title="Tìm kiếm phim"
               >
                 <Search className="w-4 h-4" />
@@ -349,11 +349,12 @@ export const CinemaNavbar: React.FC<CinemaNavbarProps> = ({ onBackToPortfolio })
                 new CustomEvent('kietfolio:navigate-view', { detail: { view: 'music' } })
               )
             }}
-            className="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-gradient-to-r from-amber-500/25 via-[#542C35]/60 to-amber-500/25 border border-amber-400/70 text-xs font-mono text-amber-200 hover:text-white hover:border-amber-300 transition-all cursor-pointer shadow-[0_0_12px_rgba(245,158,11,0.25)] hover:shadow-[0_0_18px_rgba(245,158,11,0.5)]"
+            aria-label="Mở khu vực nghe nhạc"
+            className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-gradient-to-r from-amber-500/25 via-[#542C35]/60 to-amber-500/25 border border-amber-400/70 text-xs font-mono text-amber-200 hover:text-white hover:border-amber-300 transition-all cursor-pointer shadow-[0_0_12px_rgba(245,158,11,0.25)] hover:shadow-[0_0_18px_rgba(245,158,11,0.5)] sm:h-auto sm:w-auto sm:gap-1.5 sm:px-3 sm:py-1.5"
             title="Mở Nền Tảng Nghe Nhạc (Private Music Theater)"
           >
             <Music className="w-3.5 h-3.5 text-amber-400 animate-pulse" />
-            <span className="text-[11px] font-bold text-amber-300">Nghe Nhạc</span>
+            <span className="hidden sm:inline text-[11px] font-bold text-amber-300">Nghe Nhạc</span>
             <span className="hidden sm:inline px-1 py-0.2 rounded-xs bg-amber-400/30 text-amber-300 text-[9px] font-bold">
               MỚI
             </span>
@@ -428,7 +429,7 @@ export const CinemaNavbar: React.FC<CinemaNavbarProps> = ({ onBackToPortfolio })
             aria-label={isMobileMenuOpen ? 'Đóng menu' : 'Mở menu'}
             aria-expanded={isMobileMenuOpen}
             aria-controls="cinema-mobile-menu"
-            className="lg:hidden inline-flex h-11 w-11 items-center justify-center rounded-sm text-[#a1a1aa] hover:text-white cursor-pointer"
+            className="lg:hidden inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-sm text-[#a1a1aa] hover:text-white cursor-pointer"
           >
             <Menu className="w-5 h-5" />
           </button>
@@ -442,7 +443,7 @@ export const CinemaNavbar: React.FC<CinemaNavbarProps> = ({ onBackToPortfolio })
             <button
               type="button"
               onClick={() => handleTabClick('all')}
-              className={`p-2 rounded-sm text-left ${
+              className={`flex min-h-11 items-center px-3 py-2 rounded-sm text-left ${
                 activeTab === 'all' ? 'bg-[#a51d35]/20 text-white font-bold' : 'text-[#a1a1aa]'
               }`}
             >
@@ -451,7 +452,7 @@ export const CinemaNavbar: React.FC<CinemaNavbarProps> = ({ onBackToPortfolio })
             <button
               type="button"
               onClick={() => handleTabClick('theatrical')}
-              className={`p-2 rounded-sm text-left flex items-center justify-between ${
+              className={`flex min-h-11 items-center justify-between px-3 py-2 rounded-sm text-left ${
                 activeTab === 'theatrical' ? 'bg-[#a51d35]/20 text-white font-bold' : 'text-[#a1a1aa]'
               }`}
             >
@@ -463,7 +464,7 @@ export const CinemaNavbar: React.FC<CinemaNavbarProps> = ({ onBackToPortfolio })
             <button
               type="button"
               onClick={() => handleTabClick('movies')}
-              className={`p-2 rounded-sm text-left ${
+              className={`flex min-h-11 items-center px-3 py-2 rounded-sm text-left ${
                 activeTab === 'movies' ? 'bg-[#a51d35]/20 text-white font-bold' : 'text-[#a1a1aa]'
               }`}
             >
@@ -472,7 +473,7 @@ export const CinemaNavbar: React.FC<CinemaNavbarProps> = ({ onBackToPortfolio })
             <button
               type="button"
               onClick={() => handleTabClick('series')}
-              className={`p-2 rounded-sm text-left ${
+              className={`flex min-h-11 items-center px-3 py-2 rounded-sm text-left ${
                 activeTab === 'series' ? 'bg-[#a51d35]/20 text-white font-bold' : 'text-[#a1a1aa]'
               }`}
             >
@@ -481,7 +482,7 @@ export const CinemaNavbar: React.FC<CinemaNavbarProps> = ({ onBackToPortfolio })
             <button
               type="button"
               onClick={() => handleTabClick('trending')}
-              className={`p-2 rounded-sm text-left ${
+              className={`flex min-h-11 items-center px-3 py-2 rounded-sm text-left ${
                 activeTab === 'trending' ? 'bg-[#a51d35]/20 text-white font-bold' : 'text-[#a1a1aa]'
               }`}
             >
@@ -490,7 +491,7 @@ export const CinemaNavbar: React.FC<CinemaNavbarProps> = ({ onBackToPortfolio })
             <button
               type="button"
               onClick={() => handleTabClick('watchlist')}
-              className={`p-2 rounded-sm text-left ${
+              className={`flex min-h-11 items-center px-3 py-2 rounded-sm text-left ${
                 activeTab === 'watchlist' ? 'bg-[#a51d35]/20 text-white font-bold' : 'text-[#a1a1aa]'
               }`}
             >
@@ -507,7 +508,7 @@ export const CinemaNavbar: React.FC<CinemaNavbarProps> = ({ onBackToPortfolio })
                   new CustomEvent('kietfolio:navigate-view', { detail: { view: 'music' } })
                 )
               }}
-              className="w-full flex items-center justify-between p-2.5 rounded-sm bg-gradient-to-r from-amber-500/25 to-[#321B22]/80 border border-amber-400/60 text-amber-200 text-xs font-mono font-bold"
+              className="w-full min-h-11 flex items-center justify-between px-3 py-2 rounded-sm bg-gradient-to-r from-amber-500/25 to-[#321B22]/80 border border-amber-400/60 text-amber-200 text-xs font-mono font-bold"
             >
               <div className="flex items-center gap-2">
                 <Music className="w-4 h-4 text-amber-400 animate-pulse" />
@@ -523,7 +524,7 @@ export const CinemaNavbar: React.FC<CinemaNavbarProps> = ({ onBackToPortfolio })
               <button
                 type="button"
                 onClick={() => setIsMobileGenreOpen(!isMobileGenreOpen)}
-                className="w-full p-2 rounded-sm text-left flex items-center justify-between text-[#a1a1aa] hover:text-white transition-colors"
+                className="w-full min-h-11 px-3 py-2 rounded-sm text-left flex items-center justify-between text-[#a1a1aa] hover:text-white transition-colors"
               >
                 <span className="font-bold">
                   {selectedGenre === 'all'
@@ -554,7 +555,7 @@ export const CinemaNavbar: React.FC<CinemaNavbarProps> = ({ onBackToPortfolio })
                               handleGenreSelect(g.id)
                               setIsMobileMenuOpen(false)
                             }}
-                            className={`p-1.5 text-[11px] rounded-xs text-left truncate transition-colors ${
+                            className={`min-h-10 px-2 text-[11px] rounded-xs text-left truncate transition-colors ${
                               selectedGenre === g.id
                                 ? 'bg-[#a51d35] text-white font-bold'
                                 : 'text-[#a1a1aa] hover:bg-[#181b24] hover:text-white'
