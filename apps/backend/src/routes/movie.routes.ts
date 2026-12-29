@@ -152,6 +152,9 @@ movieRouter.get('/:slug', cacheResponse(60, 'movies'), async (req: Request, res:
         genres: { include: { genre: true } },
         categories: { include: { category: true } },
         episodes: {
+          // Preserve metadata rows for reconciliation while keeping unplayable,
+          // provider-removed episode shells out of the public player response.
+          where: { sources: { some: {} } },
           include: { sources: true },
           orderBy: { episodeNumber: 'asc' },
         },
