@@ -118,13 +118,13 @@ describe('Cinema Video Player & Streaming Watch Engine — 10 Comprehensive Test
 
     const getEpisodeStream = (index: number) => {
       const ep = episodes[index]
-      return ep ? ep.linkM3u8 : 'fallback.mp4'
+      return ep ? ep.linkM3u8 : ''
     }
 
     expect(getEpisodeStream(0)).toBe('https://stream.com/ep1.m3u8')
     expect(getEpisodeStream(1)).toBe('https://stream.com/ep2.m3u8')
     expect(getEpisodeStream(2)).toBe('https://stream.com/ep3.m3u8')
-    expect(getEpisodeStream(99)).toBe('fallback.mp4')
+    expect(getEpisodeStream(99)).toBe('')
   })
 
   // TC-PLY-08: Subtitle cycling

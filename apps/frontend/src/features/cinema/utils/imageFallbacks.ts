@@ -184,7 +184,15 @@ export function getFallbackBackdrop(genres?: string[], franchise?: string, title
 /**
  * Get tailored poster fallback by franchise or genres
  */
-export function getFallbackPoster(genres?: string[], franchise?: string): string {
+export function getFallbackPoster(
+  genres?: string[],
+  franchise?: string,
+  title?: string,
+  year?: number,
+  rating?: number,
+): string {
+  // Never show another movie's genre/franchise artwork as this movie's poster.
+  if (title?.trim()) return generateSvgPoster(title.trim(), year, rating)
   if (franchise && franchise in VERIFIED_CDN_POSTERS) {
     return VERIFIED_CDN_POSTERS[franchise as keyof typeof VERIFIED_CDN_POSTERS]
   }
@@ -245,12 +253,14 @@ export function getOptimizedImageUrl(
   type: 'poster' | 'backdrop' = 'poster',
   genres?: string[],
   franchise?: string,
-  fallbackTitle?: string
+  fallbackTitle?: string,
+  fallbackYear?: number,
+  fallbackRating?: number,
 ): string {
   if (!url || typeof url !== 'string' || url.trim() === '') {
     return type === 'backdrop'
       ? getFallbackBackdrop(genres, franchise, fallbackTitle)
-      : getFallbackPoster(genres, franchise)
+      : getFallbackPoster(genres, franchise, fallbackTitle, fallbackYear, fallbackRating)
   }
 
   const cleanUrl = url.trim()
@@ -341,7 +351,7 @@ export function handleImageFallback(
     franchise = fallbackUrlOrMovie.franchise
     customFallbackUrl = fallbackType === 'backdrop'
       ? getFallbackBackdrop(genres, franchise, title)
-      : getFallbackPoster(genres, franchise)
+      : getFallbackPoster(genres, franchise, title, year, rating)
   }
 
   const stage = img.dataset.fallbackStage

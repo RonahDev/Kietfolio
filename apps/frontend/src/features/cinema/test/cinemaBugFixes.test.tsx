@@ -23,7 +23,7 @@ const mockMovieA: MovieItem = {
   backdropUrl: 'https://phimimg.com/upload/vod/a-bg.jpg',
   posterUrl: 'https://phimimg.com/upload/vod/a-poster.jpg',
   trailerUrl: '',
-  videoStreamUrl: 'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/TearsOfSteel.mp4',
+  videoStreamUrl: '',
   year: 2025,
   rating: 9.0,
   matchPercentage: 95,
@@ -95,6 +95,20 @@ describe('Cinema Page Bug Fixes Regression Suite', () => {
     const calledUrl = String(fetchSpy.mock.calls[0][0])
     expect(calledUrl).toBe('/api/movies?limit=50')
     expect(calledUrl).not.toContain('/api/api/')
+  })
+
+  it('FIX-01b: backend movies without a stream remain unavailable instead of getting a sample video', async () => {
+    vi.spyOn(globalThis, 'fetch').mockResolvedValue({
+      ok: true,
+      json: async () => ({ success: true, data: { movies: [{
+        id: 'missing-stream', titleVi: 'Missing Stream', posterUrl: '', backdropUrl: '', videoStreamUrl: null,
+        genres: [],
+      }] } }),
+    } as Response)
+
+    const movies = await fetchBackendLiveMovies()
+    expect(movies[0].videoStreamUrl).toBe('')
+    expect(movies[0].videoStreamUrl).not.toContain('sample/')
   })
 
   it('FIX-02: KKPhim phimimg.com artwork is served directly over HTTPS without wsrv.nl wrapping', async () => {
@@ -199,7 +213,7 @@ describe('Cinema Page Bug Fixes Regression Suite', () => {
     await act(async () => {
       fireEvent.click(screen.getByText('Tập 3'))
     })
-    expect(screen.getByText('TẬP 3')).toBeDefined()
+    expect(screen.getByText('Tập 3')).toBeDefined()
 
     // Switch to Movie B -> episode index resets to 0 (not stale index 2)
     await act(async () => {
@@ -213,7 +227,61 @@ describe('Cinema Page Bug Fixes Regression Suite', () => {
     await act(async () => {
       fireEvent(videoEl!, new Event('error'))
     })
-    expect(screen.getByText(/CHẠY LUỒNG DỰ PHÒNG 4K TRÊN WEB/i)).toBeDefined()
+    expect(screen.getByText(/Không thể phát video/i)).toBeDefined()
+    expect(screen.queryByText(/CHẠY LUỒNG DỰ PHÒNG/i)).toBeNull()
+    expect(screen.getByRole('button', { name: /XEM TRAILER/i })).toBeDefined()
+  })
+
+  it('FIX-05b: shows the unavailable state without assigning unrelated fallback media', async () => {
+    const movieWithoutStream: MovieItem = {
+      ...mockMovieA,
+      id: 'missing-stream',
+      title: 'Movie Without Stream',
+      episodes: [],
+      videoStreamUrl: '',
+      youtubeKey: 'dQw4w9WgXcQ',
+      trailerUrl: 'https://www.youtube.com/watch?v=dQw4w9WgXcQ',
+    }
+    const PlayerHarness: React.FC = () => {
+      const { playMovie } = useCinema()
+      return <button type="button" onClick={() => playMovie(movieWithoutStream)}>Play missing stream</button>
+    }
+    const { container } = await renderWithAppProviders(
+      <CinemaProvider><PlayerHarness /><CinemaVideoPlayer /></CinemaProvider>
+    )
+
+    await act(async () => fireEvent.click(screen.getByText('Play missing stream')))
+    expect(screen.getByText(/Phim này hiện chưa có nguồn phát video khả dụng/i)).toBeDefined()
+    expect((container.querySelector('video') as HTMLVideoElement).getAttribute('src')).toBeNull()
+
+    await act(async () => fireEvent.click(screen.getByRole('button', { name: /XEM TRAILER/i })))
+    expect(container.querySelector('iframe')?.getAttribute('src')).toContain('dQw4w9WgXcQ')
+  })
+
+  it('FIX-05c: does not reuse episode one stream when the selected episode has no source', async () => {
+    const movieWithMissingEpisodeSource: MovieItem = {
+      ...mockMovieA,
+      id: 'missing-episode-source',
+      videoStreamUrl: 'https://stream.example.com/episode-1.m3u8',
+      episodes: [
+        { name: 'Tập 1', slug: 'ep-1', linkM3u8: 'https://stream.example.com/episode-1.m3u8' },
+        { name: 'Tập 2', slug: 'ep-2', linkM3u8: '' },
+      ],
+    }
+    const PlayerHarness: React.FC = () => {
+      const { playMovie } = useCinema()
+      return <button type="button" onClick={() => playMovie(movieWithMissingEpisodeSource)}>Play episode source test</button>
+    }
+    const { container } = await renderWithAppProviders(
+      <CinemaProvider><PlayerHarness /><CinemaVideoPlayer /></CinemaProvider>
+    )
+
+    await act(async () => fireEvent.click(screen.getByText('Play episode source test')))
+    await act(async () => fireEvent.click(screen.getByText(/CHỌN TẬP \(2\)/i)))
+    await act(async () => fireEvent.click(screen.getByText('Tập 2')))
+
+    expect(screen.getByText(/Phim này hiện chưa có nguồn phát video khả dụng/i)).toBeDefined()
+    expect((container.querySelector('video') as HTMLVideoElement).getAttribute('src')).toBeNull()
   })
 
   it('FIX-06: CinemaMovieCard keeps loaded opacity-100 when parent re-renders with identical poster URL', async () => {

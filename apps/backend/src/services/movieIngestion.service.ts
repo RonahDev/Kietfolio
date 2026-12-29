@@ -65,6 +65,22 @@ export interface SyncOptions {
   requirePersistence?: boolean
 }
 
+/** Keep grouped provider entries (for example, dubbed episodes 01–05) distinct
+ * from canonical single episodes while retaining a deterministic database key. */
+export function getProviderEpisodeNumber(name: string, slug: string, fallbackIndex: number): number {
+  const labels = [name, slug.replace(/[-_]+/g, ' ')]
+  for (const label of labels) {
+    const range = label.match(/(?:tập|episode|ep)\s*0*(\d{1,4})\s*[-–~]\s*0*(\d{1,4})/i)
+      ?? label.match(/^\s*0*(\d{1,4})\s*[-–~]\s*0*(\d{1,4})\s*$/)
+    if (range) return 1_000_000 + Number(range[1]) * 10_000 + Number(range[2])
+
+    const single = label.match(/(?:tập|episode|ep)\s*0*(\d{1,4})/i)
+      ?? label.match(/^\s*0*(\d{1,4})\s*$/)
+    if (single) return Number(single[1])
+  }
+  return fallbackIndex + 1
+}
+
 const TMDB_GENRES_MAP: Record<number, string> = {
   28: 'action',
   12: 'adventure',
@@ -152,16 +168,22 @@ export class MovieIngestionService {
         const sName = server.server_name || 'VIP Server'
         const sData = Array.isArray(server.server_data) ? server.server_data : []
         sData.forEach((ep: any, idx: number) => {
+          const name = typeof ep.name === 'string' && ep.name.trim()
+            ? ep.name.trim()
+            : `Tập ${idx + 1}`
+          const episodeSlug = typeof ep.slug === 'string' && ep.slug.trim()
+            ? ep.slug.trim()
+            : `tap-${idx + 1}`
           if (!primaryStreamUrl && ep.link_m3u8) {
             primaryStreamUrl = ep.link_m3u8
           }
           episodeList.push({
-            name: ep.name || `Tập ${idx + 1}`,
-            slug: ep.slug || `tap-${idx + 1}`,
+            name,
+            slug: episodeSlug,
             linkM3u8: ep.link_m3u8 || undefined,
             linkEmbed: ep.link_embed || undefined,
             serverName: sName,
-            episodeNumber: idx + 1,
+            episodeNumber: getProviderEpisodeNumber(name, episodeSlug, idx),
           })
         })
       }

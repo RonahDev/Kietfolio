@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react'
 import type { MovieItem } from '../types/cinema'
 import { useCinema } from '../hooks/useCinema'
 import { Play, Plus, Check, Info, Star, Film, Sparkles } from 'lucide-react'
-import { getOptimizedImageUrl, getFallbackPoster, generateSvgPoster } from '../utils/imageFallbacks'
+import { getOptimizedImageUrl, getFallbackPoster } from '../utils/imageFallbacks'
 import { getMoviePrimaryGenreLabel, getGenreLabel } from '../utils/genreUtils'
 
 interface CinemaMovieCardProps {
@@ -18,7 +18,10 @@ export const CinemaMovieCard: React.FC<CinemaMovieCardProps> = ({ movie }) => {
     movie.posterUrl,
     'poster',
     movie.genres,
-    movie.franchise
+    movie.franchise,
+    movie.title,
+    movie.year,
+    movie.rating
   )
 
   const [currentPoster, setCurrentPoster] = useState(initialPoster)
@@ -35,18 +38,9 @@ export const CinemaMovieCard: React.FC<CinemaMovieCardProps> = ({ movie }) => {
   }, [initialPoster, currentPoster])
 
   const handleCardImageError = () => {
-    const fallback = getFallbackPoster(movie.genres, movie.franchise)
-    if (currentPoster !== fallback) {
-      setCurrentPoster(fallback)
-    } else {
-      // Stage 2: Fallback to tailored dynamic SVG Poster with title, year and rating
-      const svgFallback = generateSvgPoster(movie.title, movie.year, movie.rating)
-      if (currentPoster !== svgFallback) {
-        setCurrentPoster(svgFallback)
-      } else {
-        setHasImageError(true)
-      }
-    }
+    const fallback = getFallbackPoster(movie.genres, movie.franchise, movie.title, movie.year, movie.rating)
+    if (currentPoster !== fallback) setCurrentPoster(fallback)
+    else setHasImageError(true)
   }
 
   const hasTrailer = Boolean(

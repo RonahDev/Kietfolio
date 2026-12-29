@@ -9,8 +9,12 @@ export async function persistMovieEpisodes(
   episodes: NonNullable<NormalizedMoviePayload['episodes']>,
 ) {
   if (!episodes.length) return
-  // Providers may return multiple servers for the same numbered episode.
-  const unique = new Map(episodes.map((episode) => [episode.episodeNumber, episode]))
+  // Keep the first server's canonical label, while attaching every server stream
+  // below. Grouped entries use their own stable episode number from ingestion.
+  const unique = new Map<number, (typeof episodes)[number]>()
+  for (const episode of episodes) {
+    if (!unique.has(episode.episodeNumber)) unique.set(episode.episodeNumber, episode)
+  }
   const rows = [...unique.values()].map((episode) => Prisma.sql`(
     ${randomUUID()}, ${movieId}, ${episode.episodeNumber}, ${episode.name}, ${episode.slug}
   )`)
@@ -24,18 +28,41 @@ export async function persistMovieEpisodes(
   const ids = new Map(saved.map((episode) => [episode.episode_number, episode.id]))
   const existing = await tx.episodeSource.findMany({
     where: { episodeId: { in: saved.map((episode) => episode.id) } },
-    select: { episodeId: true, videoUrl: true },
+    select: { id: true, episodeId: true, serverName: true, videoUrl: true },
   })
-  const seen = new Set(existing.map((source) => JSON.stringify([source.episodeId, source.videoUrl])))
+  const managedServerNames = new Set<string>()
+  const incomingKeys = new Set<string>()
+  for (const episode of episodes) {
+    if (!episode.linkM3u8) continue
+    const serverName = episode.serverName || 'VIP Server'
+    managedServerNames.add(serverName)
+    const episodeId = ids.get(episode.episodeNumber)
+    if (episodeId) incomingKeys.add(JSON.stringify([episodeId, serverName, episode.linkM3u8]))
+  }
+
+  // Reconcile provider-managed servers so grouped source entries from older syncs
+  // do not remain attached to unrelated single episodes. Other server names stay intact.
+  const staleSourceIds = existing
+    .filter((source) => managedServerNames.has(source.serverName)
+      && !incomingKeys.has(JSON.stringify([source.episodeId, source.serverName, source.videoUrl])))
+    .map((source) => source.id)
+  if (staleSourceIds.length) {
+    await tx.episodeSource.deleteMany({ where: { id: { in: staleSourceIds } } })
+  }
+
+  const seen = new Set(existing
+    .filter((source) => !staleSourceIds.includes(source.id))
+    .map((source) => JSON.stringify([source.episodeId, source.serverName, source.videoUrl])))
   const sources: Prisma.EpisodeSourceCreateManyInput[] = []
   for (const episode of episodes) {
     const episodeId = ids.get(episode.episodeNumber)
     if (!episodeId || !episode.linkM3u8) continue
-    const key = JSON.stringify([episodeId, episode.linkM3u8])
+    const serverName = episode.serverName || 'VIP Server'
+    const key = JSON.stringify([episodeId, serverName, episode.linkM3u8])
     if (seen.has(key)) continue
     seen.add(key)
     sources.push({ episodeId, videoUrl: episode.linkM3u8,
-      serverName: episode.serverName || 'VIP Server', quality: '4K', status: 'active' })
+      serverName, quality: '4K', status: 'active' })
   }
   if (sources.length) await tx.episodeSource.createMany({ data: sources })
 }

@@ -97,8 +97,11 @@ export const CinemaVideoPlayer: React.FC = () => {
   // Derive active stream URL (either chosen episode or movie default)
   const activeStreamUrl =
     playingMovie?.episodes && playingMovie.episodes.length > 0
-      ? playingMovie.episodes[currentEpIndex]?.linkM3u8 || playingMovie.videoStreamUrl
-      : playingMovie?.videoStreamUrl || 'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/TearsOfSteel.mp4'
+      ? playingMovie.episodes[currentEpIndex]?.linkM3u8 || (currentEpIndex === 0 ? playingMovie.videoStreamUrl : '')
+      : playingMovie?.videoStreamUrl || ''
+
+  const getEpisodeDisplayName = (name: string) =>
+    /^\s*tập\b/i.test(name) ? name.trim() : `Tập ${name.trim()}`
 
   // Auto-hide controls during playback after 3.5s of inactivity
   const handleMouseMove = useCallback(() => {
@@ -226,7 +229,16 @@ export const CinemaVideoPlayer: React.FC = () => {
   // ========================================================
   useEffect(() => {
     const video = videoRef.current
-    if (!playingMovie || !video || !activeStreamUrl || viewMode === 'youtube') return
+    if (!playingMovie || !video || viewMode === 'youtube') return
+
+    if (!activeStreamUrl) {
+      if (!video.paused) video.pause()
+      video.removeAttribute('src')
+      setStreamError('Phim này hiện chưa có nguồn phát video khả dụng. Bạn có thể xem trailer nếu có.')
+      setIsBuffering(false)
+      setIsPlaying(false)
+      return
+    }
 
     setStreamError(null)
     setIsBuffering(true)
@@ -249,7 +261,7 @@ export const CinemaVideoPlayer: React.FC = () => {
     const handleVideoElementError = () => {
       setIsBuffering(false)
       setIsPlaying(false)
-      setStreamError('Không thể phát luồng video hiện tại. Bạn có thể chuyển sang luồng dự phòng 4K hoặc xem trailer.')
+      setStreamError('Không thể phát luồng video hiện tại. Hãy thử trailer nếu có.')
     }
 
     if (isM3U8 && Hls.isSupported()) {
@@ -279,7 +291,7 @@ export const CinemaVideoPlayer: React.FC = () => {
               } else {
                 hls.destroy()
                 hlsRef.current = null
-                setStreamError('Không thể kết nối luồng phát m3u8 sau nhiều lần thử. Bạn có thể xem trailer hoặc luồng dự phòng.')
+                setStreamError('Không thể kết nối luồng HLS sau nhiều lần thử. Hãy thử trailer nếu có.')
                 setIsBuffering(false)
               }
               break
@@ -289,7 +301,7 @@ export const CinemaVideoPlayer: React.FC = () => {
             default:
               hls.destroy()
               hlsRef.current = null
-              setStreamError('Không thể kết nối luồng phát m3u8. Bạn có thể xem trailer hoặc luồng dự phòng.')
+              setStreamError('Không thể kết nối luồng HLS. Hãy thử trailer nếu có.')
               setIsBuffering(false)
               break
           }
@@ -421,7 +433,7 @@ export const CinemaVideoPlayer: React.FC = () => {
         <div className="absolute inset-0 flex flex-col items-center justify-center bg-black/50 backdrop-blur-xs pointer-events-none z-20">
           <div className="w-14 h-14 rounded-full border-3 border-[#a51d35] border-t-[#d4af70] animate-spin" />
           <span className="mt-3 text-xs font-mono text-[#d4af70] tracking-wider uppercase">
-            ĐANG TẢI LUỒNG HLS 4K...
+            ĐANG TẢI VIDEO...
           </span>
         </div>
       )}
@@ -432,26 +444,12 @@ export const CinemaVideoPlayer: React.FC = () => {
           <div className="max-w-md w-full bg-[#11131a] border border-[#a51d35]/60 rounded-sm p-6 space-y-4 text-center shadow-[0_0_50px_rgba(165,29,53,0.5)]">
             <AlertCircle className="w-12 h-12 text-[#a51d35] mx-auto animate-pulse" />
             <h4 className="text-lg font-bold text-white font-['Plus_Jakarta_Sans',sans-serif]">
-              Đang Chuyển Đổi Luồng Phát
+              Không thể phát video
             </h4>
             <p className="text-xs text-[#a1a1aa] leading-relaxed">
               {streamError}
             </p>
             <div className="flex flex-col gap-2 pt-2">
-              <button
-                type="button"
-                onClick={() => {
-                  setStreamError(null)
-                  if (videoRef.current) {
-                    videoRef.current.src = 'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/TearsOfSteel.mp4'
-                    videoRef.current.load()
-                    videoRef.current.play().catch(() => {})
-                  }
-                }}
-                className="flex items-center justify-center gap-2 px-4 py-2.5 rounded-full bg-[#a51d35] hover:bg-[#c22240] text-white text-xs font-mono font-bold transition-all cursor-pointer"
-              >
-                <span>CHẠY LUỒNG DỰ PHÒNG 4K TRÊN WEB</span>
-              </button>
               <button
                 type="button"
                 onClick={closePlayer}
@@ -485,12 +483,14 @@ export const CinemaVideoPlayer: React.FC = () => {
         <div className="space-y-1">
           <div className="flex items-center gap-2 text-xs font-mono">
             <span className="px-2 py-0.5 rounded-xs bg-[#a51d35] text-white font-bold text-[10px] tracking-wider uppercase">
-              {playingMovie.streamSource === 'kkphim' ? 'KKPHIM HLS STREAM' : '4K ULTRA HD'}
+              {playingMovie.streamSource === 'kkphim' ? 'KKPHIM STREAM' : 'VIDEO STREAM'}
             </span>
             <span className="text-[#d4af70] font-bold">{playingMovie.audio}</span>
             {hasMultipleEpisodes && (
               <span className="text-emerald-400 font-bold">
-                TẬP {playingMovie.episodes?.[currentEpIndex]?.name || currentEpIndex + 1}
+                {playingMovie.episodes?.[currentEpIndex]
+                  ? getEpisodeDisplayName(playingMovie.episodes[currentEpIndex].name)
+                  : `Tập ${currentEpIndex + 1}`}
               </span>
             )}
           </div>
@@ -584,7 +584,7 @@ export const CinemaVideoPlayer: React.FC = () => {
                     : 'bg-[#181b24] text-[#a1a1aa] hover:text-white hover:bg-[#252a36]'
                 }`}
               >
-                Tập {ep.name}
+                {getEpisodeDisplayName(ep.name)}
               </button>
             ))}
           </div>

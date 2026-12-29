@@ -586,9 +586,7 @@ export async function fetchBackendLiveMovies(): Promise<MovieItem[]> {
       posterUrl: sanitizeMediaUrl(m.posterUrl, 'poster'),
       trailerUrl: m.trailerUrl || '',
       youtubeKey: m.youtubeKey,
-      videoStreamUrl:
-        m.videoStreamUrl ||
-        'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/TearsOfSteel.mp4',
+      videoStreamUrl: m.videoStreamUrl || '',
       streamSource: m.streamSource || 'hls',
       year: m.releaseYear || 2024,
       rating: m.rating || 8.8,

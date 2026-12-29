@@ -2,7 +2,7 @@ import { describe, it, expect, vi, beforeEach } from 'vitest'
 import { renderHook, act } from '@testing-library/react'
 import { useCinema } from '../hooks/useCinema'
 import { CinemaProvider } from '../context/CinemaContext'
-import { getOptimizedImageUrl, generateSvgBackdrop, generateSvgPoster } from '../utils/imageFallbacks'
+import { getOptimizedImageUrl, getFallbackPoster, generateSvgBackdrop, generateSvgPoster } from '../utils/imageFallbacks'
 import { isMovieMatchingGenre } from '../utils/genreUtils'
 import React from 'react'
 
@@ -121,6 +121,13 @@ describe('Pillar 1: Movie Hub & Cinema Streaming Engine — 10 Comprehensive Tes
     expect(backdrop).toContain('data:image/svg+xml')
     expect(backdrop).toContain('The%20Test%20Movie')
     expect(backdrop).not.toBe(getOptimizedImageUrl('', 'backdrop', ['action']))
+  })
+
+  it('uses a title-specific poster fallback when poster artwork is missing', () => {
+    const poster = getOptimizedImageUrl('', 'poster', ['action'], undefined, 'The Test Movie')
+    expect(poster).toContain('data:image/svg+xml')
+    expect(poster).toContain('The%20Test%20Movie')
+    expect(poster).not.toBe(getFallbackPoster(['action']))
   })
 
   // TC-CIN-07: YouTube Key extraction from various URL shapes
