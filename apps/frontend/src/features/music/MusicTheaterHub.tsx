@@ -1,5 +1,6 @@
-import React, { useEffect, useState } from 'react'
+import React, { useEffect, useRef, useState } from 'react'
 import { Film, FolderPlus, Globe, Search } from 'lucide-react'
+import './musicHall.css'
 import { MusicTheaterProvider } from './context/MusicTheaterContext'
 import { useMusicTheater } from './hooks/useMusicTheater'
 import { useMusicI18n } from './hooks/useMusicI18n'
@@ -38,6 +39,7 @@ const MusicTheaterShell: React.FC<MusicTheaterHubProps> = ({ onBackToPortfolio }
   const { language, toggleLanguage, t } = useMusicI18n()
 
   const [importModalOpen, setImportModalOpen] = useState(false)
+  const searchInputRef = useRef<HTMLInputElement>(null)
 
   useEffect(() => {
     const clean = searchQuery.trim()
@@ -51,18 +53,16 @@ const MusicTheaterShell: React.FC<MusicTheaterHubProps> = ({ onBackToPortfolio }
     return () => window.clearTimeout(timer)
   }, [searchQuery, searchRemoteMusic])
 
-  const themeBackgroundStyle =
-    settings.themePreset === 'deep-velvet'
-      ? {
-          backgroundImage:
-            'radial-gradient(ellipse at 70% 0%, rgba(84,44,53,0.34) 0%, #101010 70%)',
-        }
-      : settings.themePreset === 'warm-amber'
-        ? {
-            backgroundImage:
-              'radial-gradient(ellipse at 65% 0%, rgba(214,173,115,0.12) 0%, #101010 68%)',
-          }
-        : undefined
+  useEffect(() => {
+    const handleSearchShortcut = (event: KeyboardEvent) => {
+      if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'k') {
+        event.preventDefault()
+        searchInputRef.current?.focus()
+      }
+    }
+    window.addEventListener('keydown', handleSearchShortcut)
+    return () => window.removeEventListener('keydown', handleSearchShortcut)
+  }, [])
 
   const handleHeaderSearchChange = (value: string) => {
     setSearchQuery(value)
@@ -74,8 +74,8 @@ const MusicTheaterShell: React.FC<MusicTheaterHubProps> = ({ onBackToPortfolio }
   return (
     <div
       data-testid="music-theater-hub"
-      className="min-h-screen bg-[#101010] text-[#F1EDE6] flex flex-col md:flex-row"
-      style={themeBackgroundStyle}
+      data-theme={settings.themePreset}
+      className="music-hall min-h-screen text-[#F1EDE6] flex flex-col md:flex-row"
     >
       {!introCompleted && (
         <MusicTheaterIntro
@@ -91,17 +91,21 @@ const MusicTheaterShell: React.FC<MusicTheaterHubProps> = ({ onBackToPortfolio }
 
       <div className="flex-1 flex flex-col min-w-0">
         {/* Top Concert Hall Bar */}
-        <header className="sticky top-0 z-20 h-16 px-4 sm:px-8 bg-[#101010]/90 backdrop-blur-md border-b border-[#C6A878]/15 flex items-center justify-between gap-4">
-          <div className="relative flex-1 max-w-md">
+        <header className="music-topbar sticky top-0 z-20 h-16 px-4 sm:px-8 flex items-center justify-between gap-4">
+          <div className="music-topbar-search relative flex-1 max-w-xl">
             <Search className="w-4 h-4 text-[#A49C92] absolute left-3.5 top-1/2 -translate-y-1/2" />
             <input
+              ref={searchInputRef}
               type="text"
               value={searchQuery}
               onChange={(e) => handleHeaderSearchChange(e.target.value)}
               placeholder={t.searchPlaceholder}
               aria-label="Header search music"
-              className="w-full pl-10 pr-4 py-2 rounded-full bg-[#181716] border border-[#C6A878]/20 text-xs sm:text-sm text-[#F1EDE6] placeholder:text-[#A49C92]/65 focus:outline-none focus:border-[#C6A878]"
+              className="w-full pl-10 pr-20 py-2.5 rounded-full bg-[#181716]/75 border border-[#C6A878]/20 text-xs sm:text-sm text-[#F1EDE6] placeholder:text-[#A49C92]/65 focus:outline-none focus:border-[#C6A878]"
             />
+            <kbd className="music-search-shortcut hidden sm:inline-flex absolute right-3 top-1/2 -translate-y-1/2 items-center rounded-md px-1.5 py-0.5 text-[10px] text-[#A49A8B]">
+              Ctrl K
+            </kbd>
           </div>
 
           <div className="flex items-center gap-2 shrink-0">
@@ -145,7 +149,7 @@ const MusicTheaterShell: React.FC<MusicTheaterHubProps> = ({ onBackToPortfolio }
         </header>
 
         {/* Active View Area (padded safely above fixed bottom player + mobile nav) */}
-        <main className="flex-1 px-4 sm:px-8 py-6 pb-40 md:pb-28 max-w-6xl w-full mx-auto">
+        <main className="music-main flex-1 px-4 sm:px-8 py-6 pb-36 md:pb-28 max-w-[1500px] w-full mx-auto">
           {activeTab === 'home' && (
             <MusicDashboardView onOpenImportModal={() => setImportModalOpen(true)} />
           )}

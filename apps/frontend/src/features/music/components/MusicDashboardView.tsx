@@ -24,7 +24,7 @@ export const MusicDashboardView: React.FC<MusicDashboardViewProps> = ({ onOpenIm
     setSelectedArtistId,
     setSelectedPlaylistId,
   } = useMusicTheater()
-  const { t } = useMusicI18n()
+  const { language, t } = useMusicI18n()
 
   const trackById = new Map(allTracks.map((t) => [t.id, t]))
   const vpopTracks = allTracks
@@ -53,57 +53,78 @@ export const MusicDashboardView: React.FC<MusicDashboardViewProps> = ({ onOpenIm
   }
 
   return (
-    <div className="space-y-10">
-      {/* Evening Concert Hall Hero Welcome */}
-      <section className="rounded-3xl border border-[#C6A878]/25 bg-gradient-to-br from-[#321B22]/75 via-[#181716] to-[#101010] p-6 sm:p-9 relative overflow-hidden">
-        <div
-          className="pointer-events-none absolute -top-24 -right-24 w-72 h-72 rounded-full opacity-25"
-          style={{
-            background: 'radial-gradient(circle, rgba(214,173,115,0.55) 0%, transparent 70%)',
-          }}
+    <div className="music-page music-dashboard space-y-8">
+      <section className="music-hero" aria-labelledby="music-home-title">
+        <img
+          className="music-hero-art"
+          src="/images/music/music-hall-background.png"
+          alt=""
+          fetchPriority="high"
+          aria-hidden="true"
         />
-        <div className="relative z-10 max-w-2xl space-y-4">
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#22201E]/90 border border-[#C6A878]/30 text-[#C6A878] text-[11px] uppercase tracking-[0.22em]">
-            <Sparkles className="w-3.5 h-3.5" />
+        <div className="music-hero-shade" aria-hidden="true" />
+        <div className="music-hero-copy">
+          <div className="music-hero-kicker">
+            <span className="music-live-dot" aria-hidden="true" />
+            <Sparkles className="h-3.5 w-3.5" />
             <span>{t.welcomeBadge}</span>
           </div>
 
-          <h2
-            className="text-3xl sm:text-5xl font-semibold text-[#F1EDE6] leading-tight"
-            style={{ fontFamily: "'Cormorant Garamond', Georgia, serif" }}
-          >
-            {t.welcomeTitle}
+          <h2 id="music-home-title" className="music-hero-title">
+            {language === 'vi' ? 'Giai Điệu' : 'A Private'}
+            <span>{language === 'vi' ? 'Mùa Thu' : 'Music Hall'}</span>
           </h2>
 
-          <p className="text-sm text-[#A49C92] leading-relaxed">
-            {t.welcomeDesc}
-          </p>
+          <p className="music-hero-description">{t.welcomeDesc}</p>
 
-          <div className="flex flex-wrap items-center gap-3 pt-1">
+          <div className="music-hero-actions">
             <button
               type="button"
               onClick={() => void playQueue(curatedTracks, 0)}
-              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-[#C6A878] hover:bg-[#D6AD73] text-[#101010] text-xs font-semibold transition-colors cursor-pointer"
+              className="music-button-primary"
+              disabled={curatedTracks.length === 0}
             >
-              <Play className="w-4 h-4" />
+              <Play className="h-4 w-4 fill-current" />
               <span>{t.playOpening}</span>
             </button>
 
             <button
               type="button"
-              onClick={onOpenImportModal}
-              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full border border-[#C6A878]/35 bg-[#22201E]/90 hover:bg-[#321B22] text-[#F1EDE6] text-xs font-medium transition-colors cursor-pointer"
+              onClick={() => setActiveTab('discover')}
+              className="music-button-secondary"
             >
-              <FolderPlus className="w-4 h-4 text-[#C6A878]" />
+              <Sparkles className="h-4 w-4" />
+              <span>{language === 'vi' ? 'Khám Phá Thêm' : 'Discover More'}</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={onOpenImportModal}
+              className="music-button-import"
+            >
+              <FolderPlus className="h-4 w-4" />
               <span>{t.importAudio}</span>
             </button>
           </div>
         </div>
+
+        <div className="music-hero-caption" aria-label="Music hall collection statistics">
+          <div><strong>{allTracks.length}</strong><span>{t.trackPlural}</span></div>
+          <div><strong>{artists.length}</strong><span>{t.tabArtists}</span></div>
+          <div><strong>{playlists.length}</strong><span>{t.tabMyPlaylists}</span></div>
+        </div>
       </section>
 
+      <div
+        className={`music-home-lead-grid ${
+          recentlyPlayedTracks.length === 0 || vpopTracks.length === 0
+            ? 'music-home-lead-grid--single'
+            : ''
+        }`}
+      >
       {/* Recently Played */}
       {recentlyPlayedTracks.length > 0 && (
-        <section className="space-y-4">
+        <section className="music-home-panel space-y-4">
           <div className="flex items-center justify-between">
             <h3
               className="text-2xl font-semibold text-[#F1EDE6]"
@@ -147,7 +168,7 @@ export const MusicDashboardView: React.FC<MusicDashboardViewProps> = ({ onOpenIm
 
       {/* Top Trending Vietnamese Hits */}
       {vpopTracks.length > 0 && (
-        <section className="space-y-4">
+        <section className="music-home-panel space-y-4">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2.5">
               <div className="w-8 h-8 rounded-full bg-amber-500/20 border border-amber-400/40 flex items-center justify-center text-amber-400 shrink-0">
@@ -172,9 +193,10 @@ export const MusicDashboardView: React.FC<MusicDashboardViewProps> = ({ onOpenIm
               <ArrowRight className="w-3.5 h-3.5" />
             </button>
           </div>
-          <MusicTrackList tracks={vpopTracks.slice(0, 10)} />
+          <MusicTrackList tracks={vpopTracks.slice(0, 5)} />
         </section>
       )}
+      </div>
 
       {/* Featured Albums */}
       <section className="space-y-4">
@@ -195,8 +217,8 @@ export const MusicDashboardView: React.FC<MusicDashboardViewProps> = ({ onOpenIm
           </button>
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-5">
-          {albums.map((album) => {
+        <div className="music-album-grid grid grid-cols-1 sm:grid-cols-3 gap-5">
+          {albums.slice(0, 5).map((album) => {
             const albumTracks = album.trackIds
               .map((id) => trackById.get(id))
               .filter((t): t is NonNullable<typeof t> => Boolean(t))
@@ -204,7 +226,7 @@ export const MusicDashboardView: React.FC<MusicDashboardViewProps> = ({ onOpenIm
             return (
               <div
                 key={album.id}
-                className="rounded-2xl border border-[#C6A878]/15 bg-[#181716] hover:border-[#C6A878]/40 transition-colors p-4 flex flex-col gap-3"
+                className="music-card rounded-2xl border border-[#C6A878]/15 bg-[#181716] hover:border-[#C6A878]/40 transition-colors p-4 flex flex-col gap-3"
               >
                 <button
                   type="button"
@@ -286,7 +308,7 @@ export const MusicDashboardView: React.FC<MusicDashboardViewProps> = ({ onOpenIm
             </button>
           </div>
           <div className="space-y-2.5">
-            {artists.map((artist) => (
+            {artists.slice(0, 5).map((artist) => (
               <button
                 key={artist.id}
                 type="button"
@@ -327,7 +349,7 @@ export const MusicDashboardView: React.FC<MusicDashboardViewProps> = ({ onOpenIm
           </div>
 
           {playlists.length === 0 ? (
-            <div className="rounded-2xl border border-[#C6A878]/15 bg-[#181716] p-6 text-center space-y-3">
+            <div className="music-card rounded-2xl border border-[#C6A878]/15 bg-[#181716] p-6 text-center space-y-3">
               <Disc3 className="w-8 h-8 text-[#C6A878] mx-auto opacity-80" />
               <p className="text-sm text-[#F1EDE6] font-medium">
                 {t.myPlaylistsTitle}
@@ -390,7 +412,7 @@ export const MusicDashboardView: React.FC<MusicDashboardViewProps> = ({ onOpenIm
                 key={cat.id}
                 type="button"
                 onClick={() => void playQueue(catTracks, 0)}
-                className="rounded-2xl border border-[#C6A878]/20 bg-[#22201E]/75 hover:bg-[#321B22]/75 p-5 text-left transition-colors cursor-pointer group"
+              className="music-card rounded-2xl border border-[#C6A878]/20 bg-[#22201E]/75 hover:bg-[#321B22]/75 p-5 text-left transition-colors cursor-pointer group"
               >
                 <p className="text-[11px] uppercase tracking-[0.2em] text-[#C6A878] mb-1">
                   {catTracks.length} {t.trackPlural}

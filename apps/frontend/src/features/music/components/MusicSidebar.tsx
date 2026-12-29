@@ -79,14 +79,14 @@ export const MusicSidebar: React.FC<MusicSidebarProps> = ({
       {/* Desktop Expandable Sidebar */}
       <aside
         aria-label="Private Music Theater Navigation"
-        className={`hidden md:flex flex-col shrink-0 bg-[#181716] border-r border-[#C6A878]/15 transition-all duration-300 ${
+        className={`music-sidebar hidden md:flex flex-col shrink-0 transition-all duration-300 ${
           collapsed ? 'w-20' : 'w-64'
         }`}
       >
         <div className="h-16 px-4 flex items-center justify-between border-b border-[#C6A878]/10">
           {!collapsed && (
             <div className="flex items-center gap-2.5 min-w-0">
-              <div className="w-8 h-8 rounded-lg bg-[#542C35] border border-[#C6A878]/40 flex items-center justify-center shrink-0">
+              <div className="music-brand-mark w-8 h-8 rounded-lg border flex items-center justify-center shrink-0">
                 <Sparkles className="w-4 h-4 text-[#C6A878]" />
               </div>
               <div className="truncate">
@@ -140,7 +140,7 @@ export const MusicSidebar: React.FC<MusicSidebarProps> = ({
                 type="button"
                 onClick={() => handleSelectTab(item.id)}
                 aria-current={active ? 'page' : undefined}
-                className={`w-full flex items-center justify-between gap-3 px-3 py-2.5 rounded-xl text-sm transition-colors cursor-pointer ${
+                className={`music-nav-item w-full flex items-center justify-between gap-3 px-3 py-2.5 rounded-xl text-sm transition-colors cursor-pointer ${
                   active
                     ? 'bg-[#321B22] text-[#F1EDE6] border border-[#C6A878]/30'
                     : 'text-[#A49C92] hover:text-[#F1EDE6] hover:bg-[#22201E] border border-transparent'
@@ -226,7 +226,7 @@ export const MusicSidebar: React.FC<MusicSidebarProps> = ({
       {/* Mobile Primary Bottom Navigation */}
       <nav
         aria-label="Mobile Music Navigation"
-        className="md:hidden fixed bottom-0 inset-x-0 z-40 h-14 bg-[#181716] border-t border-[#C6A878]/20 grid grid-cols-5"
+        className="music-mobile-nav md:hidden fixed bottom-0 inset-x-0 z-40 h-14 grid grid-cols-5"
       >
         {[navItems[0], navItems[1], navItems[5], navItems[6]].map((item) => {
           const Icon = item.icon

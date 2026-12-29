@@ -226,7 +226,7 @@ export const MyPlaylistsView: React.FC<{ onOpenImportModal: () => void }> = ({
   // Single Playlist Deep Dive
   if (selectedPlaylist) {
     return (
-      <div className="space-y-6">
+      <div className="music-page space-y-6">
         <button
           type="button"
           onClick={() => setSelectedPlaylistId(null)}
@@ -361,7 +361,7 @@ export const MyPlaylistsView: React.FC<{ onOpenImportModal: () => void }> = ({
 
   // Playlist Grid Overview
   return (
-    <div className="space-y-6">
+    <div className="music-page space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <p className="text-xs uppercase tracking-[0.22em] text-[#C6A878]">
@@ -506,7 +506,7 @@ export const ImportedMusicView: React.FC = () => {
   const { language, t } = useMusicI18n()
 
   return (
-    <div className="space-y-8">
+    <div className="music-page space-y-8">
       <div>
         <p className="text-xs uppercase tracking-[0.22em] text-[#C6A878]">
           {language === 'vi' ? 'Tệp Nhạc Riêng Tư' : 'Personal Audio Files'}

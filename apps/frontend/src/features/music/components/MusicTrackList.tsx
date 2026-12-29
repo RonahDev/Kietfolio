@@ -65,7 +65,7 @@ export const MusicTrackList: React.FC<MusicTrackListProps> = ({
 
   return (
     <>
-      <div className="rounded-2xl border border-[#C6A878]/15 bg-[#181716] overflow-hidden">
+      <div className="music-track-table rounded-2xl border border-[#C6A878]/15 bg-[#181716] overflow-hidden">
         <div className="divide-y divide-[#C6A878]/10">
           {tracks.map((track, index) => {
             const isCurrent = currentTrack?.id === track.id
@@ -87,7 +87,7 @@ export const MusicTrackList: React.FC<MusicTrackListProps> = ({
                 }}
                 onDragEnd={() => setDragIndex(null)}
                 data-testid={`track-row-${track.id}`}
-                className={`group flex items-center gap-3 px-4 py-3 transition-colors ${
+                className={`music-track-row group flex items-center gap-3 px-4 py-3 transition-colors ${
                   isCurrent ? 'bg-[#321B22]/70' : 'hover:bg-[#22201E]/85'
                 } ${dragIndex === index ? 'opacity-50' : ''}`}
               >

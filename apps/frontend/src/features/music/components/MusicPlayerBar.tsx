@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react'
 import {
   Heart,
   ListMusic,
+  Maximize2,
   Pause,
   Play,
   Repeat,
@@ -46,10 +47,15 @@ export const MusicPlayerBar: React.FC = () => {
   const { language, t } = useMusicI18n()
 
   const [queueOpen, setQueueOpen] = useState(false)
+  const [expandedOpen, setExpandedOpen] = useState(false)
 
   // Scoped keyboard shortcuts for active player controls
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape' && expandedOpen) {
+        setExpandedOpen(false)
+        return
+      }
       if (!currentTrack) return
       const target = e.target as HTMLElement | null
       if (
@@ -78,7 +84,7 @@ export const MusicPlayerBar: React.FC = () => {
 
     window.addEventListener('keydown', handleKeyDown)
     return () => window.removeEventListener('keydown', handleKeyDown)
-  }, [currentTime, currentTrack, duration, seekTo, toggleMute, togglePlayPause])
+  }, [currentTime, currentTrack, duration, expandedOpen, seekTo, toggleMute, togglePlayPause])
 
   const effectiveDuration = duration > 0 ? duration : currentTrack?.duration || 0
   const trackById = new Map(allTracks.map((t) => [t.id, t]))
@@ -91,7 +97,7 @@ export const MusicPlayerBar: React.FC = () => {
   return (
     <div
       data-testid="music-player-bar"
-      className="fixed bottom-14 md:bottom-0 inset-x-0 z-30 bg-[#181716]/95 backdrop-blur-md border-t border-[#C6A878]/20 px-4 py-3 text-[#F1EDE6]"
+      className="music-player-shell fixed bottom-14 md:bottom-0 inset-x-0 z-30 text-[#F1EDE6]"
     >
       {/* Queue Drawer */}
       {queueOpen && (
@@ -159,9 +165,9 @@ export const MusicPlayerBar: React.FC = () => {
         </div>
       )}
 
-      <div className="max-w-screen-2xl mx-auto flex flex-col lg:flex-row items-center gap-3 lg:gap-6">
+      <div className="music-player-desktop max-w-screen-2xl mx-auto flex flex-col lg:flex-row items-center gap-3 lg:gap-6">
         {/* Track Identity & Artwork */}
-        <div className="w-full lg:w-72 flex items-center gap-3 min-w-0">
+        <div className="music-player-track w-full lg:w-72 flex items-center gap-3 min-w-0">
           {currentTrack ? (
             <>
               <img
@@ -297,6 +303,15 @@ export const MusicPlayerBar: React.FC = () => {
         <div className="hidden sm:flex items-center gap-3 w-56 justify-end">
           <button
             type="button"
+            onClick={() => setExpandedOpen(true)}
+            aria-label="Expand player"
+            className="p-2 rounded-lg text-[#A49A8B] hover:text-[#F5F0E8] transition-colors cursor-pointer"
+            title={language === 'vi' ? 'Mở trình phát toàn màn hình' : 'Open expanded player'}
+          >
+            <Maximize2 className="w-4 h-4" />
+          </button>
+          <button
+            type="button"
             onClick={() => setQueueOpen((v) => !v)}
             aria-label="Toggle queue"
             className={`p-2 rounded-lg transition-colors cursor-pointer ${
@@ -333,6 +348,122 @@ export const MusicPlayerBar: React.FC = () => {
           />
         </div>
       </div>
+
+      {currentTrack && (
+        <div className="music-player-mobile">
+          <div className="music-player-mobile-progress" aria-hidden="true">
+            <span style={{ width: `${effectiveDuration > 0 ? Math.min(100, (currentTime / effectiveDuration) * 100) : 0}%` }} />
+          </div>
+          <button
+            type="button"
+            className="music-player-mobile-identity text-left"
+            onClick={() => setExpandedOpen(true)}
+            aria-label={language === 'vi' ? 'Mở trình phát mở rộng' : 'Open expanded player'}
+          >
+            <img src={currentTrack.artworkUrl} alt="" />
+            <span className="min-w-0 flex-1">
+              <span className="music-player-mobile-title block">{currentTrack.title}</span>
+              <span className="music-player-mobile-artist block">{currentTrack.artist}</span>
+            </span>
+          </button>
+          <button
+            type="button"
+            onClick={() => void toggleFavorite(currentTrack.id)}
+            aria-label={fav ? 'Remove current track from favorites' : 'Add current track to favorites'}
+            className={fav ? 'text-[#E4D0A0]' : 'text-[#A49A8B]'}
+          >
+            <Heart className={`h-4 w-4 ${fav ? 'fill-current' : ''}`} />
+          </button>
+          <button
+            type="button"
+            onClick={() => setQueueOpen((open) => !open)}
+            aria-label={language === 'vi' ? 'Mở hàng đợi phát' : 'Open playback queue'}
+            aria-expanded={queueOpen}
+            className={queueOpen ? 'text-[#E4D0A0]' : 'text-[#A49A8B]'}
+          >
+            <ListMusic className="h-4 w-4" />
+          </button>
+          <button
+            type="button"
+            onClick={() => void togglePlayPause()}
+            disabled={isLoadingAudio}
+            aria-label={isPlaying ? 'Pause' : 'Play'}
+            className="music-player-mobile-play"
+          >
+            {isPlaying ? <Pause className="h-4 w-4 fill-current" /> : <Play className="h-4 w-4 fill-current" />}
+          </button>
+        </div>
+      )}
+
+      {expandedOpen && currentTrack && (
+        <div className="music-player-expanded" role="dialog" aria-modal="true" aria-label={language === 'vi' ? 'Trình phát nhạc mở rộng' : 'Expanded music player'}>
+          <div className="music-player-expanded-panel">
+            <div className="flex items-center justify-between gap-4 mb-6">
+              <p className="text-[10px] uppercase tracking-[0.2em] text-[#E4D0A0]">
+                {language === 'vi' ? 'Đang phát tại Nhà Hát Nhạc' : 'Now playing at Music Hall'}
+              </p>
+              <button
+                type="button"
+                onClick={() => setExpandedOpen(false)}
+                aria-label={language === 'vi' ? 'Thu gọn trình phát' : 'Close expanded player'}
+                className="rounded-full border border-[#C9AA70]/20 p-2.5 text-[#A49A8B] hover:text-[#F5F0E8]"
+              >
+                <X className="h-4 w-4" />
+              </button>
+            </div>
+            <div className="grid gap-7 md:grid-cols-[minmax(220px,0.85fr)_minmax(0,1fr)] md:items-center">
+              <img
+                src={currentTrack.artworkUrl}
+                alt={currentTrack.title}
+                className="mx-auto aspect-square w-full max-w-[420px] rounded-2xl border border-[#C9AA70]/25 object-cover shadow-2xl"
+              />
+              <div className="min-w-0 space-y-5">
+                <div>
+                  <h2 className="text-3xl font-semibold leading-tight text-[#F5F0E8] sm:text-4xl" style={{ fontFamily: "'Cormorant Garamond', Georgia, serif" }}>{currentTrack.title}</h2>
+                  <p className="mt-2 text-sm text-[#A49A8B]">{currentTrack.artist} · {currentTrack.album}</p>
+                </div>
+                <div className="flex items-center gap-2 text-xs text-[#A49A8B]">
+                  <span className="w-10 text-right tabular-nums">{formatMusicTime(currentTime)}</span>
+                  <input
+                    type="range"
+                    aria-label="Seek timeline"
+                    min={0}
+                    max={effectiveDuration > 0 ? effectiveDuration : 100}
+                    step={0.5}
+                    value={Math.min(currentTime, effectiveDuration > 0 ? effectiveDuration : 100)}
+                    onChange={(event) => seekTo(Number(event.target.value))}
+                    className="min-w-0 flex-1 accent-[#C9AA70]"
+                  />
+                  <span className="w-10 tabular-nums">{formatMusicTime(effectiveDuration)}</span>
+                </div>
+                <div className="flex flex-wrap items-center justify-center gap-3 sm:justify-start">
+                  <button type="button" onClick={toggleShuffle} aria-label="Toggle shuffle" aria-pressed={isShuffle} className="rounded-full p-3 text-[#A49A8B] hover:text-[#E4D0A0]"><Shuffle className="h-5 w-5" /></button>
+                  <button type="button" onClick={() => void playPrevious()} aria-label="Previous song" className="rounded-full p-3 text-[#F5F0E8]"><SkipBack className="h-5 w-5" /></button>
+                  <button type="button" onClick={() => void togglePlayPause()} disabled={isLoadingAudio} aria-label={isPlaying ? 'Pause' : 'Play'} className="grid h-14 w-14 place-items-center rounded-full bg-[#C9AA70] text-[#1d1710] disabled:opacity-50">{isPlaying ? <Pause className="h-6 w-6 fill-current" /> : <Play className="ml-1 h-6 w-6 fill-current" />}</button>
+                  <button type="button" onClick={() => void playNext()} aria-label="Next song" className="rounded-full p-3 text-[#F5F0E8]"><SkipForward className="h-5 w-5" /></button>
+                  <button type="button" onClick={cycleRepeatMode} aria-label={`Repeat mode: ${repeatMode}`} className="rounded-full p-3 text-[#A49A8B] hover:text-[#E4D0A0]">{repeatMode === 'one' ? <Repeat1 className="h-5 w-5" /> : <Repeat className="h-5 w-5" />}</button>
+                  <button type="button" onClick={() => void toggleFavorite(currentTrack.id)} aria-label={fav ? 'Remove current track from favorites' : 'Add current track to favorites'} className={`rounded-full p-3 ${fav ? 'text-[#E4D0A0]' : 'text-[#A49A8B]'}`}><Heart className={`h-5 w-5 ${fav ? 'fill-current' : ''}`} /></button>
+                </div>
+                <div className="flex items-center justify-between gap-3 border-t border-[#C9AA70]/15 pt-4">
+                  <span className="text-xs text-[#A49A8B]">{queueTracks.length} {language === 'vi' ? 'bài trong hàng đợi' : 'tracks in queue'}</span>
+                  <button type="button" onClick={() => setQueueOpen((open) => !open)} aria-expanded={queueOpen} className="inline-flex items-center gap-2 rounded-full border border-[#C9AA70]/25 px-4 py-2 text-xs text-[#E4D0A0] hover:bg-[#54252F]/30"><ListMusic className="h-4 w-4" />{language === 'vi' ? 'Hàng đợi' : 'Queue'}</button>
+                </div>
+                {queueOpen && (
+                  <div className="max-h-52 space-y-1 overflow-y-auto rounded-xl border border-[#C9AA70]/15 bg-black/20 p-2">
+                    {queueTracks.map((track) => (
+                      <button key={track.id} type="button" onClick={() => void playTrack(track)} className={`flex w-full items-center gap-3 rounded-lg px-2 py-2 text-left ${track.id === currentTrack.id ? 'bg-[#54252F]/40' : 'hover:bg-white/5'}`}>
+                        <img src={track.artworkUrl} alt="" className="h-9 w-9 rounded-md object-cover" />
+                        <span className="min-w-0 flex-1"><span className="block truncate text-xs text-[#F5F0E8]">{track.title}</span><span className="block truncate text-[10px] text-[#A49A8B]">{track.artist}</span></span>
+                        <span className="text-[10px] text-[#A49A8B]">{formatMusicTime(track.duration)}</span>
+                      </button>
+                    ))}
+                  </div>
+                )}
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   )
 }

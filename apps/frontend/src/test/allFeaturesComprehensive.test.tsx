@@ -371,7 +371,7 @@ describe('Kietfolio All-Features End-to-End QA Suite', () => {
     // Play a V-Pop hit
     fireEvent.click(screen.getAllByLabelText('Play Đừng Làm Trái Tim Anh Đau')[0])
     await waitFor(() => {
-      expect(screen.getByLabelText('Pause')).toBeTruthy()
+      expect(screen.getAllByLabelText('Pause').length).toBeGreaterThan(0)
     })
 
     // Search for Gen Z V-Pop artist HIEUTHUHAI

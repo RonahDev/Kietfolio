@@ -62,7 +62,7 @@ export const AllSongsView: React.FC = () => {
   }, [allTracks, searchQuery, sortBy, sourceFilter])
 
   return (
-    <div className="space-y-6">
+    <div className="music-page space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <p className="text-xs uppercase tracking-[0.22em] text-[#C6A878]">
@@ -191,7 +191,7 @@ export const DiscoverView: React.FC = () => {
   )
 
   return (
-    <div className="space-y-8">
+    <div className="music-page space-y-8">
       <div>
         <p className="text-xs uppercase tracking-[0.22em] text-[#C6A878]">
           {language === 'vi' ? 'Tuyển Chọn Thính Phòng' : 'Curated Spotlight'}
@@ -268,7 +268,7 @@ export const AlbumsView: React.FC = () => {
       .filter((t): t is MusicTrack => Boolean(t))
 
     return (
-      <div className="space-y-6">
+      <div className="music-page space-y-6">
         <button
           type="button"
           onClick={() => setSelectedAlbumId(null)}
@@ -312,7 +312,7 @@ export const AlbumsView: React.FC = () => {
   }
 
   return (
-    <div className="space-y-6">
+    <div className="music-page space-y-6">
       <div>
         <p className="text-xs uppercase tracking-[0.22em] text-[#C6A878]">
           {language === 'vi' ? 'Đĩa Nhạc Cổ Điển' : 'Discography'}
@@ -385,7 +385,7 @@ export const ArtistsView: React.FC = () => {
     )
 
     return (
-      <div className="space-y-6">
+      <div className="music-page space-y-6">
         <button
           type="button"
           onClick={() => setSelectedArtistId(null)}
@@ -427,7 +427,7 @@ export const ArtistsView: React.FC = () => {
   }
 
   return (
-    <div className="space-y-6">
+    <div className="music-page space-y-6">
       <div>
         <p className="text-xs uppercase tracking-[0.22em] text-[#C6A878]">
           {language === 'vi' ? 'Nghệ Sĩ & Nhà Soạn Nhạc' : 'Soloists & Ensembles'}
@@ -480,7 +480,7 @@ export const FavoritesView: React.FC = () => {
     language === 'vi' ? `Yêu Thích (${favTracks.length})` : `Favorites (${favTracks.length})`
 
   return (
-    <div className="space-y-6">
+    <div className="music-page space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <p className="text-xs uppercase tracking-[0.22em] text-[#C6A878]">
@@ -529,7 +529,7 @@ export const RecentlyPlayedView: React.FC = () => {
       : `Recently Played (${recentTracks.length})`
 
   return (
-    <div className="space-y-6">
+    <div className="music-page space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <p className="text-xs uppercase tracking-[0.22em] text-[#C6A878]">
@@ -606,7 +606,7 @@ export const MusicSettingsView: React.FC = () => {
   ]
 
   return (
-    <div className="space-y-8 max-w-3xl">
+    <div className="music-page space-y-8 max-w-3xl">
       <div>
         <p className="text-xs uppercase tracking-[0.22em] text-[#C6A878]">
           {language === 'vi' ? 'Tùy Biến Thính Phòng' : 'Theater Preferences'}
