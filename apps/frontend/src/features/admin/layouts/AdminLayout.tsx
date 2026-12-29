@@ -13,6 +13,7 @@ import { AdminAnalyticsPage } from '../pages/AdminAnalyticsPage'
 import { AdminSystemPage } from '../pages/AdminSystemPage'
 import { AdminAuditLogsPage } from '../pages/AdminAuditLogsPage'
 import { AdminSecurityPage } from '../pages/AdminSecurityPage'
+import '../admin.css'
 
 interface AdminLayoutContentProps {
   onBackToCinema: () => void
@@ -25,8 +26,8 @@ const AdminLayoutContent: React.FC<AdminLayoutContentProps> = ({ onBackToCinema 
 
   if (isLoading) {
     return (
-      <div className="min-h-screen bg-[#09090b] flex flex-col items-center justify-center text-white">
-        <div className="w-12 h-12 rounded-full border-2 border-[#dc2626] border-t-transparent animate-spin mb-4" />
+      <div className="min-h-screen bg-[#050817] flex flex-col items-center justify-center text-white">
+        <div className="w-12 h-12 rounded-full border-2 border-[#8b5cff] border-t-transparent animate-spin mb-4" />
         <span className="text-xs font-mono text-[#a1a1aa] tracking-widest uppercase">
           Khởi tạo phiên quản trị Movie Hub...
         </span>
@@ -77,7 +78,7 @@ const AdminLayoutContent: React.FC<AdminLayoutContentProps> = ({ onBackToCinema 
   }
 
   return (
-    <div className="min-h-screen bg-[#09090b] text-[#fafafa] flex flex-col font-sans selection:bg-[#dc2626] selection:text-white">
+    <div className="cinema-admin-shell min-h-screen bg-[#050817] text-[#fafafa] flex flex-col font-sans selection:bg-[#8b5cff] selection:text-white">
       {/* Fixed Admin Sidebar */}
       <AdminSidebar
         activeTab={activeTab}

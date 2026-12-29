@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo } from 'react'
+import React, { useEffect, useMemo, useState } from 'react'
 import { CinemaProvider } from './context/CinemaContext'
 import { useCinema } from './hooks/useCinema'
 import { CinemaIntro } from './scenes/CinemaIntro'
@@ -10,6 +10,8 @@ import { CinemaDetailModal } from './components/CinemaDetailModal'
 import { CinemaVideoPlayer } from './components/CinemaVideoPlayer'
 import { CinemaFooter } from './components/CinemaFooter'
 import { isMovieMatchingGenre, getGenreLabel } from './utils/genreUtils'
+import { CINEMA_GENRES } from './data/moviesData'
+import './cinema.css'
 import {
   Flame,
   Award,
@@ -20,6 +22,8 @@ import {
   Search,
   Bookmark,
   Film,
+  Grid2X2,
+  ChevronRight,
 } from 'lucide-react'
 
 interface CinemaStreamHubProps {
@@ -33,6 +37,8 @@ const CinemaMainContent: React.FC<CinemaStreamHubProps> = ({ onBackToPortfolio }
     finishCurtainIntro,
     activeTab,
     selectedGenre,
+    setSelectedGenre,
+    setActiveTab,
     searchQuery,
     watchlist,
     isConnectingStream,
@@ -50,7 +56,7 @@ const CinemaMainContent: React.FC<CinemaStreamHubProps> = ({ onBackToPortfolio }
 
   // Filtered movies based on genre and search
   const filteredMovies = useMemo(() => {
-    return movies.filter((movie) => {
+    const results = movies.filter((movie) => {
       // Genre filter
       if (selectedGenre !== 'all' && !isMovieMatchingGenre(movie, selectedGenre)) {
         return false
@@ -75,6 +81,7 @@ const CinemaMainContent: React.FC<CinemaStreamHubProps> = ({ onBackToPortfolio }
 
       return true
     })
+    return activeTab === 'top-rated' ? results.sort((a, b) => b.rating - a.rating) : results
   }, [movies, selectedGenre, searchQuery, activeTab, watchlist])
 
   // Category subsets for 'all' tab
@@ -125,21 +132,52 @@ const CinemaMainContent: React.FC<CinemaStreamHubProps> = ({ onBackToPortfolio }
   const comingSoonMovies = useMemo(() => movies.filter((m) => m.isComingSoon), [movies])
 
   const isBrowsingAll = activeTab === 'all' && selectedGenre === 'all' && searchQuery.trim() === ''
+  const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(false)
 
   return (
-    <div className="min-h-screen bg-[#08090d] text-[#f5f5f5] flex flex-col font-sans selection:bg-[#a51d35] selection:text-white relative overflow-x-hidden">
+    <div className="cinema-shell" data-sidebar-collapsed={isSidebarCollapsed}>
       {/* 3D Realistic Cinema Theater Curtain Opening Sequence */}
       {isCurtainIntroActive && <CinemaIntro onComplete={finishCurtainIntro} />}
 
-      {/* Floating Cinema Header */}
-      <CinemaNavbar onBackToPortfolio={onBackToPortfolio} />
+      <CinemaNavbar
+        onBackToPortfolio={onBackToPortfolio}
+        isSidebarCollapsed={isSidebarCollapsed}
+        onToggleSidebar={() => setIsSidebarCollapsed((collapsed) => !collapsed)}
+      />
 
       {/* Main Streaming Experience Stream */}
-      <main className="flex-1">
+      <main className="cinema-main">
         {/* If user is on default home with no filters, show Hero + Categorized Rows */}
         {isBrowsingAll ? (
           <>
             <CinemaHero />
+
+            <div className="cinema-genre-rail" role="group" aria-label="Chọn thể loại phim">
+              <button
+                type="button"
+                className={`cinema-genre-chip ${selectedGenre === 'all' ? 'is-active' : ''}`}
+                onClick={() => { setSelectedGenre('all'); setActiveTab('all') }}
+              >
+                <Grid2X2 size={15} /> Tất cả
+              </button>
+              {CINEMA_GENRES.slice(0, 12).map((genre) => (
+                <button
+                  type="button"
+                  className={`cinema-genre-chip ${selectedGenre === genre.id ? 'is-active' : ''}`}
+                  key={genre.id}
+                  onClick={() => { setSelectedGenre(genre.id); setActiveTab('explore') }}
+                >
+                  {genre.labelVi}
+                </button>
+              ))}
+              <button
+                type="button"
+                className="cinema-genre-more"
+                onClick={() => setActiveTab('explore')}
+              >
+                Khám phá tất cả <ChevronRight size={14} />
+              </button>
+            </div>
 
             {/* Vietnamese Theatrical Releases Row (Phim Chiếu Rạp Việt Nam Chính Thống) */}
             {vnTheatricalMovies.length > 0 && (
@@ -156,7 +194,7 @@ const CinemaMainContent: React.FC<CinemaStreamHubProps> = ({ onBackToPortfolio }
               <CinemaCarouselRow
                 title="Đại Tiệc Anime Chiếu Rạp (Doraemon, Conan, Shin-chan, Dragon Ball, Naruto)"
                 subtitle="Trọn bộ các siêu phẩm hoạt hình chiếu rạp bản quyền chính hãng với trailer 4K sắc nét"
-                icon={<Sparkles className="w-5 h-5 text-[#d4af70]" />}
+                icon={<Sparkles className="w-5 h-5 text-[#c4a7ff]" />}
                 movies={animeTheatricalMovies}
               />
             )}
@@ -185,7 +223,7 @@ const CinemaMainContent: React.FC<CinemaStreamHubProps> = ({ onBackToPortfolio }
             <CinemaCarouselRow
               title="Thịnh Hành & Đang Sốt"
               subtitle="Những bộ phim được xem nhiều nhất tuần qua trên CinemaStream"
-              icon={<Flame className="w-5 h-5 text-[#a51d35]" />}
+              icon={<Flame className="w-5 h-5 text-[#8b5cff]" />}
               movies={trendingMovies}
             />
 
@@ -193,7 +231,7 @@ const CinemaMainContent: React.FC<CinemaStreamHubProps> = ({ onBackToPortfolio }
             <CinemaCarouselRow
               title="Tuyệt Tác Điện Ảnh & Giải Thưởng"
               subtitle="Điểm đánh giá từ 9.0+ với tiêu chuẩn chất lượng hình ảnh 4K HDR"
-              icon={<Award className="w-5 h-5 text-[#d4af70]" />}
+              icon={<Award className="w-5 h-5 text-[#c4a7ff]" />}
               movies={awardMovies}
             />
 
@@ -212,7 +250,7 @@ const CinemaMainContent: React.FC<CinemaStreamHubProps> = ({ onBackToPortfolio }
               <CinemaCarouselRow
                 title="Phim Việt & Châu Á Trực Tuyến"
                 subtitle="Luồng phát trực tiếp tốc độ cao Full HD qua KKPhim HLS Stream"
-                icon={<Film className="w-5 h-5 text-[#d4af70]" />}
+                icon={<Film className="w-5 h-5 text-[#c4a7ff]" />}
                 movies={vietnameseMovies}
               />
             )}
@@ -248,15 +286,15 @@ const CinemaMainContent: React.FC<CinemaStreamHubProps> = ({ onBackToPortfolio }
               <CinemaCarouselRow
                 title="Sắp Ra Mắt"
                 subtitle="Những tác phẩm bom tấn độc quyền sắp công chiếu"
-                icon={<Sparkles className="w-5 h-5 text-[#d4af70]" />}
+                icon={<Sparkles className="w-5 h-5 text-[#c4a7ff]" />}
                 movies={comingSoonMovies}
               />
             )}
           </>
         ) : (
           /* Filtered Grid View (Search, Genre selection, Watchlist, or Tab navigation) */
-          <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 pt-28 pb-16">
-            <div className="flex items-center justify-between mb-8 pb-4 border-b border-[#181b24]">
+          <div className="cinema-results-page">
+            <div className="flex items-center justify-between mb-8 pb-4 border-b border-[#171f45]">
               <div>
                 <h2 className="text-xl sm:text-3xl font-bold font-['Plus_Jakarta_Sans',sans-serif] text-white">
                   {searchQuery.trim()
@@ -269,6 +307,10 @@ const CinemaMainContent: React.FC<CinemaStreamHubProps> = ({ onBackToPortfolio }
                     ? 'Phim Thịnh Hành Trên Toàn Cầu'
                     : activeTab === 'series'
                     ? 'Phim Bộ & Tài Liệu Kỹ Thuật'
+                    : activeTab === 'explore'
+                    ? 'Khám Phá Phim'
+                    : activeTab === 'top-rated'
+                    ? 'Phim Được Đánh Giá Cao'
                     : selectedGenre !== 'all'
                     ? `Thể Loại: ${getGenreLabel(selectedGenre).toUpperCase()}`
                     : 'Bộ Sưu Tập Phim Điện Ảnh'}
@@ -289,11 +331,11 @@ const CinemaMainContent: React.FC<CinemaStreamHubProps> = ({ onBackToPortfolio }
               </div>
             ) : (
               <div className="py-24 text-center space-y-4">
-                <div className="w-16 h-16 rounded-full bg-[#11131a] border border-[#181b24] flex items-center justify-center mx-auto text-[#a1a1aa]">
+                <div className="w-16 h-16 rounded-full bg-[#101735] border border-[#171f45] flex items-center justify-center mx-auto text-[#a1a1aa]">
                   {activeTab === 'watchlist' ? (
-                    <Bookmark className="w-8 h-8 text-[#d4af70]" />
+                    <Bookmark className="w-8 h-8 text-[#c4a7ff]" />
                   ) : (
-                    <Search className="w-8 h-8 text-[#a51d35]" />
+                    <Search className="w-8 h-8 text-[#8b5cff]" />
                   )}
                 </div>
                 <h3 className="text-lg font-bold text-white font-mono">
@@ -319,8 +361,8 @@ const CinemaMainContent: React.FC<CinemaStreamHubProps> = ({ onBackToPortfolio }
           role="status"
           aria-live="polite"
         >
-          <div className="w-16 h-16 rounded-full border-4 border-[#a51d35] border-t-[#d4af70] animate-spin" />
-          <h4 className="mt-5 text-sm sm:text-base font-mono text-[#d4af70] font-bold tracking-widest uppercase">
+          <div className="w-16 h-16 rounded-full border-4 border-[#8b5cff] border-t-[#c4a7ff] animate-spin" />
+          <h4 className="mt-5 text-sm sm:text-base font-mono text-[#c4a7ff] font-bold tracking-widest uppercase">
             ĐANG KẾT NỐI LUỒNG PHÁT 4K HLS TỪ KKPHIM...
           </h4>
           <p className="mt-1.5 text-xs text-[#a1a1aa] font-mono">

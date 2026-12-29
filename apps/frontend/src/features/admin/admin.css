@@ -1,0 +1,36 @@
+.cinema-admin-shell {
+  min-height: 100vh;
+  color: #f5f7ff;
+  background:
+    radial-gradient(ellipse at 76% 0%, rgba(70, 82, 191, 0.13), transparent 40%),
+    radial-gradient(ellipse at 10% 85%, rgba(139, 92, 255, 0.08), transparent 35%),
+    #050817;
+}
+
+.cinema-admin-shell main {
+  width: min(100%, 1536px);
+}
+
+.cinema-admin-shell :is(button, a, input, select, textarea):focus-visible {
+  outline: 2px solid #a98bff;
+  outline-offset: 3px;
+}
+
+.cinema-admin-shell :is(input, select, textarea) {
+  color-scheme: dark;
+}
+
+@media (max-width: 700px) {
+  .cinema-admin-shell main { padding: 1rem; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cinema-admin-shell *,
+  .cinema-admin-shell *::before,
+  .cinema-admin-shell *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    scroll-behavior: auto !important;
+    transition-duration: 0.01ms !important;
+  }
+}

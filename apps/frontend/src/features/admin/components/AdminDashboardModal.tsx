@@ -195,31 +195,31 @@ export const AdminDashboardModal: React.FC = () => {
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#050a14]/85 backdrop-blur-md animate-in fade-in duration-200"
+      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#080d24]/85 backdrop-blur-md animate-in fade-in duration-200"
       role="dialog"
       aria-modal="true"
       aria-labelledby="admin-dashboard-title"
     >
-      <div className="relative w-full max-w-4xl max-h-[90vh] flex flex-col rounded-sm bg-[#0a1224] border border-[#00d2ff]/40 shadow-[0_0_60px_rgba(0,210,255,0.2)] overflow-hidden">
+      <div className="relative w-full max-w-4xl max-h-[90vh] flex flex-col rounded-sm bg-[#101735] border border-[#38bdf8]/40 shadow-[0_0_60px_rgba(56,189,248,0.2)] overflow-hidden">
         {/* Top lightning highlight */}
-        <div className="absolute top-0 left-0 right-0 h-[2px] bg-gradient-to-r from-transparent via-[#00d2ff] to-transparent" />
+        <div className="absolute top-0 left-0 right-0 h-[2px] bg-gradient-to-r from-transparent via-[#38bdf8] to-transparent" />
 
         {/* Header */}
-        <div className="flex items-center justify-between p-6 border-b border-[#172847] bg-[#070d1a]">
+        <div className="flex items-center justify-between p-6 border-b border-[#303a68] bg-[#0b102b]">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-sm bg-[#0f1b33] border border-[#00d2ff]/50 flex items-center justify-center text-[#00d2ff] shadow-[0_0_15px_rgba(0,210,255,0.3)]">
+            <div className="w-10 h-10 rounded-sm bg-[#202954] border border-[#38bdf8]/50 flex items-center justify-center text-[#38bdf8] shadow-[0_0_15px_rgba(56,189,248,0.3)]">
               <Shield className="w-5 h-5" />
             </div>
             <div>
               <div className="flex items-center gap-2">
-                <span className="text-[10px] font-mono text-[#00d2ff] tracking-widest uppercase">
+                <span className="text-[10px] font-mono text-[#38bdf8] tracking-widest uppercase">
                   ROOT_ACCESS // CLEARANCE_LEVEL_5
                 </span>
-                <span className="px-1.5 py-0.2 rounded-xs bg-[#00d2ff]/20 text-[#00d2ff] text-[9px] font-mono font-bold">
+                <span className="px-1.5 py-0.2 rounded-xs bg-[#38bdf8]/20 text-[#38bdf8] text-[9px] font-mono font-bold">
                   VERIFIED_OWNER
                 </span>
               </div>
-              <h2 id="admin-dashboard-title" className="text-lg font-bold font-mono text-[#f1f5f9]">
+              <h2 id="admin-dashboard-title" className="text-lg font-bold font-mono text-[#f8faff]">
                 {language === 'vi'
                   ? `Bảng Điều Khiển Quản Trị // ${SITE_CONFIG.author.name}`
                   : `Admin Command Center // ${SITE_CONFIG.author.name}`}
@@ -230,7 +230,7 @@ export const AdminDashboardModal: React.FC = () => {
           <button
             type="button"
             onClick={closeAdminModal}
-            className="p-1.5 rounded-sm text-[#94a3b8] hover:text-[#f1f5f9] hover:bg-[#0f1b33] transition-colors cursor-pointer"
+            className="p-1.5 rounded-sm text-[#a7b1d1] hover:text-[#f8faff] hover:bg-[#202954] transition-colors cursor-pointer"
             aria-label="Close modal"
           >
             <X className="w-5 h-5" />
@@ -238,20 +238,20 @@ export const AdminDashboardModal: React.FC = () => {
         </div>
 
         {/* Profile Identity Bar */}
-        <div className="px-6 py-3 bg-[#081020] border-b border-[#172847] flex flex-wrap items-center justify-between gap-4 text-xs font-mono">
+        <div className="px-6 py-3 bg-[#0b102b] border-b border-[#303a68] flex flex-wrap items-center justify-between gap-4 text-xs font-mono">
           <div className="flex items-center gap-3">
             <img
               src={user?.photoURL || 'https://api.dicebear.com/7.x/bottts/svg?seed=Kietteve'}
               alt={user?.displayName || 'Admin'}
-              className="w-7 h-7 rounded-sm border border-[#00d2ff]"
+              className="w-7 h-7 rounded-sm border border-[#38bdf8]"
             />
             <div>
-              <span className="text-[#f1f5f9] font-bold block">{user?.displayName}</span>
-              <span className="text-[#00d2ff] text-[11px]">{user?.email || SITE_CONFIG.admin.email}</span>
+              <span className="text-[#f8faff] font-bold block">{user?.displayName}</span>
+              <span className="text-[#38bdf8] text-[11px]">{user?.email || SITE_CONFIG.admin.email}</span>
             </div>
           </div>
 
-          <div className="flex items-center gap-4 text-[11px] text-[#94a3b8]">
+          <div className="flex items-center gap-4 text-[11px] text-[#a7b1d1]">
             <span>HUB: {SITE_CONFIG.author.stationName} ({SITE_CONFIG.author.stationCode})</span>
             <span>ROLE: Senior Analyst & Developer</span>
           </div>
@@ -261,34 +261,34 @@ export const AdminDashboardModal: React.FC = () => {
         <div className="flex-1 overflow-y-auto p-6 space-y-6">
           {/* Quick Stats Grid */}
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-            <div className="p-3.5 rounded-sm bg-[#0f1b33] border border-[#172847]">
-              <div className="text-[10px] font-mono text-[#94a3b8] uppercase mb-1">
+            <div className="p-3.5 rounded-sm bg-[#202954] border border-[#303a68]">
+              <div className="text-[10px] font-mono text-[#a7b1d1] uppercase mb-1">
                 Hộp Thư Liên Hệ
               </div>
-              <div className="text-xl font-bold font-mono text-[#00d2ff] flex items-center justify-between">
+              <div className="text-xl font-bold font-mono text-[#38bdf8] flex items-center justify-between">
                 <span>{messages.length}</span>
                 {unreadCount > 0 && (
-                  <span className="text-[10px] px-1.5 py-0.5 rounded-xs bg-[#00d2ff] text-[#050a14] font-bold">
+                  <span className="text-[10px] px-1.5 py-0.5 rounded-xs bg-[#38bdf8] text-[#080d24] font-bold">
                     {unreadCount} MỚI
                   </span>
                 )}
               </div>
             </div>
 
-            <div className="p-3.5 rounded-sm bg-[#0f1b33] border border-[#172847]">
-              <div className="text-[10px] font-mono text-[#94a3b8] uppercase mb-1">
+            <div className="p-3.5 rounded-sm bg-[#202954] border border-[#303a68]">
+              <div className="text-[10px] font-mono text-[#a7b1d1] uppercase mb-1">
                 Tài Khoản Đăng Ký
               </div>
-              <div className="text-xl font-bold font-mono text-[#00d2ff] flex items-center justify-between">
+              <div className="text-xl font-bold font-mono text-[#38bdf8] flex items-center justify-between">
                 <span>{registeredUsers.length}</span>
-                <span className="text-[10px] px-1.5 py-0.5 rounded-xs bg-[#00d2ff]/20 text-[#00d2ff] font-bold">
+                <span className="text-[10px] px-1.5 py-0.5 rounded-xs bg-[#38bdf8]/20 text-[#38bdf8] font-bold">
                   USERS
                 </span>
               </div>
             </div>
 
-            <div className="p-3.5 rounded-sm bg-[#0f1b33] border border-[#172847]">
-              <div className="text-[10px] font-mono text-[#94a3b8] uppercase mb-1">
+            <div className="p-3.5 rounded-sm bg-[#202954] border border-[#303a68]">
+              <div className="text-[10px] font-mono text-[#a7b1d1] uppercase mb-1">
                 Nhật Ký Lỗi & Logs
               </div>
               <div className="text-xl font-bold font-mono text-amber-400 flex items-center justify-between">
@@ -299,23 +299,23 @@ export const AdminDashboardModal: React.FC = () => {
               </div>
             </div>
 
-            <div className="p-3.5 rounded-sm bg-[#0f1b33] border border-[#172847]">
-              <div className="text-[10px] font-mono text-[#94a3b8] uppercase mb-1">
+            <div className="p-3.5 rounded-sm bg-[#202954] border border-[#303a68]">
+              <div className="text-[10px] font-mono text-[#a7b1d1] uppercase mb-1">
                 Quyền Hạn
               </div>
-              <div className="text-xl font-bold font-mono text-[#00d2ff]">ROOT ADMIN</div>
+              <div className="text-xl font-bold font-mono text-[#38bdf8]">ROOT ADMIN</div>
             </div>
           </div>
 
           {/* Nav Tabs */}
-          <div className="flex items-center gap-2 border-b border-[#172847] pb-3 text-xs font-mono overflow-x-auto">
+          <div className="flex items-center gap-2 border-b border-[#303a68] pb-3 text-xs font-mono overflow-x-auto">
             <button
               type="button"
               onClick={() => setActiveTab('inbox')}
               className={`px-3 py-1.5 rounded-sm transition-colors cursor-pointer flex items-center gap-2 whitespace-nowrap ${
                 activeTab === 'inbox'
-                  ? 'bg-[#00d2ff] text-[#050a14] font-bold'
-                  : 'text-[#94a3b8] hover:text-[#f1f5f9]'
+                  ? 'bg-[#38bdf8] text-[#080d24] font-bold'
+                  : 'text-[#a7b1d1] hover:text-[#f8faff]'
               }`}
             >
               <Mail className="w-3.5 h-3.5" />
@@ -327,8 +327,8 @@ export const AdminDashboardModal: React.FC = () => {
               onClick={() => setActiveTab('users')}
               className={`px-3 py-1.5 rounded-sm transition-colors cursor-pointer flex items-center gap-2 whitespace-nowrap ${
                 activeTab === 'users'
-                  ? 'bg-[#00d2ff] text-[#050a14] font-bold'
-                  : 'text-[#94a3b8] hover:text-[#f1f5f9]'
+                  ? 'bg-[#38bdf8] text-[#080d24] font-bold'
+                  : 'text-[#a7b1d1] hover:text-[#f8faff]'
               }`}
             >
               <Users className="w-3.5 h-3.5" />
@@ -343,8 +343,8 @@ export const AdminDashboardModal: React.FC = () => {
               }}
               className={`px-3 py-1.5 rounded-sm transition-colors cursor-pointer flex items-center gap-2 whitespace-nowrap ${
                 activeTab === 'logs'
-                  ? 'bg-[#00d2ff] text-[#050a14] font-bold'
-                  : 'text-[#94a3b8] hover:text-[#f1f5f9]'
+                  ? 'bg-[#38bdf8] text-[#080d24] font-bold'
+                  : 'text-[#a7b1d1] hover:text-[#f8faff]'
               }`}
             >
               <AlertTriangle className="w-3.5 h-3.5 text-amber-400" />
@@ -356,8 +356,8 @@ export const AdminDashboardModal: React.FC = () => {
               onClick={() => setActiveTab('telemetry')}
               className={`px-3 py-1.5 rounded-sm transition-colors cursor-pointer flex items-center gap-2 whitespace-nowrap ${
                 activeTab === 'telemetry'
-                  ? 'bg-[#00d2ff] text-[#050a14] font-bold'
-                  : 'text-[#94a3b8] hover:text-[#f1f5f9]'
+                  ? 'bg-[#38bdf8] text-[#080d24] font-bold'
+                  : 'text-[#a7b1d1] hover:text-[#f8faff]'
               }`}
             >
               <Sparkles className="w-3.5 h-3.5" />
@@ -369,7 +369,7 @@ export const AdminDashboardModal: React.FC = () => {
           {activeTab === 'inbox' && (
             <div className="space-y-3">
               {messages.length === 0 ? (
-                <div className="p-8 text-center rounded-sm bg-[#0f1b33]/40 border border-[#172847] text-[#94a3b8] text-xs font-mono">
+                <div className="p-8 text-center rounded-sm bg-[#202954]/40 border border-[#303a68] text-[#a7b1d1] text-xs font-mono">
                   Hộp thư hiện đang trống. Chưa có tin nhắn mới nào.
                 </div>
               ) : (
@@ -378,19 +378,19 @@ export const AdminDashboardModal: React.FC = () => {
                     key={msg.id}
                     className={`p-4 rounded-sm border transition-all ${
                       msg.read
-                        ? 'bg-[#0f1b33]/50 border-[#172847]'
-                        : 'bg-[#0d182e] border-[#00d2ff]/40 shadow-[0_0_15px_rgba(0,210,255,0.08)]'
+                        ? 'bg-[#202954]/50 border-[#303a68]'
+                        : 'bg-[#171f45] border-[#38bdf8]/40 shadow-[0_0_15px_rgba(56,189,248,0.08)]'
                     }`}
                   >
                     <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-2">
                       <div className="flex items-center gap-2">
                         {!msg.read && (
-                          <span className="w-2 h-2 rounded-full bg-[#00d2ff] shadow-[0_0_6px_#00d2ff]" />
+                          <span className="w-2 h-2 rounded-full bg-[#38bdf8] shadow-[0_0_6px_#38bdf8]" />
                         )}
-                        <span className="font-mono font-bold text-sm text-[#f1f5f9]">
+                        <span className="font-mono font-bold text-sm text-[#f8faff]">
                           {msg.name}
                         </span>
-                        <span className="text-xs text-[#00d2ff] font-mono">
+                        <span className="text-xs text-[#38bdf8] font-mono">
                           &lt;{msg.email}&gt;
                         </span>
                         {msg.isVerifiedUser && (
@@ -400,24 +400,24 @@ export const AdminDashboardModal: React.FC = () => {
                         )}
                       </div>
 
-                      <div className="flex items-center gap-2 text-[11px] font-mono text-[#64748b]">
+                      <div className="flex items-center gap-2 text-[11px] font-mono text-[#8490b5]">
                         <Clock className="w-3 h-3" />
                         <span>{new Date(msg.timestamp).toLocaleString()}</span>
                       </div>
                     </div>
 
-                    <div className="text-xs font-mono text-[#cbd5e1] font-semibold mb-2">
+                    <div className="text-xs font-mono text-[#dbe4ff] font-semibold mb-2">
                       {msg.subject}
                     </div>
 
-                    <p className="text-xs text-[#94a3b8] font-['Be_Vietnam_Pro',sans-serif] leading-relaxed mb-4">
+                    <p className="text-xs text-[#a7b1d1] font-['Be_Vietnam_Pro',sans-serif] leading-relaxed mb-4">
                       {msg.message}
                     </p>
 
-                    <div className="flex items-center justify-between pt-3 border-t border-[#172847] text-xs font-mono">
+                    <div className="flex items-center justify-between pt-3 border-t border-[#303a68] text-xs font-mono">
                       <a
                         href={`mailto:${msg.email}?subject=Re: ${encodeURIComponent(msg.subject)}`}
-                        className="inline-flex items-center gap-1.5 text-[#00d2ff] hover:underline"
+                        className="inline-flex items-center gap-1.5 text-[#38bdf8] hover:underline"
                       >
                         <Send className="w-3 h-3" />
                         <span>Phản Hồi Qua Email</span>
@@ -428,7 +428,7 @@ export const AdminDashboardModal: React.FC = () => {
                           <button
                             type="button"
                             onClick={() => markAsRead(msg.id)}
-                            className="inline-flex items-center gap-1 text-[#94a3b8] hover:text-[#34a853] transition-colors cursor-pointer"
+                            className="inline-flex items-center gap-1 text-[#a7b1d1] hover:text-[#34a853] transition-colors cursor-pointer"
                           >
                             <CheckCircle className="w-3.5 h-3.5" />
                             <span>Đã đọc</span>
@@ -437,7 +437,7 @@ export const AdminDashboardModal: React.FC = () => {
                         <button
                           type="button"
                           onClick={() => deleteMessage(msg.id)}
-                          className="inline-flex items-center gap-1 text-[#94a3b8] hover:text-red-400 transition-colors cursor-pointer ml-2"
+                          className="inline-flex items-center gap-1 text-[#a7b1d1] hover:text-red-400 transition-colors cursor-pointer ml-2"
                         >
                           <Trash2 className="w-3.5 h-3.5" />
                           <span>Xóa</span>
@@ -454,11 +454,11 @@ export const AdminDashboardModal: React.FC = () => {
           {activeTab === 'users' && (
             <div className="space-y-3">
               {isLoadingUsers ? (
-                <div className="p-8 text-center rounded-sm bg-[#0f1b33]/40 border border-[#172847] text-[#00d2ff] text-xs font-mono">
+                <div className="p-8 text-center rounded-sm bg-[#202954]/40 border border-[#303a68] text-[#38bdf8] text-xs font-mono">
                   Đang tải danh sách tài khoản từ cơ sở dữ liệu...
                 </div>
               ) : registeredUsers.length === 0 ? (
-                <div className="p-8 text-center rounded-sm bg-[#0f1b33]/40 border border-[#172847] text-[#94a3b8] text-xs font-mono">
+                <div className="p-8 text-center rounded-sm bg-[#202954]/40 border border-[#303a68] text-[#a7b1d1] text-xs font-mono">
                   Chưa có tài khoản nào được đăng ký trong hệ thống.
                 </div>
               ) : (
@@ -466,7 +466,7 @@ export const AdminDashboardModal: React.FC = () => {
                   {registeredUsers.slice(0, visibleUserCount).map((regUser) => (
                     <div
                       key={regUser.uid}
-                      className="p-4 rounded-sm bg-[#0d182e] border border-[#172847] hover:border-[#00d2ff]/40 transition-colors"
+                      className="p-4 rounded-sm bg-[#171f45] border border-[#303a68] hover:border-[#38bdf8]/40 transition-colors"
                     >
                       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                         <div className="flex items-center gap-3">
@@ -478,15 +478,15 @@ export const AdminDashboardModal: React.FC = () => {
                               )}`
                             }
                             alt={regUser.displayName}
-                            className="w-9 h-9 rounded-sm border border-[#00d2ff]/50 bg-[#070d1a]"
+                            className="w-9 h-9 rounded-sm border border-[#38bdf8]/50 bg-[#0b102b]"
                           />
                           <div>
                             <div className="flex items-center gap-2">
-                              <span className="font-mono font-bold text-sm text-[#f1f5f9]">
+                              <span className="font-mono font-bold text-sm text-[#f8faff]">
                                 {regUser.displayName}
                               </span>
                               {regUser.role === 'admin' ? (
-                                <span className="text-[9px] font-mono px-1.5 py-0.5 rounded-xs bg-[#00d2ff]/20 text-[#00d2ff] border border-[#00d2ff]/30 font-bold">
+                                <span className="text-[9px] font-mono px-1.5 py-0.5 rounded-xs bg-[#38bdf8]/20 text-[#38bdf8] border border-[#38bdf8]/30 font-bold">
                                   ROOT_ADMIN
                                 </span>
                               ) : regUser.role === 'vip' ? (
@@ -503,7 +503,7 @@ export const AdminDashboardModal: React.FC = () => {
                                 {regUser.provider}
                               </span>
                             </div>
-                            <span className="text-xs text-[#00d2ff] font-mono">{regUser.email}</span>
+                            <span className="text-xs text-[#38bdf8] font-mono">{regUser.email}</span>
                           </div>
                         </div>
 
@@ -529,7 +529,7 @@ export const AdminDashboardModal: React.FC = () => {
                             </button>
                           )}
 
-                          <div className="flex items-center gap-1.5 text-[11px] font-mono text-[#64748b]">
+                          <div className="flex items-center gap-1.5 text-[11px] font-mono text-[#8490b5]">
                             <Clock className="w-3 h-3" />
                             <span>
                               {regUser.createdAt
@@ -547,7 +547,7 @@ export const AdminDashboardModal: React.FC = () => {
                       <button
                         type="button"
                         onClick={() => setVisibleUserCount((prev) => prev + 6)}
-                        className="inline-flex items-center gap-1.5 px-4 py-2 rounded-sm border border-[#172847] bg-[#0f1b33] hover:border-[#00d2ff] text-xs font-mono text-[#94a3b8] hover:text-[#00d2ff] transition-all cursor-pointer"
+                        className="inline-flex items-center gap-1.5 px-4 py-2 rounded-sm border border-[#303a68] bg-[#202954] hover:border-[#38bdf8] text-xs font-mono text-[#a7b1d1] hover:text-[#38bdf8] transition-all cursor-pointer"
                       >
                         <span>Xem thêm ({registeredUsers.length - visibleUserCount} tài khoản còn lại)</span>
                       </button>
@@ -562,7 +562,7 @@ export const AdminDashboardModal: React.FC = () => {
           {activeTab === 'logs' && (
             <div className="space-y-4">
               {/* Log Controls Header */}
-              <div className="flex flex-wrap items-center justify-between gap-3 p-3 bg-[#0a1224] border border-[#172847] rounded-sm text-xs font-mono">
+              <div className="flex flex-wrap items-center justify-between gap-3 p-3 bg-[#101735] border border-[#303a68] rounded-sm text-xs font-mono">
                 {/* Filter Pills */}
                 <div className="flex flex-wrap items-center gap-1.5">
                   <button
@@ -570,8 +570,8 @@ export const AdminDashboardModal: React.FC = () => {
                     onClick={() => setLogFilter('all')}
                     className={`px-2.5 py-1 rounded-xs transition-colors cursor-pointer ${
                       logFilter === 'all'
-                        ? 'bg-[#00d2ff] text-[#050a14] font-bold'
-                        : 'bg-[#0f1b33] text-[#94a3b8] hover:text-[#f1f5f9]'
+                        ? 'bg-[#38bdf8] text-[#080d24] font-bold'
+                        : 'bg-[#202954] text-[#a7b1d1] hover:text-[#f8faff]'
                     }`}
                   >
                     Tất Cả ({errorLogs.length})
@@ -582,8 +582,8 @@ export const AdminDashboardModal: React.FC = () => {
                     onClick={() => setLogFilter('system')}
                     className={`px-2.5 py-1 rounded-xs transition-colors cursor-pointer flex items-center gap-1 ${
                       logFilter === 'system'
-                        ? 'bg-[#00d2ff] text-[#050a14] font-bold'
-                        : 'bg-[#0f1b33] text-[#94a3b8] hover:text-[#f1f5f9]'
+                        ? 'bg-[#38bdf8] text-[#080d24] font-bold'
+                        : 'bg-[#202954] text-[#a7b1d1] hover:text-[#f8faff]'
                     }`}
                   >
                     <Server className="w-3 h-3" />
@@ -595,8 +595,8 @@ export const AdminDashboardModal: React.FC = () => {
                     onClick={() => setLogFilter('client')}
                     className={`px-2.5 py-1 rounded-xs transition-colors cursor-pointer flex items-center gap-1 ${
                       logFilter === 'client'
-                        ? 'bg-[#00d2ff] text-[#050a14] font-bold'
-                        : 'bg-[#0f1b33] text-[#94a3b8] hover:text-[#f1f5f9]'
+                        ? 'bg-[#38bdf8] text-[#080d24] font-bold'
+                        : 'bg-[#202954] text-[#a7b1d1] hover:text-[#f8faff]'
                     }`}
                   >
                     <Laptop className="w-3 h-3" />
@@ -609,7 +609,7 @@ export const AdminDashboardModal: React.FC = () => {
                     className={`px-2.5 py-1 rounded-xs transition-colors cursor-pointer text-red-400 ${
                       logFilter === 'critical'
                         ? 'bg-red-500/20 border border-red-500/40 font-bold'
-                        : 'bg-[#0f1b33] hover:text-red-300'
+                        : 'bg-[#202954] hover:text-red-300'
                     }`}
                   >
                     Nghiêm Trọng ({errorLogs.filter((l) => l.level === 'critical').length})
@@ -622,7 +622,7 @@ export const AdminDashboardModal: React.FC = () => {
                     type="button"
                     onClick={fetchLogs}
                     disabled={isLoadingLogs}
-                    className="p-1.5 rounded-xs bg-[#0f1b33] border border-[#172847] text-[#94a3b8] hover:text-[#00d2ff] transition-colors cursor-pointer"
+                    className="p-1.5 rounded-xs bg-[#202954] border border-[#303a68] text-[#a7b1d1] hover:text-[#38bdf8] transition-colors cursor-pointer"
                     title="Làm mới danh sách logs"
                   >
                     <RefreshCw className={`w-3.5 h-3.5 ${isLoadingLogs ? 'animate-spin' : ''}`} />
@@ -631,7 +631,7 @@ export const AdminDashboardModal: React.FC = () => {
                   <button
                     type="button"
                     onClick={() => clientLogger.downloadLogsFile()}
-                    className="px-2.5 py-1 rounded-xs bg-[#0f1b33] border border-[#172847] text-[#00d2ff] hover:bg-[#172847] transition-colors cursor-pointer flex items-center gap-1"
+                    className="px-2.5 py-1 rounded-xs bg-[#202954] border border-[#303a68] text-[#38bdf8] hover:bg-[#303a68] transition-colors cursor-pointer flex items-center gap-1"
                     title="Tải toàn bộ file log dạng JSON"
                   >
                     <Download className="w-3 h-3" />
@@ -652,13 +652,13 @@ export const AdminDashboardModal: React.FC = () => {
 
               {/* Log List */}
               {isLoadingLogs ? (
-                <div className="p-8 text-center rounded-sm bg-[#0f1b33]/40 border border-[#172847] text-[#00d2ff] text-xs font-mono">
+                <div className="p-8 text-center rounded-sm bg-[#202954]/40 border border-[#303a68] text-[#38bdf8] text-xs font-mono">
                   Đang đồng bộ nhật ký lỗi từ hệ thống và client...
                 </div>
               ) : errorLogs.length === 0 ? (
-                <div className="p-8 text-center rounded-sm bg-[#0f1b33]/40 border border-[#172847] text-[#34a853] text-xs font-mono space-y-1">
+                <div className="p-8 text-center rounded-sm bg-[#202954]/40 border border-[#303a68] text-[#34a853] text-xs font-mono space-y-1">
                   <div className="font-bold">✓ HỆ THỐNG HOẠT ĐỘNG HOÀN HẢO</div>
-                  <p className="text-[#94a3b8]">Không có lỗi nào được ghi nhận từ cả máy chủ lẫn người dùng.</p>
+                  <p className="text-[#a7b1d1]">Không có lỗi nào được ghi nhận từ cả máy chủ lẫn người dùng.</p>
                 </div>
               ) : (
                 <div className="space-y-2.5">
@@ -680,7 +680,7 @@ export const AdminDashboardModal: React.FC = () => {
                           className={`p-3.5 rounded-sm border transition-all text-xs font-mono ${
                             isCritical
                               ? 'bg-[#180a0a] border-red-500/40 shadow-[0_0_15px_rgba(239,68,68,0.1)]'
-                              : 'bg-[#0d182e] border-[#172847] hover:border-[#00d2ff]/40'
+                              : 'bg-[#171f45] border-[#303a68] hover:border-[#38bdf8]/40'
                           }`}
                         >
                           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-2">
@@ -689,7 +689,7 @@ export const AdminDashboardModal: React.FC = () => {
                               <span
                                 className={`text-[9px] px-1.5 py-0.5 rounded-xs font-bold border ${
                                   isSystem
-                                    ? 'bg-[#00d2ff]/10 text-[#00d2ff] border-[#00d2ff]/30'
+                                    ? 'bg-[#38bdf8]/10 text-[#38bdf8] border-[#38bdf8]/30'
                                     : 'bg-[#10b981]/10 text-[#10b981] border-[#10b981]/30'
                                 }`}
                               >
@@ -710,7 +710,7 @@ export const AdminDashboardModal: React.FC = () => {
                               </span>
 
                               {/* Error Name */}
-                              <span className="font-bold text-[#f1f5f9]">{item.name || 'Error'}</span>
+                              <span className="font-bold text-[#f8faff]">{item.name || 'Error'}</span>
 
                               {/* Endpoint / Path */}
                               {item.path && (
@@ -722,7 +722,7 @@ export const AdminDashboardModal: React.FC = () => {
                             </div>
 
                             {/* Timestamp */}
-                            <div className="text-[10px] text-[#64748b] flex items-center gap-1.5">
+                            <div className="text-[10px] text-[#8490b5] flex items-center gap-1.5">
                               <Clock className="w-3 h-3" />
                               <span>{new Date(item.timestamp).toLocaleString()}</span>
                             </div>
@@ -734,7 +734,7 @@ export const AdminDashboardModal: React.FC = () => {
                           </div>
 
                           {/* Context Details (User / Hardware) */}
-                          <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-[10px] text-[#94a3b8] pt-2 border-t border-[#172847]/70">
+                          <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-[10px] text-[#a7b1d1] pt-2 border-t border-[#303a68]/70">
                             {item.userEmail && (
                               <span>
                                 User: <strong className="text-slate-200">{item.userEmail}</strong> ({item.userRole || 'visitor'})
@@ -753,7 +753,7 @@ export const AdminDashboardModal: React.FC = () => {
                               <button
                                 type="button"
                                 onClick={() => setExpandedLogId(isExpanded ? null : item.id)}
-                                className="ml-auto text-[#00d2ff] hover:underline cursor-pointer flex items-center gap-1"
+                                className="ml-auto text-[#38bdf8] hover:underline cursor-pointer flex items-center gap-1"
                               >
                                 <span>{isExpanded ? 'Ẩn Stack Trace' : 'Chi tiết Stack Trace'}</span>
                                 {isExpanded ? <ChevronDown className="w-3 h-3" /> : <ChevronRight className="w-3 h-3" />}
@@ -763,7 +763,7 @@ export const AdminDashboardModal: React.FC = () => {
 
                           {/* Expandable Stack Trace */}
                           {isExpanded && item.stack && (
-                            <div className="mt-2.5 p-2.5 bg-[#050a14] rounded-xs border border-[#172847] text-[10px] text-red-300 overflow-x-auto">
+                            <div className="mt-2.5 p-2.5 bg-[#080d24] rounded-xs border border-[#303a68] text-[10px] text-red-300 overflow-x-auto">
                               <pre className="whitespace-pre-wrap leading-tight">{item.stack}</pre>
                             </div>
                           )}
@@ -777,9 +777,9 @@ export const AdminDashboardModal: React.FC = () => {
 
           {/* Tab Content: Telemetry */}
           {activeTab === 'telemetry' && (
-            <div className="p-4 rounded-sm bg-[#0f1b33]/60 border border-[#172847] space-y-4 text-xs font-mono text-[#cbd5e1]">
-              <div className="font-bold text-[#00d2ff] uppercase">[ACTIVE_SYSTEM_CREDENTIALS]</div>
-              <ul className="space-y-2 text-[#94a3b8]">
+            <div className="p-4 rounded-sm bg-[#202954]/60 border border-[#303a68] space-y-4 text-xs font-mono text-[#dbe4ff]">
+              <div className="font-bold text-[#38bdf8] uppercase">[ACTIVE_SYSTEM_CREDENTIALS]</div>
+              <ul className="space-y-2 text-[#a7b1d1]">
                 <li>• Quản trị viên: {SITE_CONFIG.author.name}</li>
                 <li>• Email xác thực: {user?.email || SITE_CONFIG.admin.email}</li>
                 <li>• Cơ sở hoạt động: {SITE_CONFIG.author.stationName} (Mã trạm: {SITE_CONFIG.author.stationCode})</li>
@@ -791,7 +791,7 @@ export const AdminDashboardModal: React.FC = () => {
         </div>
 
         {/* Modal Footer */}
-        <div className="p-4 bg-[#070d1a] border-t border-[#172847] flex items-center justify-between text-xs font-mono">
+        <div className="p-4 bg-[#0b102b] border-t border-[#303a68] flex items-center justify-between text-xs font-mono">
           <button
             type="button"
             onClick={() => signOutUser()}
@@ -803,7 +803,7 @@ export const AdminDashboardModal: React.FC = () => {
           <button
             type="button"
             onClick={closeAdminModal}
-            className="px-4 py-1.5 rounded-sm bg-[#0f1b33] hover:bg-[#172847] text-[#f1f5f9] transition-colors cursor-pointer"
+            className="px-4 py-1.5 rounded-sm bg-[#202954] hover:bg-[#303a68] text-[#f8faff] transition-colors cursor-pointer"
           >
             Đóng Bảng Điều Khiển
           </button>

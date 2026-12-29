@@ -74,10 +74,10 @@ export const AdminBannersPage: React.FC = () => {
   return (
     <div className="space-y-6">
       {/* Top Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-[#2b2b31] pb-5">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-[#2e3760] pb-5">
         <div>
           <h1 className="text-xl font-bold text-[#fafafa] flex items-center gap-2.5">
-            <ImageIcon className="w-5 h-5 text-[#dc2626]" />
+            <ImageIcon className="w-5 h-5 text-[#8b5cff]" />
             Quản Lý Banner & Hero Spotlight Trang Chủ
           </h1>
           <p className="text-xs text-[#a1a1aa] mt-1">
@@ -88,7 +88,7 @@ export const AdminBannersPage: React.FC = () => {
         <button
           type="button"
           onClick={() => setIsModalOpen(true)}
-          className="px-4 py-2 rounded-md bg-[#dc2626] hover:bg-[#b91c1c] text-white text-xs font-semibold flex items-center gap-2 transition-all shadow-lg cursor-pointer shrink-0"
+          className="px-4 py-2 rounded-md bg-[#8b5cff] hover:bg-[#7346dd] text-white text-xs font-semibold flex items-center gap-2 transition-all shadow-lg cursor-pointer shrink-0"
         >
           <Plus className="w-4 h-4" />
           Thêm Banner Nổi Bật
@@ -99,7 +99,7 @@ export const AdminBannersPage: React.FC = () => {
       {isLoading ? (
         <div className="p-12 text-center text-xs text-[#71717a]">Đang tải danh sách banner...</div>
       ) : banners.length === 0 ? (
-        <div className="bg-[#111114] border border-[#2b2b31] rounded-lg p-12 text-center text-xs text-[#71717a]">
+        <div className="bg-[#101735] border border-[#2e3760] rounded-lg p-12 text-center text-xs text-[#71717a]">
           Chưa có banner nào. Nhấn "+ Thêm Banner Nổi Bật" để tạo slide đầu tiên.
         </div>
       ) : (
@@ -107,9 +107,9 @@ export const AdminBannersPage: React.FC = () => {
           {banners.map((banner) => (
             <div
               key={banner.id}
-              className="bg-[#111114] border border-[#2b2b31] rounded-xl overflow-hidden hover:border-[#3f3f46] transition-all flex flex-col group"
+              className="bg-[#101735] border border-[#2e3760] rounded-xl overflow-hidden hover:border-[#3f3f46] transition-all flex flex-col group"
             >
-              <div className="relative aspect-video w-full bg-[#18181b] overflow-hidden">
+              <div className="relative aspect-video w-full bg-[#171f45] overflow-hidden">
                 <img
                   src={banner.imageUrl}
                   alt={banner.title}
@@ -118,7 +118,7 @@ export const AdminBannersPage: React.FC = () => {
                 />
                 <div className="absolute inset-0 bg-gradient-to-t from-black via-black/40 to-transparent" />
                 <div className="absolute top-3 left-3 flex items-center gap-2">
-                  <span className="px-2 py-0.5 rounded text-[10px] font-mono bg-black/70 text-[#d4af37] border border-[#d4af37]/40">
+                  <span className="px-2 py-0.5 rounded text-[10px] font-mono bg-black/70 text-[#c4a7ff] border border-[#c4a7ff]/40">
                     Vị trí: {banner.displayOrder}
                   </span>
                   {banner.isActive ? (
@@ -135,21 +135,21 @@ export const AdminBannersPage: React.FC = () => {
 
               <div className="p-4 flex-1 flex flex-col justify-between">
                 <div>
-                  <h3 className="text-sm font-bold text-white group-hover:text-[#dc2626] transition-colors">
+                  <h3 className="text-sm font-bold text-white group-hover:text-[#8b5cff] transition-colors">
                     {banner.title}
                   </h3>
                   <p className="text-xs text-[#a1a1aa] mt-1 line-clamp-2">
                     {banner.subtitle || 'Không có mô tả phụ.'}
                   </p>
                   {banner.movie && (
-                    <div className="mt-3 flex items-center gap-1.5 text-[11px] font-mono text-[#d4af37]">
+                    <div className="mt-3 flex items-center gap-1.5 text-[11px] font-mono text-[#c4a7ff]">
                       <Film className="w-3.5 h-3.5" />
                       Gắn với: {banner.movie.titleVi}
                     </div>
                   )}
                 </div>
 
-                <div className="flex items-center justify-between pt-4 mt-4 border-t border-[#202024]">
+                <div className="flex items-center justify-between pt-4 mt-4 border-t border-[#202954]">
                   <span className="text-[10px] font-mono text-[#71717a]">
                     ID: {banner.id.slice(0, 8)}...
                   </span>
@@ -171,10 +171,10 @@ export const AdminBannersPage: React.FC = () => {
       {/* Modal Add Banner */}
       {isModalOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm animate-in fade-in">
-          <div className="bg-[#111114] border border-[#2b2b31] rounded-xl max-w-lg w-full p-6 space-y-4 shadow-2xl">
-            <div className="flex items-center justify-between border-b border-[#2b2b31] pb-3">
+          <div className="bg-[#101735] border border-[#2e3760] rounded-xl max-w-lg w-full p-6 space-y-4 shadow-2xl">
+            <div className="flex items-center justify-between border-b border-[#2e3760] pb-3">
               <h3 className="text-sm font-bold text-white flex items-center gap-2">
-                <ImageIcon className="w-4 h-4 text-[#dc2626]" />
+                <ImageIcon className="w-4 h-4 text-[#8b5cff]" />
                 Tạo Banner Trang Chủ Mới
               </h3>
               <button
@@ -193,7 +193,7 @@ export const AdminBannersPage: React.FC = () => {
                   type="text"
                   value={formData.title}
                   onChange={(e) => setFormData({ ...formData, title: e.target.value })}
-                  className="w-full px-3 py-2 bg-[#18181b] border border-[#2b2b31] rounded-md text-xs text-white focus:border-[#dc2626] focus:outline-none"
+                  className="w-full px-3 py-2 bg-[#171f45] border border-[#2e3760] rounded-md text-xs text-white focus:border-[#8b5cff] focus:outline-none"
                   placeholder="VD: DUNE: PHẦN HAI - ĐỈNH CAO HOÀN MỸ"
                   required
                 />
@@ -205,7 +205,7 @@ export const AdminBannersPage: React.FC = () => {
                   type="text"
                   value={formData.subtitle}
                   onChange={(e) => setFormData({ ...formData, subtitle: e.target.value })}
-                  className="w-full px-3 py-2 bg-[#18181b] border border-[#2b2b31] rounded-md text-xs text-white focus:border-[#dc2626] focus:outline-none"
+                  className="w-full px-3 py-2 bg-[#171f45] border border-[#2e3760] rounded-md text-xs text-white focus:border-[#8b5cff] focus:outline-none"
                   placeholder="VD: Bản 4K Dolby Atmos độc quyền trải nghiệm chiếu rạp tại gia."
                 />
               </div>
@@ -216,7 +216,7 @@ export const AdminBannersPage: React.FC = () => {
                   type="url"
                   value={formData.imageUrl}
                   onChange={(e) => setFormData({ ...formData, imageUrl: e.target.value })}
-                  className="w-full px-3 py-2 bg-[#18181b] border border-[#2b2b31] rounded-md text-xs text-white focus:border-[#dc2626] focus:outline-none font-mono"
+                  className="w-full px-3 py-2 bg-[#171f45] border border-[#2e3760] rounded-md text-xs text-white focus:border-[#8b5cff] focus:outline-none font-mono"
                   placeholder="https://image.tmdb.org/t/p/original/..."
                   required
                 />
@@ -229,7 +229,7 @@ export const AdminBannersPage: React.FC = () => {
                     type="number"
                     value={formData.displayOrder}
                     onChange={(e) => setFormData({ ...formData, displayOrder: parseInt(e.target.value) || 0 })}
-                    className="w-full px-3 py-2 bg-[#18181b] border border-[#2b2b31] rounded-md text-xs text-white focus:border-[#dc2626] focus:outline-none"
+                    className="w-full px-3 py-2 bg-[#171f45] border border-[#2e3760] rounded-md text-xs text-white focus:border-[#8b5cff] focus:outline-none"
                   />
                 </div>
                 <div>
@@ -238,7 +238,7 @@ export const AdminBannersPage: React.FC = () => {
                     type="text"
                     value={formData.movieId}
                     onChange={(e) => setFormData({ ...formData, movieId: e.target.value })}
-                    className="w-full px-3 py-2 bg-[#18181b] border border-[#2b2b31] rounded-md text-xs text-white focus:border-[#dc2626] focus:outline-none font-mono"
+                    className="w-full px-3 py-2 bg-[#171f45] border border-[#2e3760] rounded-md text-xs text-white focus:border-[#8b5cff] focus:outline-none font-mono"
                     placeholder="movie-slug hoặc UUID"
                   />
                 </div>
@@ -250,24 +250,24 @@ export const AdminBannersPage: React.FC = () => {
                   id="bannerActive"
                   checked={formData.isActive}
                   onChange={(e) => setFormData({ ...formData, isActive: e.target.checked })}
-                  className="rounded border-[#2b2b31] bg-[#18181b] text-[#dc2626] focus:ring-0 cursor-pointer"
+                  className="rounded border-[#2e3760] bg-[#171f45] text-[#8b5cff] focus:ring-0 cursor-pointer"
                 />
                 <label htmlFor="bannerActive" className="text-xs text-[#fafafa] font-medium cursor-pointer">
                   Kích hoạt hiển thị ngay lập tức
                 </label>
               </div>
 
-              <div className="flex items-center justify-end gap-3 pt-4 border-t border-[#2b2b31]">
+              <div className="flex items-center justify-end gap-3 pt-4 border-t border-[#2e3760]">
                 <button
                   type="button"
                   onClick={() => setIsModalOpen(false)}
-                  className="px-4 py-2 rounded-md bg-[#18181b] text-xs font-semibold text-[#a1a1aa] hover:text-white"
+                  className="px-4 py-2 rounded-md bg-[#171f45] text-xs font-semibold text-[#a1a1aa] hover:text-white"
                 >
                   Hủy
                 </button>
                 <button
                   type="submit"
-                  className="px-5 py-2 rounded-md bg-[#dc2626] hover:bg-[#b91c1c] text-xs font-semibold text-white shadow-lg cursor-pointer"
+                  className="px-5 py-2 rounded-md bg-[#8b5cff] hover:bg-[#7346dd] text-xs font-semibold text-white shadow-lg cursor-pointer"
                 >
                   Tạo Banner
                 </button>

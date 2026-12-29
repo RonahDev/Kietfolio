@@ -78,15 +78,15 @@ export const AdminUsersPage: React.FC = () => {
             Kiểm soát danh sách tài khoản, phân quyền quản trị, kích hoạt gói VIP và quản lý phiên
           </p>
         </div>
-        <div className="text-xs font-mono text-[#d4af37] bg-[#18181b] border border-[#2b2b31] px-3.5 py-1.5 rounded-lg shrink-0">
+        <div className="text-xs font-mono text-[#c4a7ff] bg-[#171f45] border border-[#2e3760] px-3.5 py-1.5 rounded-lg shrink-0">
           Tổng cộng {totalCount} người dùng
         </div>
       </div>
 
       {/* Toolbar */}
-      <div className="p-4 rounded-lg bg-[#18181b] border border-[#2b2b31] flex flex-wrap items-center justify-between gap-3 text-xs font-mono">
+      <div className="p-4 rounded-lg bg-[#171f45] border border-[#2e3760] flex flex-wrap items-center justify-between gap-3 text-xs font-mono">
         <div className="flex flex-wrap items-center gap-2.5 flex-1 min-w-[280px]">
-          <div className="flex items-center gap-2 px-3 py-1.5 rounded-md bg-[#111114] border border-[#2b2b31] text-white w-full sm:w-64">
+          <div className="flex items-center gap-2 px-3 py-1.5 rounded-md bg-[#101735] border border-[#2e3760] text-white w-full sm:w-64">
             <Search className="w-3.5 h-3.5 text-[#71717a]" />
             <input
               type="text"
@@ -106,7 +106,7 @@ export const AdminUsersPage: React.FC = () => {
               setRoleFilter(e.target.value)
               setPage(1)
             }}
-            className="px-3 py-1.5 rounded-md bg-[#111114] border border-[#2b2b31] text-[#fafafa] outline-none cursor-pointer"
+            className="px-3 py-1.5 rounded-md bg-[#101735] border border-[#2e3760] text-[#fafafa] outline-none cursor-pointer"
           >
             <option value="all">Tất cả vai trò</option>
             <option value="super_admin">Super Admin</option>
@@ -121,7 +121,7 @@ export const AdminUsersPage: React.FC = () => {
               setStatusFilter(e.target.value)
               setPage(1)
             }}
-            className="px-3 py-1.5 rounded-md bg-[#111114] border border-[#2b2b31] text-[#fafafa] outline-none cursor-pointer"
+            className="px-3 py-1.5 rounded-md bg-[#101735] border border-[#2e3760] text-[#fafafa] outline-none cursor-pointer"
           >
             <option value="all">Tất cả trạng thái</option>
             <option value="active">Đang Hoạt Động</option>
@@ -131,10 +131,10 @@ export const AdminUsersPage: React.FC = () => {
       </div>
 
       {/* Users Table */}
-      <div className="rounded-lg bg-[#18181b] border border-[#2b2b31] overflow-hidden shadow-xl">
+      <div className="rounded-lg bg-[#171f45] border border-[#2e3760] overflow-hidden shadow-xl">
         <div className="overflow-x-auto">
           <table className="w-full text-left text-xs font-mono">
-            <thead className="bg-[#111114] text-[#71717a] uppercase text-[10px] border-b border-[#2b2b31]">
+            <thead className="bg-[#101735] text-[#71717a] uppercase text-[10px] border-b border-[#2e3760]">
               <tr>
                 <th className="py-3 px-3">Tài Khoản</th>
                 <th className="py-3 px-3">Vai Trò</th>
@@ -144,7 +144,7 @@ export const AdminUsersPage: React.FC = () => {
                 <th className="py-3 px-3 text-right">Thao Tác</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-[#202024] text-[#fafafa]">
+            <tbody className="divide-y divide-[#202954] text-[#fafafa]">
               {isLoading ? (
                 <tr>
                   <td colSpan={6} className="py-12 text-center text-[#71717a]">
@@ -159,16 +159,16 @@ export const AdminUsersPage: React.FC = () => {
                 </tr>
               ) : (
                 users.map((u) => (
-                  <tr key={u.id} className="hover:bg-[#202024]/60 transition-colors">
+                  <tr key={u.id} className="hover:bg-[#202954]/60 transition-colors">
                     <td className="py-3 px-3 flex items-center gap-2.5">
                       {u.photoUrl ? (
                         <img
                           src={u.photoUrl}
                           alt={u.displayName || 'Avatar'}
-                          className="w-7 h-7 rounded-full object-cover border border-[#2b2b31]"
+                          className="w-7 h-7 rounded-full object-cover border border-[#2e3760]"
                         />
                       ) : (
-                        <div className="w-7 h-7 rounded-full bg-[#202024] flex items-center justify-center text-[10px] text-white">
+                        <div className="w-7 h-7 rounded-full bg-[#202954] flex items-center justify-center text-[10px] text-white">
                           {u.displayName?.[0] || u.email[0].toUpperCase()}
                         </div>
                       )}
@@ -190,7 +190,7 @@ export const AdminUsersPage: React.FC = () => {
                           ADMIN
                         </span>
                       ) : u.role === 'vip' ? (
-                        <span className="px-2 py-0.5 rounded-full text-[10px] bg-[#d4af37]/20 text-[#d4af37] font-bold border border-[#d4af37]/40">
+                        <span className="px-2 py-0.5 rounded-full text-[10px] bg-[#c4a7ff]/20 text-[#c4a7ff] font-bold border border-[#c4a7ff]/40">
                           VIP 4K
                         </span>
                       ) : (
@@ -227,7 +227,7 @@ export const AdminUsersPage: React.FC = () => {
                             className={`px-2 py-1 rounded text-[11px] font-bold transition-colors cursor-pointer ${
                               u.role === 'vip'
                                 ? 'bg-slate-800 text-slate-300 hover:bg-slate-700'
-                                : 'bg-[#d4af37]/20 text-[#d4af37] border border-[#d4af37]/40 hover:bg-[#d4af37]/30'
+                                : 'bg-[#c4a7ff]/20 text-[#c4a7ff] border border-[#c4a7ff]/40 hover:bg-[#c4a7ff]/30'
                             }`}
                           >
                             {u.role === 'vip' ? 'Hạ Member' : '⭐ Lên VIP'}

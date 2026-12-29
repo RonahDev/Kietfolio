@@ -113,13 +113,13 @@ export const AdminTaxonomiesPage: React.FC<AdminTaxonomiesPageProps> = ({ initia
   return (
     <div className="space-y-6">
       {/* Top Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-[#2b2b31] pb-5">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-[#2e3760] pb-5">
         <div>
           <h1 className="text-xl font-bold text-[#fafafa] flex items-center gap-2.5">
             {activeTab === 'genres' ? (
-              <Tags className="w-5 h-5 text-[#dc2626]" />
+              <Tags className="w-5 h-5 text-[#8b5cff]" />
             ) : (
-              <Layers className="w-5 h-5 text-[#d4af37]" />
+              <Layers className="w-5 h-5 text-[#c4a7ff]" />
             )}
             Quản Lý Thể Loại & Danh Mục Phim
           </h1>
@@ -137,7 +137,7 @@ export const AdminTaxonomiesPage: React.FC<AdminTaxonomiesPageProps> = ({ initia
             setFormOrder(0)
             setIsModalOpen(true)
           }}
-          className="px-4 py-2 rounded-md bg-[#dc2626] hover:bg-[#b91c1c] text-white text-xs font-semibold flex items-center gap-2 transition-all shadow-lg cursor-pointer shrink-0"
+          className="px-4 py-2 rounded-md bg-[#8b5cff] hover:bg-[#7346dd] text-white text-xs font-semibold flex items-center gap-2 transition-all shadow-lg cursor-pointer shrink-0"
         >
           <Plus className="w-4 h-4" />
           {activeTab === 'genres' ? 'Thêm Thể Loại Mới' : 'Thêm Danh Mục Mới'}
@@ -145,17 +145,17 @@ export const AdminTaxonomiesPage: React.FC<AdminTaxonomiesPageProps> = ({ initia
       </div>
 
       {/* Tabs Switcher */}
-      <div className="flex items-center gap-3 border-b border-[#2b2b31] pb-3">
+      <div className="flex items-center gap-3 border-b border-[#2e3760] pb-3">
         <button
           type="button"
           onClick={() => setActiveTab('genres')}
           className={`flex items-center gap-2 px-4 py-2 rounded-lg text-xs font-semibold transition-all cursor-pointer ${
             activeTab === 'genres'
-              ? 'bg-[#18181b] border border-[#dc2626] text-white shadow-[0_0_15px_rgba(220,38,38,0.2)]'
-              : 'text-[#a1a1aa] hover:text-white hover:bg-[#111114]'
+              ? 'bg-[#171f45] border border-[#8b5cff] text-white shadow-[0_0_15px_rgba(139,92,255,0.2)]'
+              : 'text-[#a1a1aa] hover:text-white hover:bg-[#101735]'
           }`}
         >
-          <Tags className="w-4 h-4 text-[#dc2626]" />
+          <Tags className="w-4 h-4 text-[#8b5cff]" />
           Thể Loại Phim (Genres)
         </button>
 
@@ -164,11 +164,11 @@ export const AdminTaxonomiesPage: React.FC<AdminTaxonomiesPageProps> = ({ initia
           onClick={() => setActiveTab('categories')}
           className={`flex items-center gap-2 px-4 py-2 rounded-lg text-xs font-semibold transition-all cursor-pointer ${
             activeTab === 'categories'
-              ? 'bg-[#18181b] border border-[#d4af37] text-white shadow-[0_0_15px_rgba(212,175,55,0.2)]'
-              : 'text-[#a1a1aa] hover:text-white hover:bg-[#111114]'
+              ? 'bg-[#171f45] border border-[#c4a7ff] text-white shadow-[0_0_15px_rgba(212,175,55,0.2)]'
+              : 'text-[#a1a1aa] hover:text-white hover:bg-[#101735]'
           }`}
         >
-          <Layers className="w-4 h-4 text-[#d4af37]" />
+          <Layers className="w-4 h-4 text-[#c4a7ff]" />
           Danh Mục & Bộ Sưu Tập (Categories)
         </button>
       </div>
@@ -182,7 +182,7 @@ export const AdminTaxonomiesPage: React.FC<AdminTaxonomiesPageProps> = ({ initia
             placeholder={`Tìm kiếm ${activeTab === 'genres' ? 'thể loại' : 'danh mục'}...`}
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            className="w-full pl-9 pr-4 py-2 bg-[#111114] border border-[#2b2b31] rounded-lg text-xs text-white placeholder-[#71717a] focus:border-[#dc2626] focus:outline-none"
+            className="w-full pl-9 pr-4 py-2 bg-[#101735] border border-[#2e3760] rounded-lg text-xs text-white placeholder-[#71717a] focus:border-[#8b5cff] focus:outline-none"
           />
         </div>
       </div>
@@ -197,7 +197,7 @@ export const AdminTaxonomiesPage: React.FC<AdminTaxonomiesPageProps> = ({ initia
             .map((genre) => (
               <div
                 key={genre.id}
-                className="bg-[#111114] border border-[#2b2b31] rounded-lg p-4 flex flex-col justify-between hover:border-[#3f3f46] transition-all group"
+                className="bg-[#101735] border border-[#2e3760] rounded-lg p-4 flex flex-col justify-between hover:border-[#3f3f46] transition-all group"
               >
                 <div>
                   <div className="flex items-center justify-between">
@@ -207,14 +207,14 @@ export const AdminTaxonomiesPage: React.FC<AdminTaxonomiesPageProps> = ({ initia
                       {genre.movieCount} phim
                     </span>
                   </div>
-                  <h3 className="text-sm font-bold text-white mt-1 group-hover:text-[#dc2626] transition-colors">
+                  <h3 className="text-sm font-bold text-white mt-1 group-hover:text-[#8b5cff] transition-colors">
                     {genre.nameVi}
                   </h3>
                   <p className="text-xs text-[#71717a] mt-0.5">{genre.nameEn || 'N/A'}</p>
                   <p className="text-[11px] font-mono text-[#a1a1aa] mt-2">slug: {genre.slug}</p>
                 </div>
 
-                <div className="flex items-center justify-end pt-3 mt-3 border-t border-[#202024]">
+                <div className="flex items-center justify-end pt-3 mt-3 border-t border-[#202954]">
                   <button
                     type="button"
                     onClick={() => handleDelete(genre.id, genre.nameVi)}
@@ -234,11 +234,11 @@ export const AdminTaxonomiesPage: React.FC<AdminTaxonomiesPageProps> = ({ initia
             .map((cat) => (
               <div
                 key={cat.id}
-                className="bg-[#111114] border border-[#2b2b31] rounded-lg p-4 flex flex-col justify-between hover:border-[#3f3f46] transition-all group"
+                className="bg-[#101735] border border-[#2e3760] rounded-lg p-4 flex flex-col justify-between hover:border-[#3f3f46] transition-all group"
               >
                 <div>
                   <div className="flex items-center justify-between">
-                    <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-[#202024] text-[#d4af37]">
+                    <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-[#202954] text-[#c4a7ff]">
                       Thứ tự: {cat.displayOrder}
                     </span>
                     <span className="text-[10px] font-mono text-emerald-400 font-semibold flex items-center gap-1">
@@ -246,14 +246,14 @@ export const AdminTaxonomiesPage: React.FC<AdminTaxonomiesPageProps> = ({ initia
                       {cat.movieCount} phim
                     </span>
                   </div>
-                  <h3 className="text-sm font-bold text-white mt-2 group-hover:text-[#d4af37] transition-colors">
+                  <h3 className="text-sm font-bold text-white mt-2 group-hover:text-[#c4a7ff] transition-colors">
                     {cat.nameVi}
                   </h3>
                   <p className="text-xs text-[#71717a] mt-0.5">{cat.nameEn || 'N/A'}</p>
                   <p className="text-[11px] font-mono text-[#a1a1aa] mt-2">slug: {cat.slug}</p>
                 </div>
 
-                <div className="flex items-center justify-between pt-3 mt-3 border-t border-[#202024]">
+                <div className="flex items-center justify-between pt-3 mt-3 border-t border-[#202954]">
                   <span className="text-[10px] font-mono text-emerald-400 flex items-center gap-1">
                     <CheckCircle className="w-3 h-3" />
                     Đang hiển thị
@@ -275,10 +275,10 @@ export const AdminTaxonomiesPage: React.FC<AdminTaxonomiesPageProps> = ({ initia
       {/* Create Modal */}
       {isModalOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm animate-in fade-in">
-          <div className="bg-[#111114] border border-[#2b2b31] rounded-xl max-w-md w-full p-6 space-y-4 shadow-2xl">
-            <div className="flex items-center justify-between border-b border-[#2b2b31] pb-3">
+          <div className="bg-[#101735] border border-[#2e3760] rounded-xl max-w-md w-full p-6 space-y-4 shadow-2xl">
+            <div className="flex items-center justify-between border-b border-[#2e3760] pb-3">
               <h3 className="text-sm font-bold text-white flex items-center gap-2">
-                <FolderPlus className="w-4 h-4 text-[#dc2626]" />
+                <FolderPlus className="w-4 h-4 text-[#8b5cff]" />
                 {activeTab === 'genres' ? 'Tạo Thể Loại Phim Mới' : 'Tạo Danh Mục Mới'}
               </h3>
               <button
@@ -300,7 +300,7 @@ export const AdminTaxonomiesPage: React.FC<AdminTaxonomiesPageProps> = ({ initia
                     setFormVi(e.target.value)
                     if (!formSlug) setFormSlug(handleSlugify(e.target.value))
                   }}
-                  className="w-full px-3 py-2 bg-[#18181b] border border-[#2b2b31] rounded-md text-xs text-white focus:border-[#dc2626] focus:outline-none"
+                  className="w-full px-3 py-2 bg-[#171f45] border border-[#2e3760] rounded-md text-xs text-white focus:border-[#8b5cff] focus:outline-none"
                   placeholder="VD: Hành Động, Khoa Học Viễn Tưởng..."
                   required
                 />
@@ -312,7 +312,7 @@ export const AdminTaxonomiesPage: React.FC<AdminTaxonomiesPageProps> = ({ initia
                   type="text"
                   value={formEn}
                   onChange={(e) => setFormEn(e.target.value)}
-                  className="w-full px-3 py-2 bg-[#18181b] border border-[#2b2b31] rounded-md text-xs text-white focus:border-[#dc2626] focus:outline-none"
+                  className="w-full px-3 py-2 bg-[#171f45] border border-[#2e3760] rounded-md text-xs text-white focus:border-[#8b5cff] focus:outline-none"
                   placeholder="VD: Action, Sci-Fi..."
                 />
               </div>
@@ -323,7 +323,7 @@ export const AdminTaxonomiesPage: React.FC<AdminTaxonomiesPageProps> = ({ initia
                   type="text"
                   value={formSlug}
                   onChange={(e) => setFormSlug(e.target.value)}
-                  className="w-full px-3 py-2 bg-[#18181b] border border-[#2b2b31] rounded-md text-xs text-white focus:border-[#dc2626] focus:outline-none font-mono"
+                  className="w-full px-3 py-2 bg-[#171f45] border border-[#2e3760] rounded-md text-xs text-white focus:border-[#8b5cff] focus:outline-none font-mono"
                   placeholder="hanh-dong"
                   required
                 />
@@ -336,22 +336,22 @@ export const AdminTaxonomiesPage: React.FC<AdminTaxonomiesPageProps> = ({ initia
                     type="number"
                     value={formOrder}
                     onChange={(e) => setFormOrder(parseInt(e.target.value) || 0)}
-                    className="w-full px-3 py-2 bg-[#18181b] border border-[#2b2b31] rounded-md text-xs text-white focus:border-[#dc2626] focus:outline-none"
+                    className="w-full px-3 py-2 bg-[#171f45] border border-[#2e3760] rounded-md text-xs text-white focus:border-[#8b5cff] focus:outline-none"
                   />
                 </div>
               )}
 
-              <div className="flex items-center justify-end gap-3 pt-4 border-t border-[#2b2b31]">
+              <div className="flex items-center justify-end gap-3 pt-4 border-t border-[#2e3760]">
                 <button
                   type="button"
                   onClick={() => setIsModalOpen(false)}
-                  className="px-4 py-2 rounded-md bg-[#18181b] text-xs font-semibold text-[#a1a1aa] hover:text-white"
+                  className="px-4 py-2 rounded-md bg-[#171f45] text-xs font-semibold text-[#a1a1aa] hover:text-white"
                 >
                   Hủy
                 </button>
                 <button
                   type="submit"
-                  className="px-5 py-2 rounded-md bg-[#dc2626] hover:bg-[#b91c1c] text-xs font-semibold text-white shadow-lg cursor-pointer"
+                  className="px-5 py-2 rounded-md bg-[#8b5cff] hover:bg-[#7346dd] text-xs font-semibold text-white shadow-lg cursor-pointer"
                 >
                   Xác Nhận Tạo
                 </button>

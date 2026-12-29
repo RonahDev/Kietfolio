@@ -63,11 +63,11 @@ export const CinemaCarouselRow: React.FC<CinemaCarouselRowProps> = ({
   if (movies.length === 0) return null
 
   return (
-    <section className="relative my-8 sm:my-12 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto group/row">
+    <section className="cinema-carousel-row relative my-8 sm:my-12 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto group/row">
       {/* Category Header */}
       <div className="flex items-center justify-between mb-4">
         <div className="flex items-center gap-2.5">
-          {icon && <span className="text-[#a51d35]">{icon}</span>}
+          {icon && <span className="text-[#8b5cff]">{icon}</span>}
           <div>
             <h3 className="text-lg sm:text-2xl font-bold font-['Plus_Jakarta_Sans',sans-serif] text-[#f5f5f5]">
               {title}
@@ -87,10 +87,10 @@ export const CinemaCarouselRow: React.FC<CinemaCarouselRowProps> = ({
           <button
             type="button"
             onClick={() => scrollBy('left')}
-            className="absolute left-0 top-1/2 -translate-y-1/2 z-30 w-10 h-20 bg-gradient-to-r from-[#08090d]/90 to-transparent flex items-center justify-start pl-1 text-[#f5f5f5] hover:text-[#d4af70] transition-colors cursor-pointer"
+            className="absolute left-0 top-1/2 -translate-y-1/2 z-30 w-10 h-20 bg-gradient-to-r from-[#050817]/90 to-transparent flex items-center justify-start pl-1 text-[#f5f5f5] hover:text-[#c4a7ff] transition-colors cursor-pointer"
             aria-label="Cuộn sang trái"
           >
-            <div className="p-1.5 rounded-full bg-black/70 border border-[#181b24] shadow-lg">
+            <div className="p-1.5 rounded-full bg-black/70 border border-[#171f45] shadow-lg">
               <ChevronLeft className="w-5 h-5" />
             </div>
           </button>
@@ -117,10 +117,10 @@ export const CinemaCarouselRow: React.FC<CinemaCarouselRowProps> = ({
           <button
             type="button"
             onClick={() => scrollBy('right')}
-            className="absolute right-0 top-1/2 -translate-y-1/2 z-30 w-10 h-20 bg-gradient-to-l from-[#08090d]/90 to-transparent flex items-center justify-end pr-1 text-[#f5f5f5] hover:text-[#d4af70] transition-colors cursor-pointer"
+            className="absolute right-0 top-1/2 -translate-y-1/2 z-30 w-10 h-20 bg-gradient-to-l from-[#050817]/90 to-transparent flex items-center justify-end pr-1 text-[#f5f5f5] hover:text-[#c4a7ff] transition-colors cursor-pointer"
             aria-label="Cuộn sang phải"
           >
-            <div className="p-1.5 rounded-full bg-black/70 border border-[#181b24] shadow-lg">
+            <div className="p-1.5 rounded-full bg-black/70 border border-[#171f45] shadow-lg">
               <ChevronRight className="w-5 h-5" />
             </div>
           </button>

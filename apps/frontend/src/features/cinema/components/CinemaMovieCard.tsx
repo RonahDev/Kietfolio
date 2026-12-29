@@ -53,18 +53,28 @@ export const CinemaMovieCard: React.FC<CinemaMovieCardProps> = ({ movie }) => {
 
   return (
     <div
-      className="group relative flex-none w-[142px] xs:w-[162px] sm:w-[210px] md:w-[240px] aspect-[2/3] rounded-sm overflow-hidden bg-[#11131a] border border-[#181b24] transition-transform duration-200 ease-out hover:scale-105 hover:z-20 hover:border-[#a51d35]/60 hover:shadow-[0_15px_35px_rgba(0,0,0,0.9),0_0_20px_rgba(165,29,53,0.3)] cursor-pointer will-change-transform transform-gpu snap-start"
+      className="cinema-movie-card group relative flex-none w-[142px] xs:w-[162px] sm:w-[210px] md:w-[240px] aspect-[2/3] rounded-sm overflow-hidden bg-[#101735] border border-[#171f45] transition-transform duration-200 ease-out hover:scale-105 hover:z-20 hover:border-[#8b5cff]/60 hover:shadow-[0_15px_35px_rgba(0,0,0,0.9),0_0_20px_rgba(139,92,255,0.3)] cursor-pointer will-change-transform transform-gpu snap-start"
+      role="group"
+      tabIndex={0}
+      aria-label={`${movie.title} (${movie.year}), đánh giá ${movie.rating}`}
       onMouseEnter={() => setIsHovered(true)}
       onMouseLeave={() => setIsHovered(false)}
       onClick={() => openMovieDetail(movie)}
+      onKeyDown={(event) => {
+        if (event.target !== event.currentTarget) return
+        if (event.key === 'Enter' || event.key === ' ') {
+          event.preventDefault()
+          openMovieDetail(movie)
+        }
+      }}
     >
       {/* Stylized Ambient Underlay (Prevents black empty cards during loading or offline) */}
-      <div className="absolute inset-0 bg-gradient-to-b from-[#181b24] via-[#11131a] to-[#0c0e14] flex flex-col items-center justify-center p-4 text-center pointer-events-none">
-        <div className="w-12 h-12 rounded-full bg-[#a51d35]/25 border border-[#d4af70]/40 flex items-center justify-center mb-2 shadow-[0_0_15px_rgba(165,29,53,0.3)]">
-          <Film className="w-6 h-6 text-[#d4af70]" />
+      <div className="absolute inset-0 bg-gradient-to-b from-[#171f45] via-[#101735] to-[#0b102b] flex flex-col items-center justify-center p-4 text-center pointer-events-none">
+        <div className="w-12 h-12 rounded-full bg-[#8b5cff]/25 border border-[#c4a7ff]/40 flex items-center justify-center mb-2 shadow-[0_0_15px_rgba(139,92,255,0.3)]">
+          <Film className="w-6 h-6 text-[#c4a7ff]" />
         </div>
         <span className="text-xs font-bold text-[#f5f5f5] line-clamp-2 px-2 drop-shadow-sm">{movie.title}</span>
-        <span className="text-[10px] font-mono text-[#d4af70] mt-1.5 font-semibold">★ {movie.rating} • {movie.year}</span>
+        <span className="text-[10px] font-mono text-[#c4a7ff] mt-1.5 font-semibold">★ {movie.rating} • {movie.year}</span>
         <span className="text-[9px] font-mono text-[#a1a1aa] mt-1">{getMoviePrimaryGenreLabel(movie.genres)}</span>
       </div>
 
@@ -86,7 +96,7 @@ export const CinemaMovieCard: React.FC<CinemaMovieCardProps> = ({ movie }) => {
 
       {/* Top Badges (Quality & Rating) */}
       <div className="absolute top-2 left-2 right-2 flex items-center justify-between pointer-events-none z-10">
-        <span className="px-1.5 py-0.5 rounded-xs bg-black/75 backdrop-blur-md text-[9px] font-mono font-bold text-[#d4af70] border border-[#d4af70]/30">
+        <span className="px-1.5 py-0.5 rounded-xs bg-black/75 backdrop-blur-md text-[9px] font-mono font-bold text-[#c4a7ff] border border-[#c4a7ff]/30">
           {movie.isTheatrical
             ? 'CHIẾU RẠP'
             : movie.streamSource === 'kkphim'
@@ -97,23 +107,23 @@ export const CinemaMovieCard: React.FC<CinemaMovieCardProps> = ({ movie }) => {
         </span>
 
         <span className="flex items-center gap-1 px-1.5 py-0.5 rounded-xs bg-black/75 backdrop-blur-md text-[10px] font-mono font-bold text-[#f5f5f5]">
-          <Star className="w-2.5 h-2.5 fill-[#d4af70] text-[#d4af70]" />
+          <Star className="w-2.5 h-2.5 fill-[#c4a7ff] text-[#c4a7ff]" />
           {movie.rating}
         </span>
       </div>
 
       {/* Continue Watching Progress Bar */}
       {movie.progressPercentage !== undefined && movie.progressPercentage > 0 && (
-        <div className="absolute bottom-0 left-0 right-0 h-1 bg-[#181b24] z-10">
+        <div className="absolute bottom-0 left-0 right-0 h-1 bg-[#171f45] z-10">
           <div
-            className="h-full bg-[#a51d35] shadow-[0_0_8px_rgba(165,29,53,0.8)]"
+            className="h-full bg-[#8b5cff] shadow-[0_0_8px_rgba(139,92,255,0.8)]"
             style={{ width: `${movie.progressPercentage}%` }}
           />
         </div>
       )}
 
       {/* Default Bottom Vignette (When not hovered) */}
-      <div className="absolute inset-0 bg-gradient-to-t from-[#08090d] via-transparent to-transparent opacity-90 group-hover:opacity-0 transition-opacity" />
+      <div className="absolute inset-0 bg-gradient-to-t from-[#050817] via-transparent to-transparent opacity-90 group-hover:opacity-0 transition-opacity" />
 
       {/* Default Bottom Title Bar */}
       <div className="absolute bottom-2.5 left-2.5 right-2.5 group-hover:opacity-0 transition-opacity z-10">
@@ -123,13 +133,13 @@ export const CinemaMovieCard: React.FC<CinemaMovieCardProps> = ({ movie }) => {
         <div className="flex items-center gap-2 text-[10px] font-mono text-[#a1a1aa] mt-0.5">
           <span>{movie.year}</span>
           <span>•</span>
-          <span className="text-[#d4af70] font-medium truncate">{getMoviePrimaryGenreLabel(movie.genres)}</span>
+          <span className="text-[#c4a7ff] font-medium truncate">{getMoviePrimaryGenreLabel(movie.genres)}</span>
         </div>
       </div>
 
       {/* Rich Hover Overlay with Quick Action Buttons */}
       <div
-        className={`absolute inset-0 bg-[#0c0e14]/92 backdrop-blur-xs p-3.5 flex flex-col justify-between transition-opacity duration-200 z-20 will-change-opacity ${
+        className={`absolute inset-0 bg-[#0b102b]/92 backdrop-blur-xs p-3.5 flex flex-col justify-between transition-opacity duration-200 z-20 will-change-opacity ${
           isHovered ? 'opacity-100 pointer-events-auto' : 'opacity-0 pointer-events-none'
         }`}
       >
@@ -148,7 +158,7 @@ export const CinemaMovieCard: React.FC<CinemaMovieCardProps> = ({ movie }) => {
             {movie.genres.slice(0, 3).map((g, idx) => (
               <span
                 key={idx}
-                className="text-[9px] font-mono px-1.5 py-0.5 rounded-xs bg-[#181b24] border border-[#2d3139] text-[#cbd5e1] font-medium"
+                className="text-[9px] font-mono px-1.5 py-0.5 rounded-xs bg-[#171f45] border border-[#2d3139] text-[#cbd5e1] font-medium"
               >
                 {getGenreLabel(g)}
               </span>
@@ -161,7 +171,7 @@ export const CinemaMovieCard: React.FC<CinemaMovieCardProps> = ({ movie }) => {
         </div>
 
         {/* Action Button Row */}
-        <div className="flex items-center justify-between pt-2 border-t border-[#181b24]/80">
+        <div className="flex items-center justify-between pt-2 border-t border-[#171f45]/80">
           <div className="flex items-center gap-2">
             <button
               type="button"
@@ -169,7 +179,7 @@ export const CinemaMovieCard: React.FC<CinemaMovieCardProps> = ({ movie }) => {
                 e.stopPropagation()
                 playMovie(movie)
               }}
-              className="flex items-center justify-center w-8 h-8 rounded-full bg-[#a51d35] hover:bg-[#c22240] text-white shadow-[0_0_12px_rgba(165,29,53,0.6)] hover:scale-105 active:scale-95 transition-transform duration-150 cursor-pointer"
+              className="flex items-center justify-center w-8 h-8 rounded-full bg-[#8b5cff] hover:bg-[#7346dd] text-white shadow-[0_0_12px_rgba(139,92,255,0.6)] hover:scale-105 active:scale-95 transition-transform duration-150 cursor-pointer"
               title="Xem ngay trên web"
             >
               <Play className="w-3.5 h-3.5 fill-white ml-0.5" />
@@ -182,7 +192,7 @@ export const CinemaMovieCard: React.FC<CinemaMovieCardProps> = ({ movie }) => {
                   e.stopPropagation()
                   playMovie(movie, { isTrailer: true })
                 }}
-                className="flex items-center justify-center px-2 py-1 rounded-full bg-[#181b24] hover:bg-[#252a36] border border-[#d4af70]/40 text-[#d4af70] hover:text-white text-[10px] font-mono font-bold transition-all hover:scale-105 active:scale-95 cursor-pointer"
+                className="flex items-center justify-center px-2 py-1 rounded-full bg-[#171f45] hover:bg-[#252a36] border border-[#c4a7ff]/40 text-[#c4a7ff] hover:text-white text-[10px] font-mono font-bold transition-all hover:scale-105 active:scale-95 cursor-pointer"
                 title="Xem trailer trực tiếp trong web"
               >
                 <Sparkles className="w-3 h-3 mr-1" />
@@ -200,8 +210,8 @@ export const CinemaMovieCard: React.FC<CinemaMovieCardProps> = ({ movie }) => {
               }}
               className={`flex items-center justify-center w-7 h-7 rounded-full border hover:scale-105 active:scale-95 transition-transform duration-150 cursor-pointer ${
                 isSaved
-                  ? 'bg-[#d4af70]/20 border-[#d4af70] text-[#d4af70]'
-                  : 'bg-[#181b24] border-[#2d3139] text-[#a1a1aa] hover:text-white hover:border-[#a1a1aa]'
+                  ? 'bg-[#c4a7ff]/20 border-[#c4a7ff] text-[#c4a7ff]'
+                  : 'bg-[#171f45] border-[#2d3139] text-[#a1a1aa] hover:text-white hover:border-[#a1a1aa]'
               }`}
               title={isSaved ? 'Đã thêm vào danh sách' : 'Thêm vào danh sách'}
             >
@@ -214,7 +224,7 @@ export const CinemaMovieCard: React.FC<CinemaMovieCardProps> = ({ movie }) => {
                 e.stopPropagation()
                 openMovieDetail(movie)
               }}
-              className="flex items-center justify-center w-7 h-7 rounded-full bg-[#181b24] border border-[#2d3139] text-[#a1a1aa] hover:text-white hover:border-[#a1a1aa] hover:scale-105 active:scale-95 transition-transform duration-150 cursor-pointer"
+              className="flex items-center justify-center w-7 h-7 rounded-full bg-[#171f45] border border-[#2d3139] text-[#a1a1aa] hover:text-white hover:border-[#a1a1aa] hover:scale-105 active:scale-95 transition-transform duration-150 cursor-pointer"
               title="Thông tin chi tiết"
             >
               <Info className="w-3 h-3" />

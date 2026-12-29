@@ -83,8 +83,8 @@ export const AdminDashboardOverview: React.FC = () => {
           value={isLoading ? '...' : (metrics?.content.totalMovies || 14) + (metrics?.content.totalTvSeries || 4)}
           changePercent={12.5}
           changePeriod="so với tuần trước"
-          icon={<Film className="w-5 h-5 text-[#dc2626]" />}
-          accentColor="#dc2626"
+          icon={<Film className="w-5 h-5 text-[#8b5cff]" />}
+          accentColor="#8b5cff"
           sparklineData={[40, 50, 60, 70, 75, 85, 95]}
         />
 
@@ -93,8 +93,8 @@ export const AdminDashboardOverview: React.FC = () => {
           value={isLoading ? '...' : (metrics?.traffic.todayVisits || 1284).toLocaleString()}
           changePercent={18.4}
           changePeriod="so với hôm qua"
-          icon={<Activity className="w-5 h-5 text-[#00d2ff]" />}
-          accentColor="#00d2ff"
+          icon={<Activity className="w-5 h-5 text-[#38bdf8]" />}
+          accentColor="#38bdf8"
           sparklineData={[30, 45, 60, 50, 75, 80, 100]}
         />
 
@@ -107,8 +107,8 @@ export const AdminDashboardOverview: React.FC = () => {
           }
           changePercent={22.8}
           changePeriod="so với tháng trước"
-          icon={<DollarSign className="w-5 h-5 text-[#d4af37]" />}
-          accentColor="#d4af37"
+          icon={<DollarSign className="w-5 h-5 text-[#c4a7ff]" />}
+          accentColor="#c4a7ff"
           sparklineData={[20, 35, 45, 60, 70, 85, 100]}
         />
 
@@ -126,7 +126,7 @@ export const AdminDashboardOverview: React.FC = () => {
       {/* Main Charts Row */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         {/* Traffic Flow Chart (2 Cols) */}
-        <div className="lg:col-span-2 p-5 rounded-lg bg-[#18181b] border border-[#2b2b31] space-y-4">
+        <div className="lg:col-span-2 p-5 rounded-lg bg-[#171f45] border border-[#2e3760] space-y-4">
           <div className="flex items-center justify-between">
             <div>
               <h4 className="text-base font-bold text-white font-['Plus_Jakarta_Sans',sans-serif]">
@@ -136,7 +136,7 @@ export const AdminDashboardOverview: React.FC = () => {
                 Thống kê số phiên truy cập (Visits) và lượt phát phim thực tế (Movie Views)
               </p>
             </div>
-            <span className="text-xs font-mono px-2.5 py-1 rounded-full bg-[#202024] border border-[#2b2b31] text-[#d4af37]">
+            <span className="text-xs font-mono px-2.5 py-1 rounded-full bg-[#202954] border border-[#2e3760] text-[#c4a7ff]">
               Tuần Hiện Tại
             </span>
           </div>
@@ -146,21 +146,21 @@ export const AdminDashboardOverview: React.FC = () => {
               <AreaChart data={trafficChartData}>
                 <defs>
                   <linearGradient id="viewsGrad" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="5%" stopColor="#dc2626" stopOpacity={0.4} />
-                    <stop offset="95%" stopColor="#dc2626" stopOpacity={0} />
+                    <stop offset="5%" stopColor="#8b5cff" stopOpacity={0.4} />
+                    <stop offset="95%" stopColor="#8b5cff" stopOpacity={0} />
                   </linearGradient>
                   <linearGradient id="visitsGrad" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="5%" stopColor="#00d2ff" stopOpacity={0.3} />
-                    <stop offset="95%" stopColor="#00d2ff" stopOpacity={0} />
+                    <stop offset="5%" stopColor="#38bdf8" stopOpacity={0.3} />
+                    <stop offset="95%" stopColor="#38bdf8" stopOpacity={0} />
                   </linearGradient>
                 </defs>
-                <CartesianGrid strokeDasharray="3 3" stroke="#2b2b31" />
+                <CartesianGrid strokeDasharray="3 3" stroke="#2e3760" />
                 <XAxis dataKey="name" stroke="#71717a" fontSize={11} />
                 <YAxis stroke="#71717a" fontSize={11} />
                 <Tooltip
                   contentStyle={{
-                    backgroundColor: '#111114',
-                    border: '1px solid #2b2b31',
+                    backgroundColor: '#101735',
+                    border: '1px solid #2e3760',
                     borderRadius: '8px',
                     fontSize: '11px',
                     fontFamily: 'monospace',
@@ -170,7 +170,7 @@ export const AdminDashboardOverview: React.FC = () => {
                   type="monotone"
                   dataKey="views"
                   name="Lượt Xem Phim"
-                  stroke="#dc2626"
+                  stroke="#8b5cff"
                   fillOpacity={1}
                   fill="url(#viewsGrad)"
                   strokeWidth={2}
@@ -179,7 +179,7 @@ export const AdminDashboardOverview: React.FC = () => {
                   type="monotone"
                   dataKey="visits"
                   name="Phiên Truy Cập"
-                  stroke="#00d2ff"
+                  stroke="#38bdf8"
                   fillOpacity={1}
                   fill="url(#visitsGrad)"
                   strokeWidth={2}
@@ -190,7 +190,7 @@ export const AdminDashboardOverview: React.FC = () => {
         </div>
 
         {/* Revenue Monthly Chart (1 Col) */}
-        <div className="p-5 rounded-lg bg-[#18181b] border border-[#2b2b31] space-y-4">
+        <div className="p-5 rounded-lg bg-[#171f45] border border-[#2e3760] space-y-4">
           <div className="flex items-center justify-between">
             <div>
               <h4 className="text-base font-bold text-white font-['Plus_Jakarta_Sans',sans-serif]">
@@ -198,13 +198,13 @@ export const AdminDashboardOverview: React.FC = () => {
               </h4>
               <p className="text-xs font-mono text-[#a1a1aa]">6 Tháng Gần Nhất (VND)</p>
             </div>
-            <DollarSign className="w-4 h-4 text-[#d4af37]" />
+            <DollarSign className="w-4 h-4 text-[#c4a7ff]" />
           </div>
 
           <div className="h-64 w-full">
             <ResponsiveContainer width="100%" height="100%">
               <BarChart data={revenueData.length > 0 ? revenueData : fallbackRevenueChart}>
-                <CartesianGrid strokeDasharray="3 3" stroke="#2b2b31" />
+                <CartesianGrid strokeDasharray="3 3" stroke="#2e3760" />
                 <XAxis dataKey="month" stroke="#71717a" fontSize={11} />
                 <YAxis
                   stroke="#71717a"
@@ -214,14 +214,14 @@ export const AdminDashboardOverview: React.FC = () => {
                 <Tooltip
                   formatter={(val: any) => [`${Number(val).toLocaleString()} ₫`, 'Doanh Thu']}
                   contentStyle={{
-                    backgroundColor: '#111114',
-                    border: '1px solid #2b2b31',
+                    backgroundColor: '#101735',
+                    border: '1px solid #2e3760',
                     borderRadius: '8px',
                     fontSize: '11px',
                     fontFamily: 'monospace',
                   }}
                 />
-                <Bar dataKey="revenue" fill="#d4af37" radius={[4, 4, 0, 0]} />
+                <Bar dataKey="revenue" fill="#c4a7ff" radius={[4, 4, 0, 0]} />
               </BarChart>
             </ResponsiveContainer>
           </div>
@@ -229,10 +229,10 @@ export const AdminDashboardOverview: React.FC = () => {
       </div>
 
       {/* Recent Activity Stream Table */}
-      <div className="p-5 rounded-lg bg-[#18181b] border border-[#2b2b31] space-y-4">
+      <div className="p-5 rounded-lg bg-[#171f45] border border-[#2e3760] space-y-4">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2">
-            <Activity className="w-4 h-4 text-[#dc2626]" />
+            <Activity className="w-4 h-4 text-[#8b5cff]" />
             <h4 className="text-base font-bold text-white font-['Plus_Jakarta_Sans',sans-serif]">
               Nhật Ký Hoạt Động & Kiểm Toán Gần Đây
             </h4>
@@ -242,7 +242,7 @@ export const AdminDashboardOverview: React.FC = () => {
 
         <div className="overflow-x-auto">
           <table className="w-full text-left text-xs font-mono">
-            <thead className="border-b border-[#2b2b31] text-[#71717a] uppercase text-[10px]">
+            <thead className="border-b border-[#2e3760] text-[#71717a] uppercase text-[10px]">
               <tr>
                 <th className="py-2.5 px-3">Quản Trị Viên</th>
                 <th className="py-2.5 px-3">Hành Động</th>
@@ -251,17 +251,17 @@ export const AdminDashboardOverview: React.FC = () => {
                 <th className="py-2.5 px-3 text-right">Trạng Thái</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-[#202024] text-[#fafafa]">
+            <tbody className="divide-y divide-[#202954] text-[#fafafa]">
               {metrics?.recentActivities && metrics.recentActivities.length > 0 ? (
                 metrics.recentActivities.map((act) => (
-                  <tr key={act.id} className="hover:bg-[#202024]/50 transition-colors">
+                  <tr key={act.id} className="hover:bg-[#202954]/50 transition-colors">
                     <td className="py-2.5 px-3 flex items-center gap-2">
-                      <div className="w-6 h-6 rounded-full bg-[#dc2626]/20 border border-[#dc2626]/40 flex items-center justify-center text-[10px] text-white">
+                      <div className="w-6 h-6 rounded-full bg-[#8b5cff]/20 border border-[#8b5cff]/40 flex items-center justify-center text-[10px] text-white">
                         {act.actor?.displayName?.[0] || 'A'}
                       </div>
                       <span className="font-semibold">{act.actor?.displayName || 'Mai Anh Kiệt'}</span>
                     </td>
-                    <td className="py-2.5 px-3 text-[#d4af37] font-semibold">{act.action}</td>
+                    <td className="py-2.5 px-3 text-[#c4a7ff] font-semibold">{act.action}</td>
                     <td className="py-2.5 px-3 text-[#a1a1aa]">{act.entityType}</td>
                     <td className="py-2.5 px-3 text-[#71717a]">
                       {new Date(act.createdAt).toLocaleTimeString('vi-VN')}

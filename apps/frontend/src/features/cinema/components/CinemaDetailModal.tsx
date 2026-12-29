@@ -66,20 +66,20 @@ export const CinemaDetailModal: React.FC = () => {
       aria-modal="true"
       aria-labelledby="movie-detail-title"
     >
-      <div className="relative w-full max-w-4xl rounded-sm bg-[#0c0e14] border border-[#181b24] shadow-[0_0_60px_rgba(0,0,0,0.9),0_0_30px_rgba(165,29,53,0.25)] overflow-hidden my-auto max-h-[92vh] flex flex-col">
+      <div className="relative w-full max-w-4xl rounded-sm bg-[#0b102b] border border-[#171f45] shadow-[0_0_60px_rgba(0,0,0,0.9),0_0_30px_rgba(139,92,255,0.25)] overflow-hidden my-auto max-h-[92vh] flex flex-col">
         {/* Close Button */}
         <button
           type="button"
           onClick={closeMovieDetail}
-          className="absolute top-4 right-4 z-30 p-2 rounded-full bg-black/70 border border-[#181b24] text-[#a1a1aa] hover:text-white hover:bg-[#a51d35] transition-all cursor-pointer"
+          className="absolute top-4 right-4 z-30 p-2 rounded-full bg-black/70 border border-[#171f45] text-[#a1a1aa] hover:text-white hover:bg-[#8b5cff] transition-all cursor-pointer"
           aria-label="Đóng chi tiết phim"
         >
           <X className="w-5 h-5" />
         </button>
 
         {/* Top Header Banner with Backdrop Image */}
-        <div className="relative h-64 sm:h-80 w-full overflow-hidden flex-none bg-[#0c0e14]">
-          <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,_var(--tw-gradient-stops))] from-[#a51d35]/25 via-[#11131a] to-[#0c0e14]" />
+        <div className="relative h-64 sm:h-80 w-full overflow-hidden flex-none bg-[#0b102b]">
+          <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,_var(--tw-gradient-stops))] from-[#8b5cff]/25 via-[#101735] to-[#0b102b]" />
           <img
             src={getOptimizedImageUrl(activeMovie.backdropUrl, 'backdrop', activeMovie.genres, activeMovie.franchise, activeMovie.title)}
             alt={activeMovie.title}
@@ -88,14 +88,14 @@ export const CinemaDetailModal: React.FC = () => {
             className="relative z-0 w-full h-full object-cover object-center"
           />
           {/* Overlays */}
-          <div className="absolute inset-0 z-[2] bg-gradient-to-t from-[#0c0e14] via-[#0c0e14]/50 to-transparent pointer-events-none" />
-          <div className="absolute inset-0 z-[2] bg-gradient-to-r from-[#0c0e14]/90 via-transparent to-transparent pointer-events-none" />
+          <div className="absolute inset-0 z-[2] bg-gradient-to-t from-[#0b102b] via-[#0b102b]/50 to-transparent pointer-events-none" />
+          <div className="absolute inset-0 z-[2] bg-gradient-to-r from-[#0b102b]/90 via-transparent to-transparent pointer-events-none" />
 
           {/* Quick Play Action Floating on Backdrop */}
           <div className="absolute bottom-6 left-6 right-6 flex flex-wrap items-end justify-between gap-4">
             <div className="space-y-2 max-w-xl">
               <div className="flex items-center gap-2 text-xs font-mono">
-                <span className="px-2 py-0.5 rounded-xs bg-[#a51d35] text-white font-bold text-[10px]">
+                <span className="px-2 py-0.5 rounded-xs bg-[#8b5cff] text-white font-bold text-[10px]">
                   {activeMovie.isAnimeTheatrical
                     ? 'ANIME CHIẾU RẠP'
                     : activeMovie.isTheatrical
@@ -105,13 +105,13 @@ export const CinemaDetailModal: React.FC = () => {
                     : activeMovie.quality}
                 </span>
                 {activeMovie.franchise && (
-                  <span className="px-2 py-0.5 rounded-xs bg-[#d4af70]/20 border border-[#d4af70]/40 text-[#d4af70] font-bold text-[10px] uppercase flex items-center gap-1">
+                  <span className="px-2 py-0.5 rounded-xs bg-[#c4a7ff]/20 border border-[#c4a7ff]/40 text-[#c4a7ff] font-bold text-[10px] uppercase flex items-center gap-1">
                     <Sparkles className="w-3 h-3" />
                     {activeMovie.franchise}
                   </span>
                 )}
-                <span className="flex items-center gap-1 text-[#d4af70] font-bold">
-                  <Star className="w-3.5 h-3.5 fill-[#d4af70]" />
+                <span className="flex items-center gap-1 text-[#c4a7ff] font-bold">
+                  <Star className="w-3.5 h-3.5 fill-[#c4a7ff]" />
                   {activeMovie.rating}
                 </span>
                 <span className="text-[#a1a1aa]">{activeMovie.year}</span>
@@ -133,7 +133,7 @@ export const CinemaDetailModal: React.FC = () => {
                   closeMovieDetail()
                   playMovie(activeMovie)
                 }}
-                className="flex min-h-11 items-center gap-2 px-6 py-2.5 rounded-full bg-[#a51d35] hover:bg-[#c22240] text-white font-mono font-bold text-xs sm:text-sm shadow-[0_0_20px_rgba(165,29,53,0.6)] transition-all cursor-pointer"
+                className="flex min-h-11 items-center gap-2 px-6 py-2.5 rounded-full bg-[#8b5cff] hover:bg-[#7346dd] text-white font-mono font-bold text-xs sm:text-sm shadow-[0_0_20px_rgba(139,92,255,0.6)] transition-all cursor-pointer"
               >
                 <Play className="w-4 h-4 fill-white" />
                 <span>PHÁT NGAY</span>
@@ -146,10 +146,10 @@ export const CinemaDetailModal: React.FC = () => {
                     closeMovieDetail()
                     playMovie(activeMovie, { isTrailer: true })
                   }}
-                  className="flex min-h-11 items-center gap-1.5 px-3 sm:px-4 py-2.5 rounded-full bg-[#181b24] hover:bg-[#252a36] border border-[#d4af70]/40 text-[#d4af70] font-mono text-xs transition-colors cursor-pointer"
+                  className="flex min-h-11 items-center gap-1.5 px-3 sm:px-4 py-2.5 rounded-full bg-[#171f45] hover:bg-[#252a36] border border-[#c4a7ff]/40 text-[#c4a7ff] font-mono text-xs transition-colors cursor-pointer"
                   title="Xem trailer 4K trực tiếp trên web"
                 >
-                  <Sparkles className="w-3.5 h-3.5 text-[#d4af70]" />
+                  <Sparkles className="w-3.5 h-3.5 text-[#c4a7ff]" />
                   <span className="hidden xs:inline">XEM TRAILER TRÊN WEB</span>
                   <span className="xs:hidden">TRAILER</span>
                 </button>
@@ -160,8 +160,8 @@ export const CinemaDetailModal: React.FC = () => {
                 onClick={() => toggleWatchlist(activeMovie.id)}
                 className={`flex min-h-11 min-w-11 items-center justify-center p-2.5 rounded-full border transition-all cursor-pointer ${
                   isSaved
-                    ? 'bg-[#d4af70]/20 border-[#d4af70] text-[#d4af70]'
-                    : 'bg-[#181b24] border-[#2d3139] text-white hover:border-[#d4af70]'
+                    ? 'bg-[#c4a7ff]/20 border-[#c4a7ff] text-[#c4a7ff]'
+                    : 'bg-[#171f45] border-[#2d3139] text-white hover:border-[#c4a7ff]'
                 }`}
                 title={isSaved ? 'Đã lưu vào danh sách' : 'Lưu vào danh sách'}
               >
@@ -175,7 +175,7 @@ export const CinemaDetailModal: React.FC = () => {
         <div className="p-6 overflow-y-auto space-y-6 flex-1">
           {/* Synopsis & Tagline */}
           <div className="space-y-2">
-            <p className="text-sm font-mono italic text-[#d4af70]">"{activeMovie.tagline}"</p>
+            <p className="text-sm font-mono italic text-[#c4a7ff]">"{activeMovie.tagline}"</p>
             <p className="text-sm text-[#cbd5e1] leading-relaxed font-sans">
               {activeMovie.synopsis}
             </p>
@@ -187,7 +187,7 @@ export const CinemaDetailModal: React.FC = () => {
             {activeMovie.genres.map((g, idx) => (
               <span
                 key={idx}
-                className="px-2.5 py-1 rounded-xs bg-[#181b24] border border-[#d4af70]/30 text-xs font-mono text-[#f5d061] font-medium"
+                className="px-2.5 py-1 rounded-xs bg-[#171f45] border border-[#c4a7ff]/30 text-xs font-mono text-[#f5d061] font-medium"
               >
                 {getGenreLabel(g)}
               </span>
@@ -195,14 +195,14 @@ export const CinemaDetailModal: React.FC = () => {
           </div>
 
           {/* Technical Specifications Grid */}
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 p-4 rounded-sm bg-[#11131a] border border-[#181b24] text-xs font-mono">
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 p-4 rounded-sm bg-[#101735] border border-[#171f45] text-xs font-mono">
             <div>
               <span className="text-[#a1a1aa] block text-[10px] uppercase">Đạo Diễn</span>
               <span className="text-[#f5f5f5] font-semibold">{activeMovie.director}</span>
             </div>
             <div>
               <span className="text-[#a1a1aa] block text-[10px] uppercase">Âm Thanh</span>
-              <span className="text-[#d4af70] font-semibold flex items-center gap-1">
+              <span className="text-[#c4a7ff] font-semibold flex items-center gap-1">
                 <Volume2 className="w-3.5 h-3.5" />
                 {activeMovie.audio}
               </span>
@@ -219,9 +219,9 @@ export const CinemaDetailModal: React.FC = () => {
 
           {/* Official Watch Providers Section (Bản quyền chính thống) */}
           {activeMovie.watchProviders && activeMovie.watchProviders.length > 0 && (
-            <div className="p-4 rounded-sm bg-[#11131a] border border-[#d4af70]/30 space-y-3">
+            <div className="p-4 rounded-sm bg-[#101735] border border-[#c4a7ff]/30 space-y-3">
               <div className="flex items-center justify-between">
-                <span className="text-xs font-mono font-bold text-[#d4af70] flex items-center gap-1.5 uppercase">
+                <span className="text-xs font-mono font-bold text-[#c4a7ff] flex items-center gap-1.5 uppercase">
                   <ShieldCheck className="w-4 h-4 text-emerald-400" />
                   Nền Tảng Phát Bản Quyền Hợp Pháp
                 </span>
@@ -236,7 +236,7 @@ export const CinemaDetailModal: React.FC = () => {
                     href={wp.streamUrl || 'https://www.netflix.com/vn/'}
                     target="_blank"
                     rel="noreferrer"
-                    className="flex items-center gap-2 px-3 py-1.5 rounded-sm bg-[#181b24] hover:bg-[#222733] border border-[#2d3139] hover:border-[#d4af70] transition-all group"
+                    className="flex items-center gap-2 px-3 py-1.5 rounded-sm bg-[#171f45] hover:bg-[#26305a] border border-[#2d3139] hover:border-[#c4a7ff] transition-all group"
                   >
                     <img
                       src={wp.logoPath}
@@ -244,7 +244,7 @@ export const CinemaDetailModal: React.FC = () => {
                       referrerPolicy="no-referrer"
                       className="w-5 h-5 rounded-xs object-cover"
                     />
-                    <span className="text-xs text-white font-medium group-hover:text-[#d4af70]">
+                    <span className="text-xs text-white font-medium group-hover:text-[#c4a7ff]">
                       {wp.providerName}
                     </span>
                     <ExternalLink className="w-3 h-3 text-[#71717a] group-hover:text-white" />
@@ -268,9 +268,9 @@ export const CinemaDetailModal: React.FC = () => {
               {activeMovie.cast.map((actor, idx) => (
                 <div
                   key={idx}
-                  className="p-3 rounded-sm bg-[#11131a] border border-[#181b24] flex items-center gap-3"
+                  className="p-3 rounded-sm bg-[#101735] border border-[#171f45] flex items-center gap-3"
                 >
-                  <div className="w-8 h-8 rounded-full bg-[#181b24] border border-[#d4af70]/40 flex items-center justify-center text-[#d4af70] text-xs font-mono font-bold">
+                  <div className="w-8 h-8 rounded-full bg-[#171f45] border border-[#c4a7ff]/40 flex items-center justify-center text-[#c4a7ff] text-xs font-mono font-bold">
                     {actor.name.charAt(0)}
                   </div>
                   <div>
@@ -296,7 +296,7 @@ export const CinemaDetailModal: React.FC = () => {
                       closeMovieDetail()
                       playMovie(similar)
                     }}
-                    className="group p-2.5 rounded-sm bg-[#11131a] border border-[#181b24] hover:border-[#a51d35] transition-all cursor-pointer flex gap-3"
+                    className="group p-2.5 rounded-sm bg-[#101735] border border-[#171f45] hover:border-[#8b5cff] transition-all cursor-pointer flex gap-3"
                   >
                     <img
                       src={getOptimizedImageUrl(similar.posterUrl, 'poster', similar.genres, similar.franchise)}
@@ -306,11 +306,11 @@ export const CinemaDetailModal: React.FC = () => {
                       className="w-14 h-20 object-cover rounded-xs"
                     />
                     <div className="flex-1 space-y-1">
-                      <span className="text-xs font-bold text-[#f5f5f5] line-clamp-1 group-hover:text-[#d4af70] transition-colors">
+                      <span className="text-xs font-bold text-[#f5f5f5] line-clamp-1 group-hover:text-[#c4a7ff] transition-colors">
                         {similar.title}
                       </span>
                       <div className="flex items-center gap-1 text-[10px] font-mono text-[#a1a1aa]">
-                        <Star className="w-3 h-3 fill-[#d4af70] text-[#d4af70]" />
+                        <Star className="w-3 h-3 fill-[#c4a7ff] text-[#c4a7ff]" />
                         <span>{similar.rating}</span>
                         <span>•</span>
                         <span>{similar.year}</span>

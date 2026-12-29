@@ -185,10 +185,10 @@ export const AdminTVSeriesPage: React.FC = () => {
   return (
     <div className="space-y-6">
       {/* Top Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-[#2b2b31] pb-5">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-[#2e3760] pb-5">
         <div>
           <h1 className="text-xl font-bold text-[#fafafa] flex items-center gap-2.5">
-            <Tv className="w-5 h-5 text-[#dc2626]" />
+            <Tv className="w-5 h-5 text-[#8b5cff]" />
             Quản Lý TV Series, Mùa & Tập Phim
           </h1>
           <p className="text-xs text-[#a1a1aa] mt-1">
@@ -200,7 +200,7 @@ export const AdminTVSeriesPage: React.FC = () => {
       {/* Main 3-Column Split View */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 min-h-[600px]">
         {/* Left Column: TV Series List (3 cols) */}
-        <div className="lg:col-span-3 bg-[#111114] border border-[#2b2b31] rounded-lg p-4 flex flex-col space-y-3">
+        <div className="lg:col-span-3 bg-[#101735] border border-[#2e3760] rounded-lg p-4 flex flex-col space-y-3">
           <div className="relative">
             <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-[#71717a]" />
             <input
@@ -208,7 +208,7 @@ export const AdminTVSeriesPage: React.FC = () => {
               placeholder="Tìm phim bộ..."
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              className="w-full pl-9 pr-3 py-1.5 bg-[#18181b] border border-[#2b2b31] rounded-md text-xs text-white placeholder-[#71717a] focus:border-[#dc2626] focus:outline-none"
+              className="w-full pl-9 pr-3 py-1.5 bg-[#171f45] border border-[#2e3760] rounded-md text-xs text-white placeholder-[#71717a] focus:border-[#8b5cff] focus:outline-none"
             />
           </div>
 
@@ -233,11 +233,11 @@ export const AdminTVSeriesPage: React.FC = () => {
                     onClick={() => setSelectedSeries(s)}
                     className={`w-full text-left p-2.5 rounded-lg border transition-all flex items-center gap-3 cursor-pointer ${
                       isSelected
-                        ? 'bg-[#18181b] border-[#dc2626] shadow-[0_0_15px_rgba(220,38,38,0.2)]'
-                        : 'bg-[#141417] border-[#2b2b31]/60 hover:border-[#3f3f46]'
+                        ? 'bg-[#171f45] border-[#8b5cff] shadow-[0_0_15px_rgba(139,92,255,0.2)]'
+                        : 'bg-[#141417] border-[#2e3760]/60 hover:border-[#3f3f46]'
                     }`}
                   >
-                    <div className="w-10 h-14 bg-[#202024] rounded shrink-0 overflow-hidden">
+                    <div className="w-10 h-14 bg-[#202954] rounded shrink-0 overflow-hidden">
                       {s.posterUrl ? (
                         <img src={s.posterUrl} alt={s.titleVi} className="w-full h-full object-cover" />
                       ) : (
@@ -250,13 +250,13 @@ export const AdminTVSeriesPage: React.FC = () => {
                       <h4 className="text-xs font-semibold text-white truncate">{s.titleVi}</h4>
                       <p className="text-[11px] text-[#71717a] truncate">{s.titleOrigin || 'N/A'}</p>
                       <div className="flex items-center gap-2 mt-1">
-                        <span className="text-[10px] font-mono text-[#d4af37]">{s.releaseYear}</span>
+                        <span className="text-[10px] font-mono text-[#c4a7ff]">{s.releaseYear}</span>
                         <span className="text-[10px] font-mono text-emerald-400 font-bold">
                           ★ {s.rating.toFixed(1)}
                         </span>
                       </div>
                     </div>
-                    <ChevronRight className={`w-4 h-4 text-[#71717a] ${isSelected ? 'text-[#dc2626]' : ''}`} />
+                    <ChevronRight className={`w-4 h-4 text-[#71717a] ${isSelected ? 'text-[#8b5cff]' : ''}`} />
                   </button>
                 )
               })
@@ -269,9 +269,9 @@ export const AdminTVSeriesPage: React.FC = () => {
           {selectedSeries ? (
             <>
               {/* Selected Series Header Card */}
-              <div className="bg-[#111114] border border-[#2b2b31] rounded-lg p-4 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+              <div className="bg-[#101735] border border-[#2e3760] rounded-lg p-4 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
                 <div className="flex items-center gap-4">
-                  <div className="w-12 h-16 rounded overflow-hidden bg-[#202024] shrink-0">
+                  <div className="w-12 h-16 rounded overflow-hidden bg-[#202954] shrink-0">
                     <img
                       src={selectedSeries.posterUrl || ''}
                       alt={selectedSeries.titleVi}
@@ -292,7 +292,7 @@ export const AdminTVSeriesPage: React.FC = () => {
                 <button
                   type="button"
                   onClick={handleCreateSeason}
-                  className="px-3.5 py-1.5 rounded-md bg-[#dc2626] hover:bg-[#b91c1c] text-white text-xs font-semibold flex items-center gap-2 transition-all cursor-pointer shrink-0"
+                  className="px-3.5 py-1.5 rounded-md bg-[#8b5cff] hover:bg-[#7346dd] text-white text-xs font-semibold flex items-center gap-2 transition-all cursor-pointer shrink-0"
                 >
                   <Plus className="w-4 h-4" />
                   Thêm Mùa (Season)
@@ -300,7 +300,7 @@ export const AdminTVSeriesPage: React.FC = () => {
               </div>
 
               {/* Seasons Tab Bar */}
-              <div className="flex items-center gap-2 border-b border-[#2b2b31] pb-2 overflow-x-auto">
+              <div className="flex items-center gap-2 border-b border-[#2e3760] pb-2 overflow-x-auto">
                 {seasons.length === 0 ? (
                   <span className="text-xs text-[#71717a] py-1">Chưa có Season nào. Nhấn "+ Thêm Mùa" để bắt đầu.</span>
                 ) : (
@@ -313,13 +313,13 @@ export const AdminTVSeriesPage: React.FC = () => {
                         onClick={() => setSelectedSeason(season)}
                         className={`px-4 py-2 rounded-t-md text-xs font-semibold transition-all cursor-pointer whitespace-nowrap flex items-center gap-2 border-b-2 ${
                           isSelected
-                            ? 'border-[#dc2626] text-white bg-[#18181b]'
+                            ? 'border-[#8b5cff] text-white bg-[#171f45]'
                             : 'border-transparent text-[#a1a1aa] hover:text-white hover:bg-[#141417]'
                         }`}
                       >
-                        <Layers className="w-3.5 h-3.5 text-[#d4af37]" />
+                        <Layers className="w-3.5 h-3.5 text-[#c4a7ff]" />
                         Mùa {season.seasonNumber}
-                        <span className="text-[10px] font-mono px-1.5 py-0.5 rounded-full bg-[#202024] text-[#a1a1aa]">
+                        <span className="text-[10px] font-mono px-1.5 py-0.5 rounded-full bg-[#202954] text-[#a1a1aa]">
                           {season.episodes?.length || 0} tập
                         </span>
                       </button>
@@ -330,7 +330,7 @@ export const AdminTVSeriesPage: React.FC = () => {
 
               {/* Episode List in Active Season */}
               {selectedSeason ? (
-                <div className="bg-[#111114] border border-[#2b2b31] rounded-lg p-5 flex-1 flex flex-col space-y-4">
+                <div className="bg-[#101735] border border-[#2e3760] rounded-lg p-5 flex-1 flex flex-col space-y-4">
                   <div className="flex items-center justify-between">
                     <div>
                       <h3 className="text-sm font-bold text-white flex items-center gap-2">
@@ -357,9 +357,9 @@ export const AdminTVSeriesPage: React.FC = () => {
                         })
                         setIsEpisodeModalOpen(true)
                       }}
-                      className="px-3 py-1.5 rounded-md bg-[#202024] hover:bg-[#27272a] border border-[#2b2b31] text-xs font-semibold text-white flex items-center gap-2 transition-all cursor-pointer"
+                      className="px-3 py-1.5 rounded-md bg-[#202954] hover:bg-[#27272a] border border-[#2e3760] text-xs font-semibold text-white flex items-center gap-2 transition-all cursor-pointer"
                     >
-                      <Plus className="w-3.5 h-3.5 text-[#d4af37]" />
+                      <Plus className="w-3.5 h-3.5 text-[#c4a7ff]" />
                       Thêm Tập Mới
                     </button>
                   </div>
@@ -367,17 +367,17 @@ export const AdminTVSeriesPage: React.FC = () => {
                   {/* Episodes Table / Cards */}
                   <div className="space-y-2">
                     {!selectedSeason.episodes || selectedSeason.episodes.length === 0 ? (
-                      <div className="p-8 text-center text-xs text-[#71717a] border border-dashed border-[#2b2b31] rounded-lg">
+                      <div className="p-8 text-center text-xs text-[#71717a] border border-dashed border-[#2e3760] rounded-lg">
                         Mùa này chưa có tập phim nào. Nhấn "+ Thêm Tập Mới" để tạo tập 1 và dán link stream .m3u8.
                       </div>
                     ) : (
                       selectedSeason.episodes.map((ep) => (
                         <div
                           key={ep.id}
-                          className="flex items-center justify-between p-3 rounded-lg bg-[#18181b] border border-[#2b2b31] hover:border-[#3f3f46] transition-all"
+                          className="flex items-center justify-between p-3 rounded-lg bg-[#171f45] border border-[#2e3760] hover:border-[#3f3f46] transition-all"
                         >
                           <div className="flex items-center gap-3">
-                            <div className="w-8 h-8 rounded-full bg-[#202024] flex items-center justify-center font-mono font-bold text-xs text-[#d4af37] border border-[#2b2b31]">
+                            <div className="w-8 h-8 rounded-full bg-[#202954] flex items-center justify-center font-mono font-bold text-xs text-[#c4a7ff] border border-[#2e3760]">
                               {ep.episodeNumber}
                             </div>
                             <div>
@@ -420,7 +420,7 @@ export const AdminTVSeriesPage: React.FC = () => {
                                 })
                                 setIsEpisodeModalOpen(true)
                               }}
-                              className="p-1.5 rounded hover:bg-[#202024] text-[#a1a1aa] hover:text-white transition-colors cursor-pointer"
+                              className="p-1.5 rounded hover:bg-[#202954] text-[#a1a1aa] hover:text-white transition-colors cursor-pointer"
                               title="Chỉnh sửa tập"
                             >
                               <Edit className="w-4 h-4" />
@@ -442,7 +442,7 @@ export const AdminTVSeriesPage: React.FC = () => {
               ) : null}
             </>
           ) : (
-            <div className="bg-[#111114] border border-[#2b2b31] rounded-lg p-12 text-center text-xs text-[#71717a]">
+            <div className="bg-[#101735] border border-[#2e3760] rounded-lg p-12 text-center text-xs text-[#71717a]">
               Chọn một TV Series từ danh sách bên trái để quản lý danh sách mùa và tập phim.
             </div>
           )}
@@ -452,10 +452,10 @@ export const AdminTVSeriesPage: React.FC = () => {
       {/* Episode Edit/Add Modal */}
       {isEpisodeModalOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm animate-in fade-in">
-          <div className="bg-[#111114] border border-[#2b2b31] rounded-xl max-w-lg w-full p-6 space-y-4 shadow-2xl">
-            <div className="flex items-center justify-between border-b border-[#2b2b31] pb-3">
+          <div className="bg-[#101735] border border-[#2e3760] rounded-xl max-w-lg w-full p-6 space-y-4 shadow-2xl">
+            <div className="flex items-center justify-between border-b border-[#2e3760] pb-3">
               <h3 className="text-sm font-bold text-white flex items-center gap-2">
-                <PlayCircle className="w-4 h-4 text-[#dc2626]" />
+                <PlayCircle className="w-4 h-4 text-[#8b5cff]" />
                 {editingEpisode ? 'Chỉnh Sửa Tập Phim' : 'Thêm Tập Phim Mới'}
               </h3>
               <button
@@ -476,7 +476,7 @@ export const AdminTVSeriesPage: React.FC = () => {
                     min={1}
                     value={episodeForm.episodeNumber}
                     onChange={(e) => setEpisodeForm({ ...episodeForm, episodeNumber: parseInt(e.target.value) || 1 })}
-                    className="w-full px-3 py-2 bg-[#18181b] border border-[#2b2b31] rounded-md text-xs text-white focus:border-[#dc2626] focus:outline-none"
+                    className="w-full px-3 py-2 bg-[#171f45] border border-[#2e3760] rounded-md text-xs text-white focus:border-[#8b5cff] focus:outline-none"
                     required
                   />
                 </div>
@@ -486,7 +486,7 @@ export const AdminTVSeriesPage: React.FC = () => {
                     type="text"
                     value={episodeForm.title}
                     onChange={(e) => setEpisodeForm({ ...episodeForm, title: e.target.value })}
-                    className="w-full px-3 py-2 bg-[#18181b] border border-[#2b2b31] rounded-md text-xs text-white focus:border-[#dc2626] focus:outline-none"
+                    className="w-full px-3 py-2 bg-[#171f45] border border-[#2e3760] rounded-md text-xs text-white focus:border-[#8b5cff] focus:outline-none"
                     placeholder="VD: Tập 1: Điểm Khởi Đầu"
                     required
                   />
@@ -500,7 +500,7 @@ export const AdminTVSeriesPage: React.FC = () => {
                   min={1}
                   value={episodeForm.durationMinutes}
                   onChange={(e) => setEpisodeForm({ ...episodeForm, durationMinutes: parseInt(e.target.value) || 45 })}
-                  className="w-full px-3 py-2 bg-[#18181b] border border-[#2b2b31] rounded-md text-xs text-white focus:border-[#dc2626] focus:outline-none"
+                  className="w-full px-3 py-2 bg-[#171f45] border border-[#2e3760] rounded-md text-xs text-white focus:border-[#8b5cff] focus:outline-none"
                 />
               </div>
 
@@ -510,7 +510,7 @@ export const AdminTVSeriesPage: React.FC = () => {
                   type="url"
                   value={episodeForm.streamUrl}
                   onChange={(e) => setEpisodeForm({ ...episodeForm, streamUrl: e.target.value })}
-                  className="w-full px-3 py-2 bg-[#18181b] border border-[#2b2b31] rounded-md text-xs text-white focus:border-[#dc2626] focus:outline-none font-mono"
+                  className="w-full px-3 py-2 bg-[#171f45] border border-[#2e3760] rounded-md text-xs text-white focus:border-[#8b5cff] focus:outline-none font-mono"
                   placeholder="https://stream.server.com/live/master.m3u8"
                   required
                 />
@@ -522,7 +522,7 @@ export const AdminTVSeriesPage: React.FC = () => {
                   <select
                     value={episodeForm.serverName}
                     onChange={(e) => setEpisodeForm({ ...episodeForm, serverName: e.target.value })}
-                    className="w-full px-3 py-2 bg-[#18181b] border border-[#2b2b31] rounded-md text-xs text-white focus:border-[#dc2626] focus:outline-none"
+                    className="w-full px-3 py-2 bg-[#171f45] border border-[#2e3760] rounded-md text-xs text-white focus:border-[#8b5cff] focus:outline-none"
                   >
                     <option value="HLS CDN Cloudflare (Primary)">HLS CDN Cloudflare (Primary)</option>
                     <option value="Fastly Edge CDN">Fastly Edge CDN</option>
@@ -534,7 +534,7 @@ export const AdminTVSeriesPage: React.FC = () => {
                   <select
                     value={episodeForm.quality}
                     onChange={(e) => setEpisodeForm({ ...episodeForm, quality: e.target.value })}
-                    className="w-full px-3 py-2 bg-[#18181b] border border-[#2b2b31] rounded-md text-xs text-white focus:border-[#dc2626] focus:outline-none"
+                    className="w-full px-3 py-2 bg-[#171f45] border border-[#2e3760] rounded-md text-xs text-white focus:border-[#8b5cff] focus:outline-none"
                   >
                     <option value="4K ULTRA HD">4K ULTRA HD</option>
                     <option value="1080p Full HD">1080p Full HD</option>
@@ -549,24 +549,24 @@ export const AdminTVSeriesPage: React.FC = () => {
                   id="vipOnly"
                   checked={episodeForm.isVipOnly}
                   onChange={(e) => setEpisodeForm({ ...episodeForm, isVipOnly: e.target.checked })}
-                  className="rounded border-[#2b2b31] bg-[#18181b] text-[#dc2626] focus:ring-0 cursor-pointer"
+                  className="rounded border-[#2e3760] bg-[#171f45] text-[#8b5cff] focus:ring-0 cursor-pointer"
                 />
                 <label htmlFor="vipOnly" className="text-xs text-[#fafafa] font-medium cursor-pointer">
                   Chỉ dành riêng cho thành viên VIP
                 </label>
               </div>
 
-              <div className="flex items-center justify-end gap-3 pt-4 border-t border-[#2b2b31]">
+              <div className="flex items-center justify-end gap-3 pt-4 border-t border-[#2e3760]">
                 <button
                   type="button"
                   onClick={() => setIsEpisodeModalOpen(false)}
-                  className="px-4 py-2 rounded-md bg-[#18181b] text-xs font-semibold text-[#a1a1aa] hover:text-white"
+                  className="px-4 py-2 rounded-md bg-[#171f45] text-xs font-semibold text-[#a1a1aa] hover:text-white"
                 >
                   Hủy
                 </button>
                 <button
                   type="submit"
-                  className="px-5 py-2 rounded-md bg-[#dc2626] hover:bg-[#b91c1c] text-xs font-semibold text-white shadow-lg cursor-pointer"
+                  className="px-5 py-2 rounded-md bg-[#8b5cff] hover:bg-[#7346dd] text-xs font-semibold text-white shadow-lg cursor-pointer"
                 >
                   {editingEpisode ? 'Cập Nhật Tập' : 'Thêm Tập Phim'}
                 </button>

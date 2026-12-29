@@ -49,7 +49,7 @@ export const AdminNavbar: React.FC<AdminNavbarProps> = ({
   const currentTabInfo = TAB_TITLES[activeTab] || { title: 'Dashboard', category: 'Admin' }
 
   return (
-    <header className="h-16 bg-[#111114]/90 backdrop-blur-md border-b border-[#2b2b31] flex items-center justify-between px-6 sticky top-0 z-30">
+    <header className="h-16 bg-[#101735]/90 backdrop-blur-md border-b border-[#2e3760] flex items-center justify-between px-6 sticky top-0 z-30">
       {/* Breadcrumb Navigation */}
       <div className="flex items-center gap-2 text-xs font-mono">
         <span className="text-[#71717a] hover:text-[#a1a1aa] transition-colors">Admin</span>
@@ -62,7 +62,7 @@ export const AdminNavbar: React.FC<AdminNavbarProps> = ({
       {/* Right Controls */}
       <div className="flex items-center gap-3">
         {/* Global Search */}
-        <div className="hidden md:flex items-center gap-2 px-3 py-1.5 rounded-full bg-[#18181b] border border-[#2b2b31] text-xs text-[#a1a1aa]">
+        <div className="hidden md:flex items-center gap-2 px-3 py-1.5 rounded-full bg-[#171f45] border border-[#2e3760] text-xs text-[#a1a1aa]">
           <Search className="w-3.5 h-3.5 text-[#71717a]" />
           <input
             type="text"
@@ -75,10 +75,10 @@ export const AdminNavbar: React.FC<AdminNavbarProps> = ({
         <button
           type="button"
           onClick={onBackToCinema}
-          className="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#18181b] hover:bg-[#202024] border border-[#2b2b31] text-xs font-mono font-bold text-[#d4af37] transition-all cursor-pointer shadow-xs"
+          className="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#171f45] hover:bg-[#202954] border border-[#2e3760] text-xs font-mono font-bold text-[#c4a7ff] transition-all cursor-pointer shadow-xs"
           title="Quay lại giao diện xem phim Cinema Stream"
         >
-          <Film className="w-3.5 h-3.5 text-[#dc2626]" />
+          <Film className="w-3.5 h-3.5 text-[#8b5cff]" />
           <span>VÀO RẠP 4K</span>
           <ExternalLink className="w-3 h-3 text-[#71717a]" />
         </button>
@@ -88,31 +88,31 @@ export const AdminNavbar: React.FC<AdminNavbarProps> = ({
           <button
             type="button"
             onClick={() => setShowNotifications(!showNotifications)}
-            className="relative p-2 rounded-full hover:bg-[#18181b] text-[#a1a1aa] hover:text-white transition-colors cursor-pointer"
+            className="relative p-2 rounded-full hover:bg-[#171f45] text-[#a1a1aa] hover:text-white transition-colors cursor-pointer"
             title="Thông báo hệ thống"
           >
             <Bell className="w-4 h-4" />
-            <span className="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-[#dc2626] animate-pulse" />
+            <span className="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-[#8b5cff] animate-pulse" />
           </button>
 
           {showNotifications && (
-            <div className="absolute right-0 mt-2 w-80 rounded-md bg-[#18181b] border border-[#2b2b31] shadow-2xl p-4 space-y-3 z-50 text-xs font-mono">
-              <div className="flex items-center justify-between border-b border-[#2b2b31] pb-2 font-bold text-[#fafafa]">
+            <div className="absolute right-0 mt-2 w-80 rounded-md bg-[#171f45] border border-[#2e3760] shadow-2xl p-4 space-y-3 z-50 text-xs font-mono">
+              <div className="flex items-center justify-between border-b border-[#2e3760] pb-2 font-bold text-[#fafafa]">
                 <span>THÔNG BÁO HỆ THỐNG</span>
-                <span className="text-[10px] text-[#dc2626] bg-[#dc2626]/20 px-1.5 py-0.5 rounded-xs">
+                <span className="text-[10px] text-[#8b5cff] bg-[#8b5cff]/20 px-1.5 py-0.5 rounded-xs">
                   3 MỚI
                 </span>
               </div>
               <div className="space-y-2 text-[11px]">
-                <div className="p-2 rounded-sm bg-[#202024] border-l-2 border-emerald-500">
+                <div className="p-2 rounded-sm bg-[#202954] border-l-2 border-emerald-500">
                   <p className="font-bold text-white">Đối soát GD VNPay Thành Công</p>
                   <p className="text-[#a1a1aa]">Giao dịch #VNP_88291 nhận 50,000đ.</p>
                 </div>
-                <div className="p-2 rounded-sm bg-[#202024] border-l-2 border-amber-500">
+                <div className="p-2 rounded-sm bg-[#202954] border-l-2 border-amber-500">
                   <p className="font-bold text-white">Phát hiện Link Hỏng</p>
                   <p className="text-[#a1a1aa]">1 phim đang thiếu đường dẫn video m3u8.</p>
                 </div>
-                <div className="p-2 rounded-sm bg-[#202024] border-l-2 border-blue-500">
+                <div className="p-2 rounded-sm bg-[#202954] border-l-2 border-blue-500">
                   <p className="font-bold text-white">Đăng ký người dùng mới</p>
                   <p className="text-[#a1a1aa]">15 thành viên mới trong 24 giờ qua.</p>
                 </div>
@@ -122,15 +122,15 @@ export const AdminNavbar: React.FC<AdminNavbarProps> = ({
         </div>
 
         {/* Admin Identity Avatar */}
-        <div className="flex items-center gap-2.5 pl-3 border-l border-[#2b2b31]">
+        <div className="flex items-center gap-2.5 pl-3 border-l border-[#2e3760]">
           {adminUser?.photoUrl ? (
             <img
               src={adminUser.photoUrl}
               alt="Admin Avatar"
-              className="w-8 h-8 rounded-full border border-[#d4af37]/60 object-cover"
+              className="w-8 h-8 rounded-full border border-[#c4a7ff]/60 object-cover"
             />
           ) : (
-            <div className="w-8 h-8 rounded-full bg-[#202024] border border-[#d4af37]/60 flex items-center justify-center text-[#d4af37]">
+            <div className="w-8 h-8 rounded-full bg-[#202954] border border-[#c4a7ff]/60 flex items-center justify-center text-[#c4a7ff]">
               <User className="w-4 h-4" />
             </div>
           )}
@@ -138,7 +138,7 @@ export const AdminNavbar: React.FC<AdminNavbarProps> = ({
             <span className="text-xs font-bold text-[#fafafa] leading-tight">
               {adminUser?.displayName || 'Mai Anh Kiệt'}
             </span>
-            <span className="text-[10px] font-mono text-[#d4af37] font-semibold">
+            <span className="text-[10px] font-mono text-[#c4a7ff] font-semibold">
               {adminUser?.role?.toUpperCase() || 'SUPER ADMIN'}
             </span>
           </div>

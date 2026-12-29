@@ -59,10 +59,10 @@ export const AdminSecurityPage: React.FC = () => {
   return (
     <div className="space-y-6">
       {/* Top Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-[#2b2b31] pb-5">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-[#2e3760] pb-5">
         <div>
           <h1 className="text-xl font-bold text-[#fafafa] flex items-center gap-2.5">
-            <ShieldAlert className="w-5 h-5 text-[#dc2626]" />
+            <ShieldAlert className="w-5 h-5 text-[#8b5cff]" />
             Bảo Mật Tài Khoản & Quản Lý Phiên (Sessions)
           </h1>
           <p className="text-xs text-[#a1a1aa] mt-1">
@@ -83,7 +83,7 @@ export const AdminSecurityPage: React.FC = () => {
 
       {/* Security Status Badges */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-        <div className="bg-[#111114] border border-[#2b2b31] rounded-xl p-4 flex items-center gap-3">
+        <div className="bg-[#101735] border border-[#2e3760] rounded-xl p-4 flex items-center gap-3">
           <div className="w-10 h-10 rounded-lg bg-emerald-950/60 border border-emerald-500/40 flex items-center justify-center text-emerald-400">
             <ShieldCheck className="w-5 h-5" />
           </div>
@@ -93,8 +93,8 @@ export const AdminSecurityPage: React.FC = () => {
           </div>
         </div>
 
-        <div className="bg-[#111114] border border-[#2b2b31] rounded-xl p-4 flex items-center gap-3">
-          <div className="w-10 h-10 rounded-lg bg-[#202024] border border-[#2b2b31] flex items-center justify-center text-[#d4af37]">
+        <div className="bg-[#101735] border border-[#2e3760] rounded-xl p-4 flex items-center gap-3">
+          <div className="w-10 h-10 rounded-lg bg-[#202954] border border-[#2e3760] flex items-center justify-center text-[#c4a7ff]">
             <KeyRound className="w-5 h-5" />
           </div>
           <div>
@@ -103,8 +103,8 @@ export const AdminSecurityPage: React.FC = () => {
           </div>
         </div>
 
-        <div className="bg-[#111114] border border-[#2b2b31] rounded-xl p-4 flex items-center gap-3">
-          <div className="w-10 h-10 rounded-lg bg-[#202024] border border-[#2b2b31] flex items-center justify-center text-sky-400">
+        <div className="bg-[#101735] border border-[#2e3760] rounded-xl p-4 flex items-center gap-3">
+          <div className="w-10 h-10 rounded-lg bg-[#202954] border border-[#2e3760] flex items-center justify-center text-sky-400">
             <Globe className="w-5 h-5" />
           </div>
           <div>
@@ -115,12 +115,12 @@ export const AdminSecurityPage: React.FC = () => {
       </div>
 
       {/* Active Sessions List */}
-      <div className="bg-[#111114] border border-[#2b2b31] rounded-xl overflow-hidden shadow-2xl">
-        <div className="px-5 py-4 border-b border-[#2b2b31] bg-[#18181b]">
+      <div className="bg-[#101735] border border-[#2e3760] rounded-xl overflow-hidden shadow-2xl">
+        <div className="px-5 py-4 border-b border-[#2e3760] bg-[#171f45]">
           <h3 className="text-sm font-bold text-white">Các Thiết Bị Đang Đăng Nhập ({sessions.length})</h3>
         </div>
 
-        <div className="divide-y divide-[#202024]">
+        <div className="divide-y divide-[#202954]">
           {isLoading ? (
             <div className="p-8 text-center text-xs text-[#71717a]">Đang tải danh sách phiên...</div>
           ) : sessions.length === 0 ? (
@@ -129,10 +129,10 @@ export const AdminSecurityPage: React.FC = () => {
             sessions.map((sess) => (
               <div
                 key={sess.id}
-                className="p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 hover:bg-[#18181b]/40 transition-colors"
+                className="p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 hover:bg-[#171f45]/40 transition-colors"
               >
                 <div className="flex items-start gap-4">
-                  <div className="w-10 h-10 rounded-lg bg-[#202024] border border-[#2b2b31] flex items-center justify-center text-white shrink-0">
+                  <div className="w-10 h-10 rounded-lg bg-[#202954] border border-[#2e3760] flex items-center justify-center text-white shrink-0">
                     {sess.device?.toLowerCase().includes('mobile') ? (
                       <Smartphone className="w-5 h-5 text-[#a1a1aa]" />
                     ) : (

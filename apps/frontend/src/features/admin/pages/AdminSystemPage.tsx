@@ -154,10 +154,10 @@ export const AdminSystemPage: React.FC<AdminSystemPageProps> = ({ initialSubTab 
   return (
     <div className="space-y-6">
       {/* Top Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-[#2b2b31] pb-5">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-[#2e3760] pb-5">
         <div>
           <h1 className="text-xl font-bold text-[#fafafa] flex items-center gap-2.5">
-            <Server className="w-5 h-5 text-[#dc2626]" />
+            <Server className="w-5 h-5 text-[#8b5cff]" />
             Hạ Tầng & Giám Sát Kỹ Thuật (System Health)
           </h1>
           <p className="text-xs text-[#a1a1aa] mt-1">
@@ -167,14 +167,14 @@ export const AdminSystemPage: React.FC<AdminSystemPageProps> = ({ initialSubTab 
       </div>
 
       {/* Sub Tabs */}
-      <div className="flex flex-wrap items-center gap-3 border-b border-[#2b2b31] pb-3">
+      <div className="flex flex-wrap items-center gap-3 border-b border-[#2e3760] pb-3">
         <button
           type="button"
           onClick={() => setActiveSubTab('auto_sync')}
           className={`flex items-center gap-2 px-4 py-2 rounded-lg text-xs font-semibold transition-all cursor-pointer ${
             activeSubTab === 'auto_sync'
-              ? 'bg-[#18181b] border border-emerald-500 text-white shadow-[0_0_15px_rgba(16,185,129,0.25)]'
-              : 'text-[#a1a1aa] hover:text-white hover:bg-[#111114]'
+              ? 'bg-[#171f45] border border-emerald-500 text-white shadow-[0_0_15px_rgba(16,185,129,0.25)]'
+              : 'text-[#a1a1aa] hover:text-white hover:bg-[#101735]'
           }`}
         >
           <Bot className="w-4 h-4 text-emerald-400" />
@@ -186,11 +186,11 @@ export const AdminSystemPage: React.FC<AdminSystemPageProps> = ({ initialSubTab 
           onClick={() => setActiveSubTab('video_servers')}
           className={`flex items-center gap-2 px-4 py-2 rounded-lg text-xs font-semibold transition-all cursor-pointer ${
             activeSubTab === 'video_servers'
-              ? 'bg-[#18181b] border border-[#dc2626] text-white shadow-[0_0_15px_rgba(220,38,38,0.2)]'
-              : 'text-[#a1a1aa] hover:text-white hover:bg-[#111114]'
+              ? 'bg-[#171f45] border border-[#8b5cff] text-white shadow-[0_0_15px_rgba(139,92,255,0.2)]'
+              : 'text-[#a1a1aa] hover:text-white hover:bg-[#101735]'
           }`}
         >
-          <Server className="w-4 h-4 text-[#dc2626]" />
+          <Server className="w-4 h-4 text-[#8b5cff]" />
           Giám Sát Server Video ({servers.length})
         </button>
 
@@ -199,8 +199,8 @@ export const AdminSystemPage: React.FC<AdminSystemPageProps> = ({ initialSubTab 
           onClick={() => setActiveSubTab('broken_links')}
           className={`flex items-center gap-2 px-4 py-2 rounded-lg text-xs font-semibold transition-all cursor-pointer ${
             activeSubTab === 'broken_links'
-              ? 'bg-[#18181b] border border-amber-500 text-white shadow-[0_0_15px_rgba(245,158,11,0.2)]'
-              : 'text-[#a1a1aa] hover:text-white hover:bg-[#111114]'
+              ? 'bg-[#171f45] border border-amber-500 text-white shadow-[0_0_15px_rgba(245,158,11,0.2)]'
+              : 'text-[#a1a1aa] hover:text-white hover:bg-[#101735]'
           }`}
         >
           <AlertTriangle className="w-4 h-4 text-amber-500" />
@@ -212,11 +212,11 @@ export const AdminSystemPage: React.FC<AdminSystemPageProps> = ({ initialSubTab 
           onClick={() => setActiveSubTab('settings')}
           className={`flex items-center gap-2 px-4 py-2 rounded-lg text-xs font-semibold transition-all cursor-pointer ${
             activeSubTab === 'settings'
-              ? 'bg-[#18181b] border border-[#d4af37] text-white shadow-[0_0_15px_rgba(212,175,55,0.2)]'
-              : 'text-[#a1a1aa] hover:text-white hover:bg-[#111114]'
+              ? 'bg-[#171f45] border border-[#c4a7ff] text-white shadow-[0_0_15px_rgba(212,175,55,0.2)]'
+              : 'text-[#a1a1aa] hover:text-white hover:bg-[#101735]'
           }`}
         >
-          <Settings className="w-4 h-4 text-[#d4af37]" />
+          <Settings className="w-4 h-4 text-[#c4a7ff]" />
           Cấu Hình Hệ Thống (Settings)
         </button>
       </div>
@@ -228,7 +228,7 @@ export const AdminSystemPage: React.FC<AdminSystemPageProps> = ({ initialSubTab 
         /* Automated Movie Sync & Ingestion Hub Panel */
         <div className="space-y-6">
           {/* Top Engine Overview Banner */}
-          <div className="p-5 rounded-xl bg-gradient-to-r from-[#18181b] via-[#1c1c22] to-[#111114] border border-[#2b2b31] shadow-xl relative overflow-hidden">
+          <div className="p-5 rounded-xl bg-gradient-to-r from-[#171f45] via-[#1c1c22] to-[#101735] border border-[#2e3760] shadow-xl relative overflow-hidden">
             <div className="flex flex-col md:flex-row md:items-center justify-between gap-6 relative z-10">
               <div className="space-y-2 max-w-xl">
                 <div className="flex items-center gap-2.5">
@@ -253,7 +253,7 @@ export const AdminSystemPage: React.FC<AdminSystemPageProps> = ({ initialSubTab 
                   type="button"
                   disabled={isSyncing}
                   onClick={handleTriggerManualSync}
-                  className="px-5 py-3 rounded-lg bg-[#dc2626] hover:bg-[#b91c1c] text-white font-bold text-xs font-mono flex items-center justify-center gap-2 shadow-[0_0_20px_rgba(220,38,38,0.4)] transition-all cursor-pointer disabled:opacity-50"
+                  className="px-5 py-3 rounded-lg bg-[#8b5cff] hover:bg-[#7346dd] text-white font-bold text-xs font-mono flex items-center justify-center gap-2 shadow-[0_0_20px_rgba(139,92,255,0.4)] transition-all cursor-pointer disabled:opacity-50"
                 >
                   <RefreshCw className={`w-4 h-4 ${isSyncing ? 'animate-spin' : ''}`} />
                   <span>{isSyncing ? 'ĐANG ĐỒNG BỘ PHIM...' : 'ĐỒNG BỘ PHIM MỚI NGAY'}</span>
@@ -262,11 +262,11 @@ export const AdminSystemPage: React.FC<AdminSystemPageProps> = ({ initialSubTab 
             </div>
 
             {/* Metrics Ribbon */}
-            <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 pt-5 mt-5 border-t border-[#2b2b31] text-xs font-mono">
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 pt-5 mt-5 border-t border-[#2e3760] text-xs font-mono">
               <div className="space-y-1">
                 <span className="text-[10px] text-[#71717a] uppercase block">Tần Suất Tự Động</span>
                 <span className="text-white font-bold flex items-center gap-1.5">
-                  <Clock className="w-3.5 h-3.5 text-[#d4af37]" />
+                  <Clock className="w-3.5 h-3.5 text-[#c4a7ff]" />
                   Mỗi {syncStatus?.intervalMinutes || syncConfig.intervalMinutes} phút
                 </span>
               </div>
@@ -301,10 +301,10 @@ export const AdminSystemPage: React.FC<AdminSystemPageProps> = ({ initialSubTab 
           )}
 
           {/* Configuration Form */}
-          <form onSubmit={handleSaveSyncSettings} className="p-5 rounded-xl bg-[#18181b] border border-[#2b2b31] space-y-6">
-            <div className="flex items-center justify-between border-b border-[#2b2b31] pb-3">
+          <form onSubmit={handleSaveSyncSettings} className="p-5 rounded-xl bg-[#171f45] border border-[#2e3760] space-y-6">
+            <div className="flex items-center justify-between border-b border-[#2e3760] pb-3">
               <h4 className="text-sm font-bold text-white flex items-center gap-2">
-                <Settings className="w-4 h-4 text-[#d4af37]" />
+                <Settings className="w-4 h-4 text-[#c4a7ff]" />
                 Cấu Hình Nguồn Dữ Liệu & Chu Kỳ Tự Động Lấy Phim
               </h4>
               <button
@@ -324,7 +324,7 @@ export const AdminSystemPage: React.FC<AdminSystemPageProps> = ({ initialSubTab 
                   1. Nguồn Phim Kích Hoạt Tự Động
                 </span>
 
-                <label className="flex items-start gap-3 p-3 rounded-lg bg-[#111114] border border-[#2b2b31] hover:border-[#dc2626]/50 cursor-pointer transition-colors">
+                <label className="flex items-start gap-3 p-3 rounded-lg bg-[#101735] border border-[#2e3760] hover:border-[#8b5cff]/50 cursor-pointer transition-colors">
                   <input
                     type="checkbox"
                     checked={syncConfig.sources.includeKKPhimNew}
@@ -334,7 +334,7 @@ export const AdminSystemPage: React.FC<AdminSystemPageProps> = ({ initialSubTab 
                         sources: { ...syncConfig.sources, includeKKPhimNew: e.target.checked },
                       })
                     }
-                    className="mt-1 rounded border-[#2b2b31] bg-[#18181b] text-[#dc2626] focus:ring-0 cursor-pointer"
+                    className="mt-1 rounded border-[#2e3760] bg-[#171f45] text-[#8b5cff] focus:ring-0 cursor-pointer"
                   />
                   <div>
                     <span className="text-xs font-bold text-white block">KKPhim Mới Cập Nhật (Phim Mới Hàng Ngày)</span>
@@ -344,7 +344,7 @@ export const AdminSystemPage: React.FC<AdminSystemPageProps> = ({ initialSubTab 
                   </div>
                 </label>
 
-                <label className="flex items-start gap-3 p-3 rounded-lg bg-[#111114] border border-[#2b2b31] hover:border-[#dc2626]/50 cursor-pointer transition-colors">
+                <label className="flex items-start gap-3 p-3 rounded-lg bg-[#101735] border border-[#2e3760] hover:border-[#8b5cff]/50 cursor-pointer transition-colors">
                   <input
                     type="checkbox"
                     checked={syncConfig.sources.includeKKPhimTheatrical}
@@ -354,7 +354,7 @@ export const AdminSystemPage: React.FC<AdminSystemPageProps> = ({ initialSubTab 
                         sources: { ...syncConfig.sources, includeKKPhimTheatrical: e.target.checked },
                       })
                     }
-                    className="mt-1 rounded border-[#2b2b31] bg-[#18181b] text-[#dc2626] focus:ring-0 cursor-pointer"
+                    className="mt-1 rounded border-[#2e3760] bg-[#171f45] text-[#8b5cff] focus:ring-0 cursor-pointer"
                   />
                   <div>
                     <span className="text-xs font-bold text-white block">Phim Chiếu Rạp Việt Nam & Châu Á</span>
@@ -364,7 +364,7 @@ export const AdminSystemPage: React.FC<AdminSystemPageProps> = ({ initialSubTab 
                   </div>
                 </label>
 
-                <label className="flex items-start gap-3 p-3 rounded-lg bg-[#111114] border border-[#2b2b31] hover:border-[#dc2626]/50 cursor-pointer transition-colors">
+                <label className="flex items-start gap-3 p-3 rounded-lg bg-[#101735] border border-[#2e3760] hover:border-[#8b5cff]/50 cursor-pointer transition-colors">
                   <input
                     type="checkbox"
                     checked={syncConfig.sources.includeKKPhimAnime}
@@ -374,7 +374,7 @@ export const AdminSystemPage: React.FC<AdminSystemPageProps> = ({ initialSubTab 
                         sources: { ...syncConfig.sources, includeKKPhimAnime: e.target.checked },
                       })
                     }
-                    className="mt-1 rounded border-[#2b2b31] bg-[#18181b] text-[#dc2626] focus:ring-0 cursor-pointer"
+                    className="mt-1 rounded border-[#2e3760] bg-[#171f45] text-[#8b5cff] focus:ring-0 cursor-pointer"
                   />
                   <div>
                     <span className="text-xs font-bold text-white block">Anime Chiếu Rạp (Conan, Doraemon, Shin, Dragon Ball...)</span>
@@ -384,7 +384,7 @@ export const AdminSystemPage: React.FC<AdminSystemPageProps> = ({ initialSubTab 
                   </div>
                 </label>
 
-                <label className="flex items-start gap-3 p-3 rounded-lg bg-[#111114] border border-[#2b2b31] hover:border-[#dc2626]/50 cursor-pointer transition-colors">
+                <label className="flex items-start gap-3 p-3 rounded-lg bg-[#101735] border border-[#2e3760] hover:border-[#8b5cff]/50 cursor-pointer transition-colors">
                   <input
                     type="checkbox"
                     checked={syncConfig.sources.includeTMDBTheatrical}
@@ -394,7 +394,7 @@ export const AdminSystemPage: React.FC<AdminSystemPageProps> = ({ initialSubTab 
                         sources: { ...syncConfig.sources, includeTMDBTheatrical: e.target.checked },
                       })
                     }
-                    className="mt-1 rounded border-[#2b2b31] bg-[#18181b] text-[#dc2626] focus:ring-0 cursor-pointer"
+                    className="mt-1 rounded border-[#2e3760] bg-[#171f45] text-[#8b5cff] focus:ring-0 cursor-pointer"
                   />
                   <div>
                     <span className="text-xs font-bold text-white block">TMDB Vietnam Box Office 4K Artwork</span>
@@ -411,13 +411,13 @@ export const AdminSystemPage: React.FC<AdminSystemPageProps> = ({ initialSubTab 
                   2. Chu Kỳ & Tần Suất Quét Tự Động
                 </span>
 
-                <div className="p-4 rounded-lg bg-[#111114] border border-[#2b2b31] space-y-3">
+                <div className="p-4 rounded-lg bg-[#101735] border border-[#2e3760] space-y-3">
                   <label className="flex items-center gap-3 cursor-pointer">
                     <input
                       type="checkbox"
                       checked={syncConfig.autoSyncEnabled}
                       onChange={(e) => setSyncConfig({ ...syncConfig, autoSyncEnabled: e.target.checked })}
-                      className="rounded border-[#2b2b31] bg-[#18181b] text-emerald-500 focus:ring-0 cursor-pointer"
+                      className="rounded border-[#2e3760] bg-[#171f45] text-emerald-500 focus:ring-0 cursor-pointer"
                     />
                     <span className="text-xs font-bold text-emerald-400">
                       Bật Chạy Ngầm Tự Động Định Kỳ (Background Cron Active)
@@ -444,8 +444,8 @@ export const AdminSystemPage: React.FC<AdminSystemPageProps> = ({ initialSubTab 
                         onClick={() => setSyncConfig({ ...syncConfig, intervalMinutes: item.val })}
                         className={`p-2.5 rounded-lg border text-left transition-all cursor-pointer ${
                           syncConfig.intervalMinutes === item.val
-                            ? 'bg-[#18181b] border-emerald-500 text-white font-bold'
-                            : 'bg-[#111114] border-[#2b2b31] text-[#71717a] hover:text-white'
+                            ? 'bg-[#171f45] border-emerald-500 text-white font-bold'
+                            : 'bg-[#101735] border-[#2e3760] text-[#71717a] hover:text-white'
                         }`}
                       >
                         {item.label}
@@ -458,7 +458,7 @@ export const AdminSystemPage: React.FC<AdminSystemPageProps> = ({ initialSubTab 
           </form>
 
           {/* Sync History Audit Log Table */}
-          <div className="p-5 rounded-xl bg-[#18181b] border border-[#2b2b31] space-y-4">
+          <div className="p-5 rounded-xl bg-[#171f45] border border-[#2e3760] space-y-4">
             <h4 className="text-sm font-bold text-white flex items-center gap-2">
               <Activity className="w-4 h-4 text-emerald-400" />
               Lịch Sử Các Lần Lấy Phim Tự Động (Auto-Sync Audit Trail)
@@ -471,7 +471,7 @@ export const AdminSystemPage: React.FC<AdminSystemPageProps> = ({ initialSubTab 
             ) : (
               <div className="overflow-x-auto">
                 <table className="w-full text-left text-xs font-mono">
-                  <thead className="border-b border-[#2b2b31] text-[#71717a] uppercase text-[10px]">
+                  <thead className="border-b border-[#2e3760] text-[#71717a] uppercase text-[10px]">
                     <tr>
                       <th className="py-2.5 px-3">Thời Gian</th>
                       <th className="py-2.5 px-3">Đối Tượng Kích Hoạt</th>
@@ -481,9 +481,9 @@ export const AdminSystemPage: React.FC<AdminSystemPageProps> = ({ initialSubTab 
                       <th className="py-2.5 px-3">Trạng Thái</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-[#2b2b31]/40">
+                  <tbody className="divide-y divide-[#2e3760]/40">
                     {syncHistory.map((item) => (
-                      <tr key={item.id} className="hover:bg-[#111114] transition-colors">
+                      <tr key={item.id} className="hover:bg-[#101735] transition-colors">
                         <td className="py-2.5 px-3 text-[#a1a1aa]">
                           {new Date(item.timestamp).toLocaleString('vi-VN')}
                         </td>
@@ -522,9 +522,9 @@ export const AdminSystemPage: React.FC<AdminSystemPageProps> = ({ initialSubTab 
             <button
               type="button"
               onClick={loadData}
-              className="px-3 py-1.5 rounded-md bg-[#18181b] hover:bg-[#202024] border border-[#2b2b31] text-xs font-medium text-white flex items-center gap-2 cursor-pointer"
+              className="px-3 py-1.5 rounded-md bg-[#171f45] hover:bg-[#202954] border border-[#2e3760] text-xs font-medium text-white flex items-center gap-2 cursor-pointer"
             >
-              <RefreshCw className="w-3.5 h-3.5 text-[#d4af37]" />
+              <RefreshCw className="w-3.5 h-3.5 text-[#c4a7ff]" />
               Làm mới Ping
             </button>
           </div>
@@ -536,7 +536,7 @@ export const AdminSystemPage: React.FC<AdminSystemPageProps> = ({ initialSubTab 
               return (
                 <div
                   key={srv.id}
-                  className="bg-[#111114] border border-[#2b2b31] rounded-xl p-5 space-y-4 relative overflow-hidden"
+                  className="bg-[#101735] border border-[#2e3760] rounded-xl p-5 space-y-4 relative overflow-hidden"
                 >
                   <div className="flex items-center justify-between">
                     <span className="text-xs font-mono text-[#a1a1aa] flex items-center gap-1.5">
@@ -562,7 +562,7 @@ export const AdminSystemPage: React.FC<AdminSystemPageProps> = ({ initialSubTab 
                     <p className="text-[11px] font-mono text-[#71717a] mt-0.5">{srv.baseUrl || srv.baseStreamUrl || ''}</p>
                   </div>
 
-                  <div className="grid grid-cols-2 gap-3 pt-3 border-t border-[#202024]">
+                  <div className="grid grid-cols-2 gap-3 pt-3 border-t border-[#202954]">
                     <div>
                       <span className="text-[10px] font-mono text-[#71717a] block">ĐỘ TRỄ (LATENCY)</span>
                       <span
@@ -585,7 +585,7 @@ export const AdminSystemPage: React.FC<AdminSystemPageProps> = ({ initialSubTab 
                   </div>
 
                   {/* Progress load bar */}
-                  <div className="w-full h-1.5 bg-[#202024] rounded-full overflow-hidden">
+                  <div className="w-full h-1.5 bg-[#202954] rounded-full overflow-hidden">
                     <div
                       className={`h-full ${
                         (srv.loadPercent ?? 45) > 80 ? 'bg-rose-500' : (srv.loadPercent ?? 45) > 50 ? 'bg-amber-500' : 'bg-emerald-500'
@@ -613,23 +613,23 @@ export const AdminSystemPage: React.FC<AdminSystemPageProps> = ({ initialSubTab 
               type="button"
               onClick={handleScanLinks}
               disabled={isScanning}
-              className="px-4 py-2 rounded-md bg-[#dc2626] hover:bg-[#b91c1c] text-white text-xs font-semibold flex items-center gap-2 transition-all cursor-pointer disabled:opacity-50"
+              className="px-4 py-2 rounded-md bg-[#8b5cff] hover:bg-[#7346dd] text-white text-xs font-semibold flex items-center gap-2 transition-all cursor-pointer disabled:opacity-50"
             >
               <RefreshCw className={`w-3.5 h-3.5 ${isScanning ? 'animate-spin' : ''}`} />
               {isScanning ? 'Đang Quét Toàn Bộ Nguồn...' : 'Bắt Đầu Quét Toàn Bộ Link'}
             </button>
           </div>
 
-          <div className="bg-[#111114] border border-[#2b2b31] rounded-xl overflow-hidden">
+          <div className="bg-[#101735] border border-[#2e3760] rounded-xl overflow-hidden">
             {brokenLinks.length === 0 ? (
               <div className="p-12 text-center text-xs text-emerald-400 flex flex-col items-center gap-2">
                 <CheckCircle className="w-8 h-8 text-emerald-500" />
                 <span>Tuyệt vời! Tất cả các đường link stream video đều hoạt động bình thường (0 lỗi 404).</span>
               </div>
             ) : (
-              <div className="divide-y divide-[#202024]">
+              <div className="divide-y divide-[#202954]">
                 {brokenLinks.map((link) => (
-                  <div key={link.id} className="p-4 flex items-center justify-between hover:bg-[#18181b] transition-all">
+                  <div key={link.id} className="p-4 flex items-center justify-between hover:bg-[#171f45] transition-all">
                     <div>
                       <div className="flex items-center gap-2">
                         <span className="px-2 py-0.5 rounded text-[10px] font-mono bg-rose-950/80 text-rose-400 border border-rose-500/40">
@@ -646,7 +646,7 @@ export const AdminSystemPage: React.FC<AdminSystemPageProps> = ({ initialSubTab 
                     <button
                       type="button"
                       onClick={() => alert(`Chuyển đến chỉnh sửa phim ID: ${link.movieId || link.id}`)}
-                      className="px-3 py-1.5 rounded bg-[#202024] hover:bg-[#27272a] text-xs font-semibold text-white cursor-pointer shrink-0"
+                      className="px-3 py-1.5 rounded bg-[#202954] hover:bg-[#27272a] text-xs font-semibold text-white cursor-pointer shrink-0"
                     >
                       Sửa Nguồn Stream
                     </button>
@@ -658,7 +658,7 @@ export const AdminSystemPage: React.FC<AdminSystemPageProps> = ({ initialSubTab 
         </div>
       ) : (
         /* Settings Panel */
-        <div className="max-w-2xl bg-[#111114] border border-[#2b2b31] rounded-xl p-6 space-y-6">
+        <div className="max-w-2xl bg-[#101735] border border-[#2e3760] rounded-xl p-6 space-y-6">
           <form onSubmit={handleSaveSettings} className="space-y-5">
             <div>
               <label className="text-xs font-mono text-[#a1a1aa] block mb-1.5">TÊN NỀN TẢNG (PLATFORM NAME)</label>
@@ -666,7 +666,7 @@ export const AdminSystemPage: React.FC<AdminSystemPageProps> = ({ initialSubTab 
                 type="text"
                 value={settings.platformName || ''}
                 onChange={(e) => setSettings({ ...settings, platformName: e.target.value })}
-                className="w-full px-3 py-2 bg-[#18181b] border border-[#2b2b31] rounded-md text-xs text-white focus:border-[#dc2626] focus:outline-none"
+                className="w-full px-3 py-2 bg-[#171f45] border border-[#2e3760] rounded-md text-xs text-white focus:border-[#8b5cff] focus:outline-none"
               />
             </div>
 
@@ -676,7 +676,7 @@ export const AdminSystemPage: React.FC<AdminSystemPageProps> = ({ initialSubTab 
                 <select
                   value={settings.defaultQuality || '4K ULTRA HD'}
                   onChange={(e) => setSettings({ ...settings, defaultQuality: e.target.value })}
-                  className="w-full px-3 py-2 bg-[#18181b] border border-[#2b2b31] rounded-md text-xs text-white focus:border-[#dc2626] focus:outline-none"
+                  className="w-full px-3 py-2 bg-[#171f45] border border-[#2e3760] rounded-md text-xs text-white focus:border-[#8b5cff] focus:outline-none"
                 >
                   <option value="4K ULTRA HD">4K ULTRA HD</option>
                   <option value="1080p Full HD">1080p Full HD</option>
@@ -690,7 +690,7 @@ export const AdminSystemPage: React.FC<AdminSystemPageProps> = ({ initialSubTab 
                   type="number"
                   value={settings.cdnCacheHours || 24}
                   onChange={(e) => setSettings({ ...settings, cdnCacheHours: parseInt(e.target.value) || 24 })}
-                  className="w-full px-3 py-2 bg-[#18181b] border border-[#2b2b31] rounded-md text-xs text-white focus:border-[#dc2626] focus:outline-none"
+                  className="w-full px-3 py-2 bg-[#171f45] border border-[#2e3760] rounded-md text-xs text-white focus:border-[#8b5cff] focus:outline-none"
                 />
               </div>
             </div>
@@ -701,7 +701,7 @@ export const AdminSystemPage: React.FC<AdminSystemPageProps> = ({ initialSubTab 
                   type="checkbox"
                   checked={settings.maintenanceMode || false}
                   onChange={(e) => setSettings({ ...settings, maintenanceMode: e.target.checked })}
-                  className="rounded border-[#2b2b31] bg-[#18181b] text-[#dc2626] focus:ring-0 cursor-pointer"
+                  className="rounded border-[#2e3760] bg-[#171f45] text-[#8b5cff] focus:ring-0 cursor-pointer"
                 />
                 <div>
                   <span className="text-xs font-semibold text-rose-400 block">Chế Độ Bảo Trì (Maintenance Mode)</span>
@@ -716,7 +716,7 @@ export const AdminSystemPage: React.FC<AdminSystemPageProps> = ({ initialSubTab 
                   type="checkbox"
                   checked={settings.allowGuestPreview || false}
                   onChange={(e) => setSettings({ ...settings, allowGuestPreview: e.target.checked })}
-                  className="rounded border-[#2b2b31] bg-[#18181b] text-[#dc2626] focus:ring-0 cursor-pointer"
+                  className="rounded border-[#2e3760] bg-[#171f45] text-[#8b5cff] focus:ring-0 cursor-pointer"
                 />
                 <div>
                   <span className="text-xs font-semibold text-white block">Cho Phép Khách Xem Thử (Guest Preview)</span>
@@ -727,11 +727,11 @@ export const AdminSystemPage: React.FC<AdminSystemPageProps> = ({ initialSubTab 
               </label>
             </div>
 
-            <div className="pt-4 border-t border-[#2b2b31]">
+            <div className="pt-4 border-t border-[#2e3760]">
               <button
                 type="submit"
                 disabled={isSavingSettings}
-                className="px-5 py-2.5 rounded-md bg-[#dc2626] hover:bg-[#b91c1c] text-xs font-semibold text-white flex items-center gap-2 cursor-pointer shadow-lg disabled:opacity-50"
+                className="px-5 py-2.5 rounded-md bg-[#8b5cff] hover:bg-[#7346dd] text-xs font-semibold text-white flex items-center gap-2 cursor-pointer shadow-lg disabled:opacity-50"
               >
                 <Save className="w-4 h-4" />
                 {isSavingSettings ? 'Đang Lưu...' : 'Lưu Thay Đổi Cấu Hình'}

@@ -30,17 +30,17 @@ export const AdminLoginPage: React.FC<AdminLoginPageProps> = ({ onBackToHome }) 
   const activeError = formError || (!dismissError ? error : null)
 
   return (
-    <div className="min-h-screen w-full bg-[#09090b] text-[#fafafa] flex flex-col justify-center items-center p-4 relative overflow-hidden select-none">
-      {/* Ambient Red & Gold Cinema Spotlight */}
-      <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[800px] h-[400px] bg-gradient-to-b from-[#dc2626]/15 via-transparent to-transparent blur-3xl pointer-events-none" />
-      <div className="absolute -bottom-20 -right-20 w-96 h-96 bg-[#d4af37]/5 rounded-full blur-3xl pointer-events-none" />
+    <div className="min-h-screen w-full bg-[#050817] text-[#fafafa] flex flex-col justify-center items-center p-4 relative overflow-hidden select-none">
+      {/* Ambient purple-blue cinema lighting */}
+      <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[800px] h-[400px] bg-gradient-to-b from-[#8b5cff]/15 via-transparent to-transparent blur-3xl pointer-events-none" />
+      <div className="absolute -bottom-20 -right-20 w-96 h-96 bg-[#c4a7ff]/5 rounded-full blur-3xl pointer-events-none" />
 
       {/* Back to Home / Cinema Button */}
       {onBackToHome && (
         <button
           type="button"
           onClick={onBackToHome}
-          className="absolute top-6 left-6 flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#18181b] border border-[#2b2b31] text-xs font-mono text-[#a1a1aa] hover:text-white hover:border-[#dc2626] transition-all cursor-pointer z-20"
+          className="absolute top-6 left-6 flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#171f45] border border-[#2e3760] text-xs font-mono text-[#a1a1aa] hover:text-white hover:border-[#8b5cff] transition-all cursor-pointer z-20"
         >
           <ArrowLeft className="w-3.5 h-3.5" />
           <span>VỀ RẠP CHIẾU (CINEMA)</span>
@@ -48,10 +48,10 @@ export const AdminLoginPage: React.FC<AdminLoginPageProps> = ({ onBackToHome }) 
       )}
 
       {/* Login Card */}
-      <div className="w-full max-w-md bg-[#111114] border border-[#2b2b31] rounded-xl p-8 shadow-[0_0_50px_rgba(0,0,0,0.8)] relative z-10 space-y-6">
+      <div className="w-full max-w-md bg-[#101735] border border-[#2e3760] rounded-xl p-8 shadow-[0_0_50px_rgba(0,0,0,0.8)] relative z-10 space-y-6">
         {/* Brand Header */}
         <div className="text-center space-y-2">
-          <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-[#dc2626] to-[#7f1d1d] flex items-center justify-center text-white mx-auto shadow-[0_0_25px_rgba(220,38,38,0.5)]">
+          <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-[#8b5cff] to-[#423084] flex items-center justify-center text-white mx-auto shadow-[0_0_25px_rgba(139,92,255,0.5)]">
             <Shield className="w-6 h-6 text-white" />
           </div>
           <h2 className="text-xl sm:text-2xl font-bold font-['Plus_Jakarta_Sans',sans-serif] text-white tracking-wide">
@@ -74,7 +74,7 @@ export const AdminLoginPage: React.FC<AdminLoginPageProps> = ({ onBackToHome }) 
         <form onSubmit={handleSubmit} className="space-y-4 text-xs font-mono">
           <div className="space-y-1.5">
             <label className="text-[#a1a1aa] font-semibold flex items-center gap-1.5">
-              <Mail className="w-3.5 h-3.5 text-[#dc2626]" />
+              <Mail className="w-3.5 h-3.5 text-[#8b5cff]" />
               <span>EMAIL QUẢN TRỊ VIÊN</span>
             </label>
             <input
@@ -82,7 +82,7 @@ export const AdminLoginPage: React.FC<AdminLoginPageProps> = ({ onBackToHome }) 
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               placeholder="admin@kietfolio.dev"
-              className="w-full px-3.5 py-2.5 rounded-lg bg-[#18181b] border border-[#2b2b31] text-white placeholder-[#71717a] outline-none focus:border-[#dc2626] transition-colors"
+              className="w-full px-3.5 py-2.5 rounded-lg bg-[#171f45] border border-[#2e3760] text-white placeholder-[#71717a] outline-none focus:border-[#8b5cff] transition-colors"
               required
             />
           </div>
@@ -90,7 +90,7 @@ export const AdminLoginPage: React.FC<AdminLoginPageProps> = ({ onBackToHome }) 
           <div className="space-y-1.5">
             <label className="text-[#a1a1aa] font-semibold flex items-center justify-between">
               <span className="flex items-center gap-1.5">
-                <Lock className="w-3.5 h-3.5 text-[#d4af37]" />
+                <Lock className="w-3.5 h-3.5 text-[#c4a7ff]" />
                 <span>MẬT KHẨU</span>
               </span>
             </label>
@@ -100,7 +100,7 @@ export const AdminLoginPage: React.FC<AdminLoginPageProps> = ({ onBackToHome }) 
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 placeholder="••••••••••••"
-                className="w-full px-3.5 py-2.5 pr-10 rounded-lg bg-[#18181b] border border-[#2b2b31] text-white placeholder-[#71717a] outline-none focus:border-[#dc2626] transition-colors"
+                className="w-full px-3.5 py-2.5 pr-10 rounded-lg bg-[#171f45] border border-[#2e3760] text-white placeholder-[#71717a] outline-none focus:border-[#8b5cff] transition-colors"
                 required
               />
               <button
@@ -116,7 +116,7 @@ export const AdminLoginPage: React.FC<AdminLoginPageProps> = ({ onBackToHome }) 
           <button
             type="submit"
             disabled={isLoading}
-            className="w-full mt-2 py-3 px-4 rounded-lg bg-gradient-to-r from-[#dc2626] to-[#7f1d1d] hover:opacity-95 text-white font-bold tracking-wider flex items-center justify-center gap-2 shadow-[0_0_20px_rgba(220,38,38,0.4)] transition-all cursor-pointer disabled:opacity-50"
+            className="w-full mt-2 py-3 px-4 rounded-lg bg-gradient-to-r from-[#8b5cff] to-[#423084] hover:opacity-95 text-white font-bold tracking-wider flex items-center justify-center gap-2 shadow-[0_0_20px_rgba(139,92,255,0.4)] transition-all cursor-pointer disabled:opacity-50"
           >
             {isLoading ? (
               <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" />

@@ -110,22 +110,22 @@ export const AdminSidebar: React.FC<AdminSidebarProps> = ({
 
   return (
     <aside
-      className={`fixed top-0 left-0 bottom-0 z-40 bg-[#111114] border-r border-[#2b2b31] flex flex-col transition-all duration-300 select-none ${
+      className={`fixed top-0 left-0 bottom-0 z-40 bg-[#101735] border-r border-[#2e3760] flex flex-col transition-all duration-300 select-none ${
         isCollapsed ? 'w-20' : 'w-72'
       }`}
     >
       {/* Brand Header */}
-      <div className="h-16 flex items-center justify-between px-4 border-b border-[#2b2b31] bg-[#09090b]">
+      <div className="h-16 flex items-center justify-between px-4 border-b border-[#2e3760] bg-[#050817]">
         {!isCollapsed && (
           <div className="flex items-center gap-2.5 overflow-hidden">
-            <div className="w-8 h-8 rounded-md bg-gradient-to-br from-[#dc2626] to-[#7f1d1d] flex items-center justify-center text-white font-bold shadow-[0_0_15px_rgba(220,38,38,0.5)]">
+            <div className="w-8 h-8 rounded-md bg-gradient-to-br from-[#8b5cff] to-[#423084] flex items-center justify-center text-white font-bold shadow-[0_0_15px_rgba(139,92,255,0.5)]">
               M
             </div>
             <div className="flex flex-col">
               <span className="font-bold text-sm text-[#fafafa] font-['Plus_Jakarta_Sans',sans-serif] tracking-wide">
                 MOVIE HUB ADMIN
               </span>
-              <span className="text-[10px] font-mono text-[#d4af37] uppercase tracking-wider font-semibold">
+              <span className="text-[10px] font-mono text-[#c4a7ff] uppercase tracking-wider font-semibold">
                 {role.replace('_', ' ')}
               </span>
             </div>
@@ -133,7 +133,7 @@ export const AdminSidebar: React.FC<AdminSidebarProps> = ({
         )}
 
         {isCollapsed && (
-          <div className="w-8 h-8 rounded-md bg-gradient-to-br from-[#dc2626] to-[#7f1d1d] flex items-center justify-center text-white font-bold mx-auto">
+          <div className="w-8 h-8 rounded-md bg-gradient-to-br from-[#8b5cff] to-[#423084] flex items-center justify-center text-white font-bold mx-auto">
             M
           </div>
         )}
@@ -141,7 +141,7 @@ export const AdminSidebar: React.FC<AdminSidebarProps> = ({
         <button
           type="button"
           onClick={() => setIsCollapsed(!isCollapsed)}
-          className="p-1.5 rounded-md hover:bg-[#202024] text-[#a1a1aa] hover:text-white transition-colors cursor-pointer"
+          className="p-1.5 rounded-md hover:bg-[#202954] text-[#a1a1aa] hover:text-white transition-colors cursor-pointer"
           title={isCollapsed ? 'Mở rộng menu' : 'Thu gọn menu'}
         >
           {isCollapsed ? <ChevronRight className="w-4 h-4" /> : <ChevronLeft className="w-4 h-4" />}
@@ -169,8 +169,8 @@ export const AdminSidebar: React.FC<AdminSidebarProps> = ({
                     onClick={() => setActiveTab(item.id)}
                     className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-md text-xs font-medium transition-all cursor-pointer text-left ${
                       isActive
-                        ? 'bg-[#dc2626] text-white font-semibold shadow-[0_0_20px_rgba(220,38,38,0.35)]'
-                        : 'text-[#a1a1aa] hover:text-[#fafafa] hover:bg-[#18181b]'
+                        ? 'bg-[#8b5cff] text-white font-semibold shadow-[0_0_20px_rgba(139,92,255,0.35)]'
+                        : 'text-[#a1a1aa] hover:text-[#fafafa] hover:bg-[#171f45]'
                     }`}
                     title={isCollapsed ? item.label : undefined}
                   >
@@ -185,7 +185,7 @@ export const AdminSidebar: React.FC<AdminSidebarProps> = ({
       </div>
 
       {/* Footer & Logout */}
-      <div className="p-3 border-t border-[#2b2b31] bg-[#09090b]">
+      <div className="p-3 border-t border-[#2e3760] bg-[#050817]">
         <button
           type="button"
           onClick={onLogout}

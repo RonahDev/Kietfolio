@@ -18,18 +18,18 @@ export const MetricCard: React.FC<MetricCardProps> = ({
   changePeriod = 'so với tháng trước',
   icon,
   sparklineData = [35, 45, 40, 60, 55, 75, 80],
-  accentColor = '#dc2626',
+  accentColor = '#8b5cff',
 }) => {
   const isPositive = changePercent >= 0
 
   return (
-    <div className="p-5 rounded-lg bg-[#18181b] border border-[#2b2b31] hover:border-[#3f3f46] transition-all shadow-lg flex flex-col justify-between group">
+    <div className="p-5 rounded-lg bg-[#171f45] border border-[#2e3760] hover:border-[#3f3f46] transition-all shadow-lg flex flex-col justify-between group">
       <div className="flex items-center justify-between">
         <span className="text-xs font-mono font-medium text-[#a1a1aa] uppercase tracking-wider">
           {title}
         </span>
         {icon && (
-          <div className="p-2 rounded-md bg-[#202024] border border-[#2b2b31] text-white">
+          <div className="p-2 rounded-md bg-[#202954] border border-[#2e3760] text-white">
             {icon}
           </div>
         )}

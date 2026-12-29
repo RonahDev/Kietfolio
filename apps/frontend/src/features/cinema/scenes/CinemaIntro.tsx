@@ -145,10 +145,10 @@ export const CinemaIntro: React.FC<CinemaIntroProps> = ({ onComplete, onProgress
         ref={centerBadgeRef}
         className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 pointer-events-none flex flex-col items-center gap-3 text-center transition-opacity duration-300 will-change-transform will-change-opacity"
       >
-        <div className="w-14 h-14 rounded-full border border-[#d4af70]/40 bg-black/60 backdrop-blur-md flex items-center justify-center text-[#d4af70] shadow-[0_0_25px_rgba(212,175,112,0.35)] animate-pulse">
+        <div className="w-14 h-14 rounded-full border border-[#c4a7ff]/40 bg-black/60 backdrop-blur-md flex items-center justify-center text-[#c4a7ff] shadow-[0_0_25px_rgba(196,167,255,0.35)] animate-pulse">
           <Film className="w-7 h-7" />
         </div>
-        <span className="text-[11px] font-mono tracking-[0.25em] text-[#d4af70] uppercase font-bold drop-shadow-md">
+        <span className="text-[11px] font-mono tracking-[0.25em] text-[#c4a7ff] uppercase font-bold drop-shadow-md">
           KIET STREAM // THEATER SYSTEM
         </span>
       </div>
@@ -158,7 +158,7 @@ export const CinemaIntro: React.FC<CinemaIntroProps> = ({ onComplete, onProgress
         <button
           type="button"
           onClick={handleSkip}
-          className="group flex items-center gap-2 px-4 py-2 rounded-full bg-[#11131a]/85 border border-[#a51d35]/50 text-xs font-mono font-bold text-[#f5f5f5] backdrop-blur-md hover:bg-[#a51d35] hover:border-[#d4af70] hover:text-white transition-all shadow-[0_0_20px_rgba(0,0,0,0.8)] cursor-pointer"
+          className="group flex items-center gap-2 px-4 py-2 rounded-full bg-[#101735]/85 border border-[#8b5cff]/50 text-xs font-mono font-bold text-[#f5f5f5] backdrop-blur-md hover:bg-[#8b5cff] hover:border-[#c4a7ff] hover:text-white transition-all shadow-[0_0_20px_rgba(0,0,0,0.8)] cursor-pointer"
           title="Bỏ qua màn mở rạp (Phím ESC)"
         >
           <span>BỎ QUA MÀN MỞ RẠP [ESC]</span>

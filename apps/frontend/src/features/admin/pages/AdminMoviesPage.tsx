@@ -192,7 +192,7 @@ export const AdminMoviesPage: React.FC = () => {
             type="button"
             disabled={isSyncing}
             onClick={handleTriggerSync}
-            className="flex items-center gap-2 px-3.5 py-2.5 rounded-lg bg-[#18181b] hover:bg-[#202024] border border-emerald-500/50 hover:border-emerald-500 text-emerald-400 font-mono text-xs font-bold transition-all cursor-pointer disabled:opacity-50 shadow-[0_0_15px_rgba(16,185,129,0.15)]"
+            className="flex items-center gap-2 px-3.5 py-2.5 rounded-lg bg-[#171f45] hover:bg-[#202954] border border-emerald-500/50 hover:border-emerald-500 text-emerald-400 font-mono text-xs font-bold transition-all cursor-pointer disabled:opacity-50 shadow-[0_0_15px_rgba(16,185,129,0.15)]"
             title="Kích hoạt tự động lấy phim mới từ KKPhim & TMDB ngay lập tức"
           >
             <RefreshCw className={`w-3.5 h-3.5 ${isSyncing ? 'animate-spin' : ''}`} />
@@ -202,7 +202,7 @@ export const AdminMoviesPage: React.FC = () => {
           <button
             type="button"
             onClick={handleOpenCreate}
-            className="flex items-center gap-2 px-4 py-2.5 rounded-lg bg-gradient-to-r from-[#dc2626] to-[#7f1d1d] hover:opacity-95 text-white font-mono text-xs font-bold shadow-[0_0_20px_rgba(220,38,38,0.4)] transition-all cursor-pointer self-start sm:self-auto"
+            className="flex items-center gap-2 px-4 py-2.5 rounded-lg bg-gradient-to-r from-[#8b5cff] to-[#423084] hover:opacity-95 text-white font-mono text-xs font-bold shadow-[0_0_20px_rgba(139,92,255,0.4)] transition-all cursor-pointer self-start sm:self-auto"
           >
             <Plus className="w-4 h-4" />
             <span>THÊM PHIM MỚI</span>
@@ -225,10 +225,10 @@ export const AdminMoviesPage: React.FC = () => {
       )}
 
       {/* Filter Toolbar */}
-      <div className="p-4 rounded-lg bg-[#18181b] border border-[#2b2b31] flex flex-wrap items-center justify-between gap-3 text-xs font-mono">
+      <div className="p-4 rounded-lg bg-[#171f45] border border-[#2e3760] flex flex-wrap items-center justify-between gap-3 text-xs font-mono">
         <div className="flex flex-wrap items-center gap-2.5 flex-1 min-w-[280px]">
           {/* Search Input */}
-          <div className="flex items-center gap-2 px-3 py-1.5 rounded-md bg-[#111114] border border-[#2b2b31] text-white w-full sm:w-64">
+          <div className="flex items-center gap-2 px-3 py-1.5 rounded-md bg-[#101735] border border-[#2e3760] text-white w-full sm:w-64">
             <Search className="w-3.5 h-3.5 text-[#71717a]" />
             <input
               type="text"
@@ -249,7 +249,7 @@ export const AdminMoviesPage: React.FC = () => {
               setTypeFilter(e.target.value)
               setPage(1)
             }}
-            className="px-3 py-1.5 rounded-md bg-[#111114] border border-[#2b2b31] text-[#fafafa] outline-none cursor-pointer"
+            className="px-3 py-1.5 rounded-md bg-[#101735] border border-[#2e3760] text-[#fafafa] outline-none cursor-pointer"
           >
             <option value="all">Tất cả định dạng</option>
             <option value="movie">Phim Lẻ (Movie)</option>
@@ -263,7 +263,7 @@ export const AdminMoviesPage: React.FC = () => {
               setStatusFilter(e.target.value)
               setPage(1)
             }}
-            className="px-3 py-1.5 rounded-md bg-[#111114] border border-[#2b2b31] text-[#fafafa] outline-none cursor-pointer"
+            className="px-3 py-1.5 rounded-md bg-[#101735] border border-[#2e3760] text-[#fafafa] outline-none cursor-pointer"
           >
             <option value="all">Tất cả trạng thái</option>
             <option value="published">Đã Xuất Bản</option>
@@ -280,8 +280,8 @@ export const AdminMoviesPage: React.FC = () => {
             }}
             className={`px-3 py-1.5 rounded-md border text-xs font-bold transition-all cursor-pointer ${
               theatricalFilter
-                ? 'bg-[#d4af37] text-black border-[#d4af37]'
-                : 'bg-[#111114] text-[#a1a1aa] border-[#2b2b31] hover:text-white'
+                ? 'bg-[#c4a7ff] text-black border-[#c4a7ff]'
+                : 'bg-[#101735] text-[#a1a1aa] border-[#2e3760] hover:text-white'
             }`}
           >
             ⭐ Chiếu Rạp VN
@@ -311,17 +311,17 @@ export const AdminMoviesPage: React.FC = () => {
       </div>
 
       {/* Movies Table */}
-      <div className="rounded-lg bg-[#18181b] border border-[#2b2b31] overflow-hidden shadow-xl">
+      <div className="rounded-lg bg-[#171f45] border border-[#2e3760] overflow-hidden shadow-xl">
         <div className="overflow-x-auto">
           <table className="w-full text-left text-xs font-mono">
-            <thead className="bg-[#111114] text-[#71717a] uppercase text-[10px] border-b border-[#2b2b31]">
+            <thead className="bg-[#101735] text-[#71717a] uppercase text-[10px] border-b border-[#2e3760]">
               <tr>
                 <th className="py-3 px-3 w-8 text-center">
                   <input
                     type="checkbox"
                     checked={selectedMovieIds.length === movies.length && movies.length > 0}
                     onChange={handleToggleSelectAll}
-                    className="accent-[#dc2626] cursor-pointer"
+                    className="accent-[#8b5cff] cursor-pointer"
                   />
                 </th>
                 <th className="py-3 px-3">Poster</th>
@@ -334,7 +334,7 @@ export const AdminMoviesPage: React.FC = () => {
                 <th className="py-3 px-3 text-right">Thao Tác</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-[#202024] text-[#fafafa]">
+            <tbody className="divide-y divide-[#202954] text-[#fafafa]">
               {isLoading ? (
                 <tr>
                   <td colSpan={9} className="py-12 text-center text-[#71717a]">
@@ -349,7 +349,7 @@ export const AdminMoviesPage: React.FC = () => {
                 </tr>
               ) : (
                 movies.map((m) => (
-                  <tr key={m.id} className="hover:bg-[#202024]/60 transition-colors">
+                  <tr key={m.id} className="hover:bg-[#202954]/60 transition-colors">
                     <td className="py-3 px-3 text-center">
                       <input
                         type="checkbox"
@@ -359,7 +359,7 @@ export const AdminMoviesPage: React.FC = () => {
                             prev.includes(m.id) ? prev.filter((id) => id !== m.id) : [...prev, m.id]
                           )
                         }}
-                        className="accent-[#dc2626] cursor-pointer"
+                        className="accent-[#8b5cff] cursor-pointer"
                       />
                     </td>
                     <td className="py-3 px-3">
@@ -367,7 +367,7 @@ export const AdminMoviesPage: React.FC = () => {
                         src={m.posterUrl}
                         alt={m.titleVi}
                         referrerPolicy="no-referrer"
-                        className="w-10 h-14 object-cover rounded-sm border border-[#2b2b31]"
+                        className="w-10 h-14 object-cover rounded-sm border border-[#2e3760]"
                       />
                     </td>
                     <td className="py-3 px-3 max-w-xs">
@@ -376,7 +376,7 @@ export const AdminMoviesPage: React.FC = () => {
                       </div>
                       <div className="text-[11px] text-[#a1a1aa] truncate">{m.titleOrigin || m.slug}</div>
                       {m.isTheatrical && (
-                        <span className="inline-block mt-1 text-[9px] font-bold px-1.5 py-0.5 rounded-xs bg-[#d4af37]/20 text-[#d4af37] border border-[#d4af37]/40">
+                        <span className="inline-block mt-1 text-[9px] font-bold px-1.5 py-0.5 rounded-xs bg-[#c4a7ff]/20 text-[#c4a7ff] border border-[#c4a7ff]/40">
                           CHIẾU RẠP VN
                         </span>
                       )}
@@ -385,8 +385,8 @@ export const AdminMoviesPage: React.FC = () => {
                       {m.type === 'tv_series' ? 'TV Series' : 'Phim Lẻ'}
                     </td>
                     <td className="py-3 px-3 text-[#fafafa]">{m.releaseYear}</td>
-                    <td className="py-3 px-3 text-[#d4af37] font-bold flex items-center gap-1 mt-4">
-                      <Star className="w-3 h-3 fill-[#d4af37]" />
+                    <td className="py-3 px-3 text-[#c4a7ff] font-bold flex items-center gap-1 mt-4">
+                      <Star className="w-3 h-3 fill-[#c4a7ff]" />
                       <span>{m.rating}</span>
                     </td>
                     <td className="py-3 px-3 text-[#a1a1aa]">{m.viewCount.toLocaleString()}</td>
@@ -408,7 +408,7 @@ export const AdminMoviesPage: React.FC = () => {
                         <button
                           type="button"
                           onClick={() => handleOpenEdit(m)}
-                          className="p-1.5 rounded hover:bg-[#202024] text-[#a1a1aa] hover:text-[#00d2ff] transition-colors cursor-pointer"
+                          className="p-1.5 rounded hover:bg-[#202954] text-[#a1a1aa] hover:text-[#38bdf8] transition-colors cursor-pointer"
                           title="Sửa thông tin phim"
                         >
                           <Edit className="w-3.5 h-3.5" />
@@ -431,14 +431,14 @@ export const AdminMoviesPage: React.FC = () => {
         </div>
 
         {/* Table Footer with Pagination */}
-        <div className="p-3 bg-[#111114] border-t border-[#2b2b31] flex items-center justify-between text-xs font-mono text-[#a1a1aa]">
+        <div className="p-3 bg-[#101735] border-t border-[#2e3760] flex items-center justify-between text-xs font-mono text-[#a1a1aa]">
           <span>Tổng số: {totalCount} phim</span>
           <div className="flex items-center gap-2">
             <button
               type="button"
               disabled={page <= 1}
               onClick={() => setPage((p) => p - 1)}
-              className="px-2.5 py-1 rounded bg-[#18181b] border border-[#2b2b31] disabled:opacity-40 cursor-pointer"
+              className="px-2.5 py-1 rounded bg-[#171f45] border border-[#2e3760] disabled:opacity-40 cursor-pointer"
             >
               Trước
             </button>
@@ -447,7 +447,7 @@ export const AdminMoviesPage: React.FC = () => {
               type="button"
               disabled={movies.length < 12}
               onClick={() => setPage((p) => p + 1)}
-              className="px-2.5 py-1 rounded bg-[#18181b] border border-[#2b2b31] disabled:opacity-40 cursor-pointer"
+              className="px-2.5 py-1 rounded bg-[#171f45] border border-[#2e3760] disabled:opacity-40 cursor-pointer"
             >
               Sau
             </button>
@@ -458,15 +458,15 @@ export const AdminMoviesPage: React.FC = () => {
       {/* Modal Add / Edit Movie */}
       {isModalOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm">
-          <div className="w-full max-w-3xl max-h-[90vh] bg-[#111114] border border-[#2b2b31] rounded-xl shadow-2xl flex flex-col overflow-hidden">
-            <div className="p-4 border-b border-[#2b2b31] flex items-center justify-between">
+          <div className="w-full max-w-3xl max-h-[90vh] bg-[#101735] border border-[#2e3760] rounded-xl shadow-2xl flex flex-col overflow-hidden">
+            <div className="p-4 border-b border-[#2e3760] flex items-center justify-between">
               <h4 className="font-bold text-white font-['Plus_Jakarta_Sans',sans-serif] text-base">
                 {editingMovie ? 'Chỉnh Sửa Phim: ' + editingMovie.titleVi : 'Thêm Phim Điện Ảnh Mới'}
               </h4>
               <button
                 type="button"
                 onClick={() => setIsModalOpen(false)}
-                className="p-1.5 rounded hover:bg-[#202024] text-[#a1a1aa] hover:text-white"
+                className="p-1.5 rounded hover:bg-[#202954] text-[#a1a1aa] hover:text-white"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -481,7 +481,7 @@ export const AdminMoviesPage: React.FC = () => {
                     required
                     value={formData.titleVi}
                     onChange={(e) => setFormData({ ...formData, titleVi: e.target.value })}
-                    className="w-full px-3 py-2 rounded bg-[#18181b] border border-[#2b2b31] text-white outline-none focus:border-[#dc2626]"
+                    className="w-full px-3 py-2 rounded bg-[#171f45] border border-[#2e3760] text-white outline-none focus:border-[#8b5cff]"
                   />
                 </div>
 
@@ -491,7 +491,7 @@ export const AdminMoviesPage: React.FC = () => {
                     type="text"
                     value={formData.titleOrigin}
                     onChange={(e) => setFormData({ ...formData, titleOrigin: e.target.value })}
-                    className="w-full px-3 py-2 rounded bg-[#18181b] border border-[#2b2b31] text-white outline-none focus:border-[#dc2626]"
+                    className="w-full px-3 py-2 rounded bg-[#171f45] border border-[#2e3760] text-white outline-none focus:border-[#8b5cff]"
                   />
                 </div>
 
@@ -503,7 +503,7 @@ export const AdminMoviesPage: React.FC = () => {
                     value={formData.slug}
                     onChange={(e) => setFormData({ ...formData, slug: e.target.value })}
                     placeholder="oppenheimer-2023"
-                    className="w-full px-3 py-2 rounded bg-[#18181b] border border-[#2b2b31] text-white outline-none focus:border-[#dc2626]"
+                    className="w-full px-3 py-2 rounded bg-[#171f45] border border-[#2e3760] text-white outline-none focus:border-[#8b5cff]"
                   />
                 </div>
 
@@ -512,7 +512,7 @@ export const AdminMoviesPage: React.FC = () => {
                   <select
                     value={formData.type}
                     onChange={(e) => setFormData({ ...formData, type: e.target.value as any })}
-                    className="w-full px-3 py-2 rounded bg-[#18181b] border border-[#2b2b31] text-white outline-none"
+                    className="w-full px-3 py-2 rounded bg-[#171f45] border border-[#2e3760] text-white outline-none"
                   >
                     <option value="movie">Phim Lẻ (Movie)</option>
                     <option value="tv_series">TV Series (Phim Bộ)</option>
@@ -526,7 +526,7 @@ export const AdminMoviesPage: React.FC = () => {
                     required
                     value={formData.posterUrl}
                     onChange={(e) => setFormData({ ...formData, posterUrl: e.target.value })}
-                    className="w-full px-3 py-2 rounded bg-[#18181b] border border-[#2b2b31] text-white outline-none focus:border-[#dc2626]"
+                    className="w-full px-3 py-2 rounded bg-[#171f45] border border-[#2e3760] text-white outline-none focus:border-[#8b5cff]"
                   />
                 </div>
 
@@ -537,7 +537,7 @@ export const AdminMoviesPage: React.FC = () => {
                     required
                     value={formData.backdropUrl}
                     onChange={(e) => setFormData({ ...formData, backdropUrl: e.target.value })}
-                    className="w-full px-3 py-2 rounded bg-[#18181b] border border-[#2b2b31] text-white outline-none focus:border-[#dc2626]"
+                    className="w-full px-3 py-2 rounded bg-[#171f45] border border-[#2e3760] text-white outline-none focus:border-[#8b5cff]"
                   />
                 </div>
 
@@ -548,7 +548,7 @@ export const AdminMoviesPage: React.FC = () => {
                     value={formData.videoStreamUrl}
                     onChange={(e) => setFormData({ ...formData, videoStreamUrl: e.target.value })}
                     placeholder="https://.../index.m3u8"
-                    className="w-full px-3 py-2 rounded bg-[#18181b] border border-[#2b2b31] text-white outline-none focus:border-[#dc2626]"
+                    className="w-full px-3 py-2 rounded bg-[#171f45] border border-[#2e3760] text-white outline-none focus:border-[#8b5cff]"
                   />
                 </div>
 
@@ -559,7 +559,7 @@ export const AdminMoviesPage: React.FC = () => {
                     value={formData.trailerUrl}
                     onChange={(e) => setFormData({ ...formData, trailerUrl: e.target.value })}
                     placeholder="https://www.youtube.com/watch?v=..."
-                    className="w-full px-3 py-2 rounded bg-[#18181b] border border-[#2b2b31] text-white outline-none focus:border-[#dc2626]"
+                    className="w-full px-3 py-2 rounded bg-[#171f45] border border-[#2e3760] text-white outline-none focus:border-[#8b5cff]"
                   />
                 </div>
 
@@ -569,7 +569,7 @@ export const AdminMoviesPage: React.FC = () => {
                     type="number"
                     value={formData.releaseYear}
                     onChange={(e) => setFormData({ ...formData, releaseYear: Number(e.target.value) })}
-                    className="w-full px-3 py-2 rounded bg-[#18181b] border border-[#2b2b31] text-white outline-none"
+                    className="w-full px-3 py-2 rounded bg-[#171f45] border border-[#2e3760] text-white outline-none"
                   />
                 </div>
 
@@ -580,7 +580,7 @@ export const AdminMoviesPage: React.FC = () => {
                     step="0.1"
                     value={formData.rating}
                     onChange={(e) => setFormData({ ...formData, rating: Number(e.target.value) })}
-                    className="w-full px-3 py-2 rounded bg-[#18181b] border border-[#2b2b31] text-white outline-none"
+                    className="w-full px-3 py-2 rounded bg-[#171f45] border border-[#2e3760] text-white outline-none"
                   />
                 </div>
               </div>
@@ -591,9 +591,9 @@ export const AdminMoviesPage: React.FC = () => {
                     type="checkbox"
                     checked={formData.isTheatrical}
                     onChange={(e) => setFormData({ ...formData, isTheatrical: e.target.checked })}
-                    className="accent-[#d4af37]"
+                    className="accent-[#c4a7ff]"
                   />
-                  <span className="text-[#d4af37] font-bold">Phim Chiếu Rạp Việt Nam</span>
+                  <span className="text-[#c4a7ff] font-bold">Phim Chiếu Rạp Việt Nam</span>
                 </label>
 
                 <div className="flex items-center gap-2">
@@ -601,7 +601,7 @@ export const AdminMoviesPage: React.FC = () => {
                   <select
                     value={formData.status}
                     onChange={(e) => setFormData({ ...formData, status: e.target.value as any })}
-                    className="px-2 py-1 rounded bg-[#18181b] border border-[#2b2b31] text-white"
+                    className="px-2 py-1 rounded bg-[#171f45] border border-[#2e3760] text-white"
                   >
                     <option value="published">Xuất Bản (Published)</option>
                     <option value="draft">Bản Nháp (Draft)</option>
@@ -616,21 +616,21 @@ export const AdminMoviesPage: React.FC = () => {
                   rows={3}
                   value={formData.synopsis}
                   onChange={(e) => setFormData({ ...formData, synopsis: e.target.value })}
-                  className="w-full px-3 py-2 rounded bg-[#18181b] border border-[#2b2b31] text-white outline-none focus:border-[#dc2626]"
+                  className="w-full px-3 py-2 rounded bg-[#171f45] border border-[#2e3760] text-white outline-none focus:border-[#8b5cff]"
                 />
               </div>
 
-              <div className="pt-4 border-t border-[#2b2b31] flex justify-end gap-3">
+              <div className="pt-4 border-t border-[#2e3760] flex justify-end gap-3">
                 <button
                   type="button"
                   onClick={() => setIsModalOpen(false)}
-                  className="px-4 py-2 rounded bg-[#18181b] border border-[#2b2b31] text-[#a1a1aa] hover:text-white"
+                  className="px-4 py-2 rounded bg-[#171f45] border border-[#2e3760] text-[#a1a1aa] hover:text-white"
                 >
                   Hủy Bỏ
                 </button>
                 <button
                   type="submit"
-                  className="px-5 py-2 rounded bg-[#dc2626] hover:bg-[#b91c1c] text-white font-bold"
+                  className="px-5 py-2 rounded bg-[#8b5cff] hover:bg-[#7346dd] text-white font-bold"
                 >
                   {editingMovie ? 'CẬP NHẬT PHIM' : 'LƯU PHIM MỚI'}
                 </button>

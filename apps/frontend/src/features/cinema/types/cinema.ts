@@ -73,7 +73,15 @@ export interface CinemaGenreGroup {
   genres: CinemaGenre[]
 }
 
-export type CinemaViewTab = 'all' | 'movies' | 'series' | 'theatrical' | 'trending' | 'watchlist'
+export type CinemaViewTab =
+  | 'all'
+  | 'explore'
+  | 'movies'
+  | 'series'
+  | 'theatrical'
+  | 'trending'
+  | 'top-rated'
+  | 'watchlist'
 
 export interface CinemaPlayerState {
   isPlaying: boolean

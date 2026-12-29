@@ -58,7 +58,7 @@ export const AdminAnalyticsPage: React.FC = () => {
   if (isLoading) {
     return (
       <div className="p-16 text-center text-xs text-[#71717a] font-mono">
-        <div className="w-8 h-8 rounded-full border-2 border-[#dc2626] border-t-transparent animate-spin mx-auto mb-3" />
+        <div className="w-8 h-8 rounded-full border-2 border-[#8b5cff] border-t-transparent animate-spin mx-auto mb-3" />
         Đang tổng hợp dữ liệu lưu lượng và doanh thu...
       </div>
     )
@@ -78,7 +78,7 @@ export const AdminAnalyticsPage: React.FC = () => {
         </div>
 
         <div className="flex items-center gap-2 text-xs font-mono">
-          <div className="flex items-center p-1 rounded-lg bg-[#18181b] border border-[#2b2b31]">
+          <div className="flex items-center p-1 rounded-lg bg-[#171f45] border border-[#2e3760]">
             {(['7d', '30d', '90d'] as const).map((r) => (
               <button
                 key={r}
@@ -86,7 +86,7 @@ export const AdminAnalyticsPage: React.FC = () => {
                 onClick={() => setRange(r)}
                 className={`px-3 py-1.5 rounded-md font-bold uppercase transition-all cursor-pointer ${
                   range === r
-                    ? 'bg-[#dc2626] text-white shadow-xs'
+                    ? 'bg-[#8b5cff] text-white shadow-xs'
                     : 'text-[#a1a1aa] hover:text-white'
                 }`}
               >
@@ -98,7 +98,7 @@ export const AdminAnalyticsPage: React.FC = () => {
           <button
             type="button"
             onClick={() => handleExportCSV('revenue')}
-            className="flex items-center gap-1.5 px-3 py-2 rounded-lg bg-[#18181b] hover:bg-[#202024] border border-[#d4af37]/50 text-[#d4af37] font-bold cursor-pointer transition-colors"
+            className="flex items-center gap-1.5 px-3 py-2 rounded-lg bg-[#171f45] hover:bg-[#202954] border border-[#c4a7ff]/50 text-[#c4a7ff] font-bold cursor-pointer transition-colors"
           >
             <FileSpreadsheet className="w-3.5 h-3.5" />
             <span>XUẤT BÁO CÁO (CSV)</span>
@@ -107,12 +107,12 @@ export const AdminAnalyticsPage: React.FC = () => {
       </div>
 
       {/* Primary Traffic Timeline */}
-      <div className="p-5 rounded-lg bg-[#18181b] border border-[#2b2b31] space-y-4">
+      <div className="p-5 rounded-lg bg-[#171f45] border border-[#2e3760] space-y-4">
         <div className="flex items-center justify-between">
           <h4 className="font-bold text-white font-['Plus_Jakarta_Sans',sans-serif] text-base">
             Biểu Đồ Lưu Lượng Truy Cập Thực Tế Theo Thời Gian
           </h4>
-          <span className="text-xs font-mono text-[#00d2ff]">Lượt xem & Khách truy cập duy nhất</span>
+          <span className="text-xs font-mono text-[#38bdf8]">Lượt xem & Khách truy cập duy nhất</span>
         </div>
 
         <div className="h-72 w-full">
@@ -120,21 +120,21 @@ export const AdminAnalyticsPage: React.FC = () => {
             <AreaChart data={trafficData?.timeline || []}>
               <defs>
                 <linearGradient id="anViews" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="5%" stopColor="#dc2626" stopOpacity={0.4} />
-                  <stop offset="95%" stopColor="#dc2626" stopOpacity={0} />
+                  <stop offset="5%" stopColor="#8b5cff" stopOpacity={0.4} />
+                  <stop offset="95%" stopColor="#8b5cff" stopOpacity={0} />
                 </linearGradient>
                 <linearGradient id="anVisits" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="5%" stopColor="#00d2ff" stopOpacity={0.4} />
-                  <stop offset="95%" stopColor="#00d2ff" stopOpacity={0} />
+                  <stop offset="5%" stopColor="#38bdf8" stopOpacity={0.4} />
+                  <stop offset="95%" stopColor="#38bdf8" stopOpacity={0} />
                 </linearGradient>
               </defs>
-              <CartesianGrid strokeDasharray="3 3" stroke="#2b2b31" />
+              <CartesianGrid strokeDasharray="3 3" stroke="#2e3760" />
               <XAxis dataKey="date" stroke="#71717a" fontSize={10} />
               <YAxis stroke="#71717a" fontSize={10} />
               <Tooltip
                 contentStyle={{
-                  backgroundColor: '#111114',
-                  border: '1px solid #2b2b31',
+                  backgroundColor: '#101735',
+                  border: '1px solid #2e3760',
                   borderRadius: '8px',
                   fontSize: '11px',
                   fontFamily: 'monospace',
@@ -144,7 +144,7 @@ export const AdminAnalyticsPage: React.FC = () => {
                 type="monotone"
                 dataKey="pageViews"
                 name="Lượt Xem Trang"
-                stroke="#dc2626"
+                stroke="#8b5cff"
                 fill="url(#anViews)"
                 strokeWidth={2}
               />
@@ -152,7 +152,7 @@ export const AdminAnalyticsPage: React.FC = () => {
                 type="monotone"
                 dataKey="uniqueVisitors"
                 name="Khách Duy Nhất (UV)"
-                stroke="#00d2ff"
+                stroke="#38bdf8"
                 fill="url(#anVisits)"
                 strokeWidth={2}
               />
@@ -163,30 +163,30 @@ export const AdminAnalyticsPage: React.FC = () => {
 
       {/* Revenue Summary & Payment Methods */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        <div className="p-5 rounded-lg bg-[#18181b] border border-[#2b2b31] space-y-4">
+        <div className="p-5 rounded-lg bg-[#171f45] border border-[#2e3760] space-y-4">
           <h4 className="font-bold text-white font-['Plus_Jakarta_Sans',sans-serif] text-base flex items-center gap-2">
-            <DollarSign className="w-4 h-4 text-[#d4af37]" />
+            <DollarSign className="w-4 h-4 text-[#c4a7ff]" />
             <span>Tổng Hợp Tài Chính</span>
           </h4>
 
           <div className="space-y-3 text-xs font-mono">
-            <div className="p-3 rounded-md bg-[#111114] border border-[#2b2b31] flex justify-between items-center">
+            <div className="p-3 rounded-md bg-[#101735] border border-[#2e3760] flex justify-between items-center">
               <span className="text-[#a1a1aa]">Tổng Doanh Thu Gộp:</span>
               <span className="text-base font-bold text-white">
                 ₫{(revenueData?.summary?.grossRevenue || 45200000).toLocaleString()}
               </span>
             </div>
 
-            <div className="p-3 rounded-md bg-[#111114] border border-[#2b2b31] flex justify-between items-center">
+            <div className="p-3 rounded-md bg-[#101735] border border-[#2e3760] flex justify-between items-center">
               <span className="text-[#a1a1aa]">Doanh Thu Thực Nhận (Net):</span>
               <span className="text-base font-bold text-emerald-400">
                 ₫{Math.round(revenueData?.summary?.netRevenue || 44522000).toLocaleString()}
               </span>
             </div>
 
-            <div className="p-3 rounded-md bg-[#111114] border border-[#2b2b31] flex justify-between items-center">
+            <div className="p-3 rounded-md bg-[#101735] border border-[#2e3760] flex justify-between items-center">
               <span className="text-[#a1a1aa]">Giao Dịch Thành Công:</span>
-              <span className="text-base font-bold text-[#d4af37]">
+              <span className="text-base font-bold text-[#c4a7ff]">
                 {revenueData?.summary?.completedTransactionsCount || 128} lệnh
               </span>
             </div>
@@ -194,7 +194,7 @@ export const AdminAnalyticsPage: React.FC = () => {
         </div>
 
         {/* Payment Channels Breakdown */}
-        <div className="lg:col-span-2 p-5 rounded-lg bg-[#18181b] border border-[#2b2b31] space-y-4">
+        <div className="lg:col-span-2 p-5 rounded-lg bg-[#171f45] border border-[#2e3760] space-y-4">
           <h4 className="font-bold text-white font-['Plus_Jakarta_Sans',sans-serif] text-base">
             Tỷ Trọng Cổng Thanh Toán Đã Đối Soát
           </h4>
@@ -204,13 +204,13 @@ export const AdminAnalyticsPage: React.FC = () => {
               <div key={idx} className="space-y-1">
                 <div className="flex justify-between text-[#fafafa]">
                   <span className="font-bold">{m.method}</span>
-                  <span className="text-[#d4af37]">
+                  <span className="text-[#c4a7ff]">
                     ₫{m.amount.toLocaleString()} ({m.percentage}%)
                   </span>
                 </div>
-                <div className="h-2 w-full rounded-full bg-[#111114] overflow-hidden">
+                <div className="h-2 w-full rounded-full bg-[#101735] overflow-hidden">
                   <div
-                    className="h-full rounded-full bg-gradient-to-r from-[#dc2626] to-[#d4af37]"
+                    className="h-full rounded-full bg-gradient-to-r from-[#8b5cff] to-[#c4a7ff]"
                     style={{ width: `${m.percentage}%` }}
                   />
                 </div>

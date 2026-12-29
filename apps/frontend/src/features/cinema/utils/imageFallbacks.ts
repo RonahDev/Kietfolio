@@ -93,26 +93,26 @@ export function generateSvgPoster(title = 'KIETFLIX CINEMA', year = 2024, rating
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="600" height="900" viewBox="0 0 600 900" fill="none">
     <defs>
       <linearGradient id="bgGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-        <stop offset="0%" stop-color="#181b24"/>
+        <stop offset="0%" stop-color="#171f45"/>
         <stop offset="50%" stop-color="#10121a"/>
-        <stop offset="100%" stop-color="#08090d"/>
+        <stop offset="100%" stop-color="#050817"/>
       </linearGradient>
       <linearGradient id="goldGrad" x1="0%" y1="0%" x2="100%" y2="100%">
         <stop offset="0%" stop-color="#f5d061"/>
-        <stop offset="100%" stop-color="#d4af70"/>
+        <stop offset="100%" stop-color="#c4a7ff"/>
       </linearGradient>
       <radialGradient id="centerGlow" cx="50%" cy="40%" r="55%">
-        <stop offset="0%" stop-color="#a51d35" stop-opacity="0.45"/>
-        <stop offset="100%" stop-color="#a51d35" stop-opacity="0"/>
+        <stop offset="0%" stop-color="#8b5cff" stop-opacity="0.45"/>
+        <stop offset="100%" stop-color="#8b5cff" stop-opacity="0"/>
       </radialGradient>
     </defs>
     <rect width="600" height="900" fill="url(#bgGrad)"/>
     <rect width="600" height="900" fill="url(#centerGlow)"/>
-    <rect x="24" y="24" width="552" height="852" rx="12" stroke="#a51d35" stroke-width="2" stroke-opacity="0.4"/>
-    <circle cx="300" cy="380" r="85" fill="#11131a" stroke="url(#goldGrad)" stroke-width="3"/>
+    <rect x="24" y="24" width="552" height="852" rx="12" stroke="#8b5cff" stroke-width="2" stroke-opacity="0.4"/>
+    <circle cx="300" cy="380" r="85" fill="#101735" stroke="url(#goldGrad)" stroke-width="3"/>
     <path d="M280 340L340 380L280 420V340Z" fill="url(#goldGrad)"/>
     <text x="300" y="520" text-anchor="middle" fill="#ffffff" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="28" font-weight="900" letter-spacing="1">${safeTitle.slice(0, 30)}</text>
-    <text x="300" y="565" text-anchor="middle" fill="#d4af70" font-family="monospace" font-size="16" font-weight="bold" letter-spacing="2">CHIẾU RẠP PREMIERE • ${year}</text>
+    <text x="300" y="565" text-anchor="middle" fill="#c4a7ff" font-family="monospace" font-size="16" font-weight="bold" letter-spacing="2">CHIẾU RẠP PREMIERE • ${year}</text>
     <text x="300" y="605" text-anchor="middle" fill="#4ade80" font-family="monospace" font-size="14" font-weight="bold">★ ĐÁNH GIÁ: ${rating}/10</text>
     <text x="300" y="650" text-anchor="middle" fill="#71717a" font-family="-apple-system, sans-serif" font-size="12">KIETFLIX ULTRA CINEMA ARCHIVE</text>
   </svg>`
@@ -127,25 +127,25 @@ export function generateSvgBackdrop(title = 'KIETFLIX CINEMA', subtitle = '4K PR
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="1920" height="1080" viewBox="0 0 1920 1080" fill="none">
     <defs>
       <linearGradient id="backGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-        <stop offset="0%" stop-color="#181b24"/>
+        <stop offset="0%" stop-color="#171f45"/>
         <stop offset="40%" stop-color="#0e1017"/>
         <stop offset="100%" stop-color="#06070a"/>
       </linearGradient>
       <radialGradient id="centerAura" cx="50%" cy="50%" r="55%">
-        <stop offset="0%" stop-color="#a51d35" stop-opacity="0.45"/>
-        <stop offset="100%" stop-color="#a51d35" stop-opacity="0"/>
+        <stop offset="0%" stop-color="#8b5cff" stop-opacity="0.45"/>
+        <stop offset="100%" stop-color="#8b5cff" stop-opacity="0"/>
       </radialGradient>
       <linearGradient id="goldBack" x1="0%" y1="0%" x2="100%" y2="100%">
         <stop offset="0%" stop-color="#f5d061"/>
-        <stop offset="100%" stop-color="#d4af70"/>
+        <stop offset="100%" stop-color="#c4a7ff"/>
       </linearGradient>
     </defs>
     <rect width="1920" height="1080" fill="url(#backGrad)"/>
     <rect width="1920" height="1080" fill="url(#centerAura)"/>
-    <circle cx="960" cy="480" r="130" fill="#11131a" stroke="url(#goldBack)" stroke-width="4"/>
+    <circle cx="960" cy="480" r="130" fill="#101735" stroke="url(#goldBack)" stroke-width="4"/>
     <path d="M930 420L1020 480L930 540V420Z" fill="url(#goldBack)"/>
     <text x="960" y="700" text-anchor="middle" fill="#ffffff" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="46" font-weight="900" letter-spacing="3">${safeTitle.slice(0, 45)}</text>
-    <text x="960" y="760" text-anchor="middle" fill="#d4af70" font-family="monospace" font-size="22" font-weight="bold" letter-spacing="3">${subtitle}</text>
+    <text x="960" y="760" text-anchor="middle" fill="#c4a7ff" font-family="monospace" font-size="22" font-weight="bold" letter-spacing="3">${subtitle}</text>
   </svg>`
   return `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`
 }

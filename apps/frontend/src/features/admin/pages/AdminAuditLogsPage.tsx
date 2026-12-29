@@ -54,10 +54,10 @@ export const AdminAuditLogsPage: React.FC = () => {
   return (
     <div className="space-y-6">
       {/* Top Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-[#2b2b31] pb-5">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-[#2e3760] pb-5">
         <div>
           <h1 className="text-xl font-bold text-[#fafafa] flex items-center gap-2.5">
-            <History className="w-5 h-5 text-[#dc2626]" />
+            <History className="w-5 h-5 text-[#8b5cff]" />
             Nhật Ký Kiểm Toán (Immutable Audit Logs)
           </h1>
           <p className="text-xs text-[#a1a1aa] mt-1">
@@ -65,7 +65,7 @@ export const AdminAuditLogsPage: React.FC = () => {
           </p>
         </div>
 
-        <div className="text-xs font-mono text-[#d4af37] bg-[#18181b] border border-[#2b2b31] px-3.5 py-2 rounded-lg">
+        <div className="text-xs font-mono text-[#c4a7ff] bg-[#171f45] border border-[#2e3760] px-3.5 py-2 rounded-lg">
           Tổng cộng {totalCount} sự kiện kiểm toán
         </div>
       </div>
@@ -78,7 +78,7 @@ export const AdminAuditLogsPage: React.FC = () => {
             setActionFilter(e.target.value)
             setPage(1)
           }}
-          className="px-3 py-2 bg-[#111114] border border-[#2b2b31] rounded-lg text-xs text-white focus:border-[#dc2626] focus:outline-none"
+          className="px-3 py-2 bg-[#101735] border border-[#2e3760] rounded-lg text-xs text-white focus:border-[#8b5cff] focus:outline-none"
         >
           <option value="all">Tất cả hành động</option>
           <option value="ADMIN_LOGIN">Đăng nhập Admin</option>
@@ -91,10 +91,10 @@ export const AdminAuditLogsPage: React.FC = () => {
       </div>
 
       {/* Logs Table */}
-      <div className="bg-[#111114] border border-[#2b2b31] rounded-xl overflow-hidden shadow-2xl">
+      <div className="bg-[#101735] border border-[#2e3760] rounded-xl overflow-hidden shadow-2xl">
         <div className="overflow-x-auto">
           <table className="w-full text-left text-xs text-[#fafafa]">
-            <thead className="bg-[#18181b] border-b border-[#2b2b31] text-[11px] font-mono text-[#a1a1aa] uppercase tracking-wider">
+            <thead className="bg-[#171f45] border-b border-[#2e3760] text-[11px] font-mono text-[#a1a1aa] uppercase tracking-wider">
               <tr>
                 <th className="py-3 px-4">Thời Gian</th>
                 <th className="py-3 px-4">Người Thực Hiện</th>
@@ -104,7 +104,7 @@ export const AdminAuditLogsPage: React.FC = () => {
                 <th className="py-3 px-4 text-right">Chi Tiết</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-[#202024]">
+            <tbody className="divide-y divide-[#202954]">
               {isLoading ? (
                 <tr>
                   <td colSpan={6} className="py-12 text-center text-[#71717a]">
@@ -119,7 +119,7 @@ export const AdminAuditLogsPage: React.FC = () => {
                 </tr>
               ) : (
                 logs.map((log) => (
-                  <tr key={log.id} className="hover:bg-[#18181b]/60 transition-colors">
+                  <tr key={log.id} className="hover:bg-[#171f45]/60 transition-colors">
                     <td className="py-3 px-4 font-mono text-[11px] text-[#a1a1aa] whitespace-nowrap">
                       {new Date(log.createdAt).toLocaleString('vi-VN')}
                     </td>
@@ -131,7 +131,7 @@ export const AdminAuditLogsPage: React.FC = () => {
                         {log.action}
                       </span>
                     </td>
-                    <td className="py-3 px-4 font-mono text-[11px] text-[#d4af37]">
+                    <td className="py-3 px-4 font-mono text-[11px] text-[#c4a7ff]">
                       {log.resource} {log.resourceId ? `(${log.resourceId.slice(0, 8)})` : ''}
                     </td>
                     <td className="py-3 px-4 font-mono text-[11px] text-[#71717a]">
@@ -141,7 +141,7 @@ export const AdminAuditLogsPage: React.FC = () => {
                       <button
                         type="button"
                         onClick={() => setSelectedLog(log)}
-                        className="px-2.5 py-1 rounded bg-[#202024] hover:bg-[#27272a] text-[#a1a1aa] hover:text-white transition-all cursor-pointer font-mono text-[10px]"
+                        className="px-2.5 py-1 rounded bg-[#202954] hover:bg-[#27272a] text-[#a1a1aa] hover:text-white transition-all cursor-pointer font-mono text-[10px]"
                       >
                         Xem JSON
                       </button>
@@ -157,10 +157,10 @@ export const AdminAuditLogsPage: React.FC = () => {
       {/* JSON Inspector Modal */}
       {selectedLog && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm animate-in fade-in">
-          <div className="bg-[#111114] border border-[#2b2b31] rounded-xl max-w-xl w-full p-6 space-y-4 shadow-2xl">
-            <div className="flex items-center justify-between border-b border-[#2b2b31] pb-3">
+          <div className="bg-[#101735] border border-[#2e3760] rounded-xl max-w-xl w-full p-6 space-y-4 shadow-2xl">
+            <div className="flex items-center justify-between border-b border-[#2e3760] pb-3">
               <h3 className="text-sm font-bold text-white flex items-center gap-2">
-                <Code className="w-4 h-4 text-[#dc2626]" />
+                <Code className="w-4 h-4 text-[#8b5cff]" />
                 Chi Tiết Sự Kiện Kiểm Toán — {selectedLog.action}
               </h3>
               <button
@@ -194,17 +194,17 @@ export const AdminAuditLogsPage: React.FC = () => {
 
               <div>
                 <span className="text-[11px] font-mono text-[#71717a] block mb-1">DỮ LIỆU THAY ĐỔI (PAYLOAD):</span>
-                <pre className="p-3 bg-[#09090b] border border-[#2b2b31] rounded-lg text-emerald-400 font-mono text-[11px] overflow-x-auto max-h-60">
+                <pre className="p-3 bg-[#050817] border border-[#2e3760] rounded-lg text-emerald-400 font-mono text-[11px] overflow-x-auto max-h-60">
                   {JSON.stringify(selectedLog.details || {}, null, 2)}
                 </pre>
               </div>
             </div>
 
-            <div className="pt-3 border-t border-[#2b2b31] flex justify-end">
+            <div className="pt-3 border-t border-[#2e3760] flex justify-end">
               <button
                 type="button"
                 onClick={() => setSelectedLog(null)}
-                className="px-4 py-1.5 rounded-md bg-[#202024] hover:bg-[#27272a] text-xs font-semibold text-white"
+                className="px-4 py-1.5 rounded-md bg-[#202954] hover:bg-[#27272a] text-xs font-semibold text-white"
               >
                 Đóng
               </button>

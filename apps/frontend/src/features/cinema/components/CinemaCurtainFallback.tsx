@@ -32,7 +32,7 @@ export const CinemaCurtainFallback: React.FC<CinemaCurtainFallbackProps> = ({ op
               90deg,
               #4a0612 0px,
               #911228 20px,
-              #a51d35 35px,
+              #8b5cff 35px,
               #610817 55px,
               #3d040e 70px
             )
@@ -53,7 +53,7 @@ export const CinemaCurtainFallback: React.FC<CinemaCurtainFallbackProps> = ({ op
               90deg,
               #3d040e 0px,
               #610817 15px,
-              #a51d35 35px,
+              #8b5cff 35px,
               #911228 50px,
               #4a0612 70px
             )
