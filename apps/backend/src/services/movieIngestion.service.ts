@@ -2,6 +2,7 @@ import { prisma } from '../config/prisma'
 import { config } from '../config/env'
 import { inMemoryCache } from '../resilience/inMemoryCache'
 import { AuditLogService } from './auditLog.service'
+import { persistMovieEpisodes } from './movieEpisodePersistence.service'
 
 export interface NormalizedMoviePayload {
   titleVi: string
@@ -548,41 +549,7 @@ export class MovieIngestionService {
             })
           }
 
-          for (const episode of movie.episodes ?? []) {
-            const episodeRecord = await tx.episode.upsert({
-              where: {
-                movieId_episodeNumber: {
-                  movieId: existing.id,
-                  episodeNumber: episode.episodeNumber,
-                },
-              },
-              update: { name: episode.name, slug: episode.slug },
-              create: {
-                movieId: existing.id,
-                episodeNumber: episode.episodeNumber,
-                name: episode.name,
-                slug: episode.slug,
-              },
-            })
-
-            if (episode.linkM3u8) {
-              const sourceExists = await tx.episodeSource.findFirst({
-                where: { episodeId: episodeRecord.id, videoUrl: episode.linkM3u8 },
-                select: { id: true },
-              })
-              if (!sourceExists) {
-                await tx.episodeSource.create({
-                  data: {
-                    episodeId: episodeRecord.id,
-                    serverName: episode.serverName || 'VIP Server',
-                    videoUrl: episode.linkM3u8,
-                    quality: '4K',
-                    status: 'active',
-                  },
-                })
-              }
-            }
-          }
+          await persistMovieEpisodes(tx, existing.id, movie.episodes ?? [])
 
           return { id: existing.id, outcome: 'updated' as const }
         }
@@ -622,28 +589,10 @@ export class MovieIngestionService {
                   })),
                 }
               : undefined,
-            episodes: movie.episodes?.length
-              ? {
-                  create: movie.episodes.map((episode) => ({
-                    name: episode.name,
-                    slug: episode.slug,
-                    episodeNumber: episode.episodeNumber,
-                    sources: episode.linkM3u8
-                      ? {
-                          create: [{
-                            serverName: episode.serverName || 'VIP Server',
-                            videoUrl: episode.linkM3u8,
-                            quality: '4K',
-                            status: 'active',
-                          }],
-                        }
-                      : undefined,
-                  })),
-                }
-              : undefined,
           },
         })
 
+        await persistMovieEpisodes(tx, createdMovie.id, movie.episodes ?? [])
         return { id: createdMovie.id, outcome: 'created' as const }
       }, { timeout: 15_000 })
 

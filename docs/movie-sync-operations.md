@@ -19,6 +19,9 @@ Expensive full archive discovery remains available through the existing admin
 sync. Movie, genre, category and episode writes retain the existing transactions.
 The worker fails on database errors instead of treating an in-memory fallback as
 a persisted update. Empty provider responses also fail visibly.
+Episode metadata is upserted in a single parameterized SQL statement, and stream
+sources are deduplicated and inserted in bulk. This replaces per-episode queries
+that exceeded the 15-second transaction budget during the first production run.
 
 GitHub workflow concurrency serializes runs. An atomic nine-minute PostgreSQL
 lease provides an additional guard across worker processes. Lease deletion checks
