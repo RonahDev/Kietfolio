@@ -319,6 +319,9 @@ export class MovieIngestionService {
 
     for (const item of targetItems) {
       const detail = await this.fetchKKPhimDetail(item.slug)
+      const hasPlayableEpisode = detail?.episodes?.some((episode) => episode.linkM3u8 || episode.linkEmbed)
+      if (!detail || !hasPlayableEpisode || !item.poster_url || !item.thumb_url) continue
+
       const media = this.sanitizeKkphimMedia(item.slug, item.poster_url, item.thumb_url)
       const isSeries =
         categorySlug === 'phim-bo' ||

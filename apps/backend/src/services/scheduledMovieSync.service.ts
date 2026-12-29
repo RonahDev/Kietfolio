@@ -4,8 +4,13 @@ import { MovieIngestionService } from './movieIngestion.service'
 
 const lockKey = 'movie_sync_worker_lease'
 
+export type MovieSyncCatalogSource = 'recent' | 'single' | 'series' | 'animation'
+
 /** A database lease works across runners and pooled PostgreSQL connections. */
-export async function runScheduledMovieSync(targetSlug?: string) {
+export async function runScheduledMovieSync(
+  targetSlug?: string,
+  catalogSource: MovieSyncCatalogSource = 'recent',
+) {
   const token = randomUUID()
   const acquired = await prisma.$queryRaw<Array<{ key: string }>>`
     INSERT INTO system_settings (key, value, updated_at)
@@ -23,14 +28,17 @@ export async function runScheduledMovieSync(targetSlug?: string) {
     const result = targetSlug
       ? await MovieIngestionService.refreshMovieEpisodesBySlug(targetSlug)
       : await MovieIngestionService.runFullSync({
-          includeKKPhimNew: true,
+          includeKKPhimNew: catalogSource === 'recent',
           includeKKPhimTheatrical: false,
           includeKKPhimAnime: false,
           includeTMDBTheatrical: false,
-          maxItemsPerSource: 24,
+          includeKKPhimSingle: catalogSource === 'single',
+          includeKKPhimSeries: catalogSource === 'series',
+          includeKKPhimAnimation: catalogSource === 'animation',
+          maxItemsPerSource: catalogSource === 'recent' ? 24 : 12,
           pagesPerSource: 1,
           requirePersistence: true,
-          triggeredBy: 'github_actions_schedule',
+          triggeredBy: `github_actions_${catalogSource}`,
         })
     if (!result.success || result.totalProcessed === 0) {
       throw new Error('Movie source returned no usable updates; sync was not confirmed.')

@@ -9,6 +9,16 @@ on:
         description: 'Refresh one known movie by provider slug; leave blank for the newest catalogue sync.'
         required: false
         type: string
+      catalog_source:
+        description: 'Manual catalogue batch to import. Scheduled runs always use recent updates.'
+        required: false
+        default: recent
+        type: choice
+        options:
+          - recent
+          - single
+          - series
+          - animation
 
 permissions:
   contents: read
@@ -42,4 +52,5 @@ jobs:
           DB_SSL_MODE: verify-full
           MOVIE_AUTO_SYNC_ENABLED: 'false'
           MOVIE_SYNC_SLUG: ${{ github.event.inputs.movie_slug || '' }}
+          MOVIE_SYNC_CATALOG_SOURCE: ${{ github.event.inputs.catalog_source || 'recent' }}
         run: npm --prefix apps/backend run movies:sync
