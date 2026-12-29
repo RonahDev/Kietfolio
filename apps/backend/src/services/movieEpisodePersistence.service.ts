@@ -27,7 +27,7 @@ export async function persistMovieEpisodes(
   `)
   const ids = new Map(saved.map((episode) => [episode.episode_number, episode.id]))
   const existing = await tx.episodeSource.findMany({
-    where: { episodeId: { in: saved.map((episode) => episode.id) } },
+    where: { episode: { movieId } },
     select: { id: true, episodeId: true, serverName: true, videoUrl: true },
   })
   const managedServerNames = new Set<string>()
@@ -40,8 +40,8 @@ export async function persistMovieEpisodes(
     if (episodeId) incomingKeys.add(JSON.stringify([episodeId, serverName, episode.linkM3u8]))
   }
 
-  // Reconcile provider-managed servers so grouped source entries from older syncs
-  // do not remain attached to unrelated single episodes. Other server names stay intact.
+  // Reconcile provider-managed servers across the whole title, so removed episodes and
+  // old grouped entries cannot keep stale streams. Other server names stay intact.
   const staleSourceIds = existing
     .filter((source) => managedServerNames.has(source.serverName)
       && !incomingKeys.has(JSON.stringify([source.episodeId, source.serverName, source.videoUrl])))

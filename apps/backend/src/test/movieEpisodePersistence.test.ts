@@ -64,6 +64,24 @@ describe('Batch episode persistence', () => {
     ])
   })
 
+  it('removes provider streams for episodes missing from a newer provider response', async () => {
+    const tx = transaction([{ id: 'current-episode', episode_number: 1 }], [
+      { id: 'stale-provider-source', episodeId: 'removed-episode', serverName: 'Vietsub', videoUrl: 'https://example.com/old-episode.m3u8' },
+      { id: 'manual-source', episodeId: 'removed-episode', serverName: 'Admin source', videoUrl: 'https://example.com/manual.m3u8' },
+    ])
+
+    await persistMovieEpisodes(tx as unknown as Prisma.TransactionClient, 'movie-id', [
+      { episodeNumber: 1, name: 'Tập 01', slug: 'tap-01', linkM3u8: 'https://example.com/current.m3u8', serverName: 'Vietsub' },
+    ])
+
+    expect(tx.episodeSource.findMany).toHaveBeenCalledWith(expect.objectContaining({
+      where: { episode: { movieId: 'movie-id' } },
+    }))
+    expect(tx.episodeSource.deleteMany).toHaveBeenCalledWith({
+      where: { id: { in: ['stale-provider-source'] } },
+    })
+  })
+
   it('does no writes for an empty episode list', async () => {
     const tx = transaction([])
     await persistMovieEpisodes(tx as unknown as Prisma.TransactionClient, 'movie-id', [])
