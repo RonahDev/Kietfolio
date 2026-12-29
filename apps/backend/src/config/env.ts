@@ -83,9 +83,11 @@ export const config = {
 } as const
 
 if (config.env === 'production') {
-  const required = ['DATABASE_URL', 'CORS_ORIGIN', 'ADMIN_EMAIL', 'JWT_SECRET', 'SESSION_SECRET', 'VNP_RETURN_URL']
+  // The standalone sync process never serves HTTP or issues account sessions.
+  const worker = process.env.KIETFOLIO_PROCESS_ROLE === 'movie-sync'
+  const required = worker ? ['DATABASE_URL'] : ['DATABASE_URL', 'CORS_ORIGIN', 'ADMIN_EMAIL', 'JWT_SECRET', 'SESSION_SECRET', 'VNP_RETURN_URL']
   const missing = required.filter((key) => !process.env[key]?.trim())
-  const weakSecrets = ['JWT_SECRET', 'SESSION_SECRET', ...(process.env.VNP_HASH_SECRET ? ['VNP_HASH_SECRET'] : [])].filter((key) => {
+  const weakSecrets = (worker ? [] : ['JWT_SECRET', 'SESSION_SECRET', ...(process.env.VNP_HASH_SECRET ? ['VNP_HASH_SECRET'] : [])]).filter((key) => {
     const value = process.env[key] || ''
     return value.length < 32 || /kietfolio|secret|password|changeme|example/i.test(value)
   })

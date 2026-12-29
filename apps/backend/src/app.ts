@@ -13,6 +13,10 @@ import { requestContextMiddleware, idempotencyMiddleware } from './resilience'
 
 export const app = express()
 
+if (process.env.KIETFOLIO_PROCESS_ROLE === 'movie-sync') {
+  throw new Error('The movie-sync process must not serve the HTTP application.')
+}
+
 app.set('trust proxy', config.trustProxyHops)
 
 // 1. Enterprise Resilience: Concurrency Overload & Lag Backpressure Guard

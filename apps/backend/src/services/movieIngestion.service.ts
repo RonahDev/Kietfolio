@@ -61,6 +61,7 @@ export interface SyncOptions {
   maxItemsPerSource?: number
   pagesPerSource?: number
   triggeredBy?: string
+  requirePersistence?: boolean
 }
 
 const TMDB_GENRES_MAP: Record<number, string> = {
@@ -485,7 +486,7 @@ export class MovieIngestionService {
   /**
    * Upsert a movie and its catalogue relations atomically.
    */
-  public static async upsertMovie(movie: NormalizedMoviePayload): Promise<'created' | 'updated' | 'skipped'> {
+  public static async upsertMovie(movie: NormalizedMoviePayload, requirePersistence = false): Promise<'created' | 'updated' | 'skipped'> {
     try {
       const result = await prisma.$transaction(async (tx) => {
         const categoryIds = movie.categoryIds ?? []
@@ -649,6 +650,7 @@ export class MovieIngestionService {
       this.inMemoryMoviesStore.set(result.id, movie)
       return result.outcome
     } catch (err) {
+      if (requirePersistence) throw err
       console.warn(`[MovieIngestionService]: DB upsert failed for ${movie.slug}, maintaining in-memory fallback:`, err)
       const alreadyCached = Array.from(this.inMemoryMoviesStore.values()).some((cached) => cached.slug === movie.slug)
       this.inMemoryMoviesStore.set(movie.slug, movie)
@@ -771,7 +773,7 @@ export class MovieIngestionService {
 
     // Upsert into storage
     for (const item of uniqueItems) {
-      const res = await this.upsertMovie(item)
+      const res = await this.upsertMovie(item, opts.requirePersistence)
       if (res === 'created') newInserted++
       if (res === 'updated') updated++
     }

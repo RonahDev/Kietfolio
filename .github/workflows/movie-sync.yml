@@ -1,0 +1,39 @@
+name: Scheduled movie sync
+
+on:
+  schedule:
+    - cron: '3,13,23,33,43,53 * * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: movie-sync-production
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    if: github.repository == 'RonahDev/Kietfolio' && github.event.repository.private == false
+    runs-on: ubuntu-latest
+    timeout-minutes: 9
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - name: Install worker dependencies
+        run: npm ci --workspace=@kietfolio/backend --include-workspace-root=false
+      - name: Generate Prisma client
+        run: npm --prefix apps/backend run prisma:generate
+      - name: Refresh production movie catalogue
+        env:
+          NODE_ENV: production
+          KIETFOLIO_PROCESS_ROLE: movie-sync
+          DATABASE_URL: ${{ secrets.MOVIE_SYNC_DATABASE_URL }}
+          DB_SSL_MODE: verify-full
+          MOVIE_AUTO_SYNC_ENABLED: 'false'
+        run: npm --prefix apps/backend run movies:sync
