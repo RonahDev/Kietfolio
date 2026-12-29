@@ -77,7 +77,9 @@ export const CinemaCarouselRow: React.FC<CinemaCarouselRowProps> = ({
             )}
           </div>
         </div>
-        <span className="text-xs font-mono text-[#a1a1aa]">{movies.length} tiêu đề</span>
+        <span className="shrink-0 whitespace-nowrap text-xs font-mono text-[#a1a1aa]">
+          {movies.length} tiêu đề
+        </span>
       </div>
 
       {/* Horizontal Carousel Container */}
