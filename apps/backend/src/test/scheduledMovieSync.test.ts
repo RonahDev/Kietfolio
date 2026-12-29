@@ -34,6 +34,14 @@ describe('Scheduled production movie sync', () => {
     expect(vi.mocked(prisma.$executeRaw).mock.calls[0][2]).toBe(acquireToken)
   })
 
+  it('refreshes a requested provider slug under the same database lease', async () => {
+    vi.spyOn(MovieIngestionService, 'refreshMovieEpisodesBySlug').mockResolvedValue(result)
+    expect(await runScheduledMovieSync('dau-pha-thuong-khung-phan-5')).toEqual(result)
+    expect(MovieIngestionService.refreshMovieEpisodesBySlug).toHaveBeenCalledWith('dau-pha-thuong-khung-phan-5')
+    expect(MovieIngestionService.runFullSync).not.toHaveBeenCalled()
+    expect(prisma.$executeRaw).toHaveBeenCalledOnce()
+  })
+
   it('reports empty upstream responses as failures, releasing the lease', async () => {
     vi.mocked(MovieIngestionService.runFullSync).mockResolvedValue({ ...result, totalProcessed: 0 })
     await expect(runScheduledMovieSync()).rejects.toThrow('no usable updates')

@@ -629,6 +629,39 @@ export class MovieIngestionService {
     }
   }
 
+  /** Refresh a known movie's provider episode groups without scanning the newest catalogue page. */
+  public static async refreshMovieEpisodesBySlug(slug: string): Promise<SyncResult> {
+    const startedAt = Date.now()
+    if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/i.test(slug)) {
+      throw new Error('Movie provider slug is invalid.')
+    }
+
+    const movie = await prisma.movie.findUnique({ where: { slug }, select: { id: true } })
+    if (!movie) throw new Error(`Movie not found for provider slug: ${slug}`)
+
+    const detail = await this.fetchKKPhimDetail(slug)
+    if (!detail?.episodes?.length) {
+      throw new Error(`Provider returned no episodes for movie: ${slug}`)
+    }
+
+    await prisma.$transaction(
+      (tx) => persistMovieEpisodes(tx, movie.id, detail.episodes!),
+      { timeout: 30_000 },
+    )
+
+    const episodeNumbers = new Set(detail.episodes.map((episode) => episode.episodeNumber))
+    return {
+      success: true,
+      totalProcessed: 1,
+      newInserted: 0,
+      updated: 1,
+      errors: [],
+      durationMs: Date.now() - startedAt,
+      timestamp: new Date().toISOString(),
+      sources: [`KKPhim detail (${detail.episodes.length} provider entries, ${episodeNumbers.size} unique episodes)`],
+    }
+  }
+
   /**
    * Orchestrates an automated full movie synchronization run
    */

@@ -4,6 +4,11 @@ on:
   schedule:
     - cron: '3,13,23,33,43,53 * * * *'
   workflow_dispatch:
+    inputs:
+      movie_slug:
+        description: 'Refresh one known movie by provider slug; leave blank for the newest catalogue sync.'
+        required: false
+        type: string
 
 permissions:
   contents: read
@@ -36,4 +41,5 @@ jobs:
           DATABASE_URL: ${{ secrets.MOVIE_SYNC_DATABASE_URL }}
           DB_SSL_MODE: verify-full
           MOVIE_AUTO_SYNC_ENABLED: 'false'
+          MOVIE_SYNC_SLUG: ${{ github.event.inputs.movie_slug || '' }}
         run: npm --prefix apps/backend run movies:sync

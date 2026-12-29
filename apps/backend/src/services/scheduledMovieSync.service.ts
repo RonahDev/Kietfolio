@@ -5,7 +5,7 @@ import { MovieIngestionService } from './movieIngestion.service'
 const lockKey = 'movie_sync_worker_lease'
 
 /** A database lease works across runners and pooled PostgreSQL connections. */
-export async function runScheduledMovieSync() {
+export async function runScheduledMovieSync(targetSlug?: string) {
   const token = randomUUID()
   const acquired = await prisma.$queryRaw<Array<{ key: string }>>`
     INSERT INTO system_settings (key, value, updated_at)
@@ -20,16 +20,18 @@ export async function runScheduledMovieSync() {
   const startedAt = new Date().toISOString()
   try {
     // Refresh the newest updates frequently; keep expensive archive discovery manual.
-    const result = await MovieIngestionService.runFullSync({
-      includeKKPhimNew: true,
-      includeKKPhimTheatrical: false,
-      includeKKPhimAnime: false,
-      includeTMDBTheatrical: false,
-      maxItemsPerSource: 24,
-      pagesPerSource: 1,
-      requirePersistence: true,
-      triggeredBy: 'github_actions_schedule',
-    })
+    const result = targetSlug
+      ? await MovieIngestionService.refreshMovieEpisodesBySlug(targetSlug)
+      : await MovieIngestionService.runFullSync({
+          includeKKPhimNew: true,
+          includeKKPhimTheatrical: false,
+          includeKKPhimAnime: false,
+          includeTMDBTheatrical: false,
+          maxItemsPerSource: 24,
+          pagesPerSource: 1,
+          requirePersistence: true,
+          triggeredBy: 'github_actions_schedule',
+        })
     if (!result.success || result.totalProcessed === 0) {
       throw new Error('Movie source returned no usable updates; sync was not confirmed.')
     }

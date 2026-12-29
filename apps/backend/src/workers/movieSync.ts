@@ -11,7 +11,7 @@ const deadline = setTimeout(() => {
   process.exit(1)
 }, 7 * 60 * 1000)
 
-runScheduledMovieSync()
+runScheduledMovieSync(process.env.MOVIE_SYNC_SLUG?.trim() || undefined)
   .then((result) => console.log(JSON.stringify(result)))
   .catch(() => {
     console.error('Movie sync failed. Check provider availability and database connectivity.')
