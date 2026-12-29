@@ -133,7 +133,7 @@ export const CinemaDetailModal: React.FC = () => {
                   closeMovieDetail()
                   playMovie(activeMovie)
                 }}
-                className="flex items-center gap-2 px-6 py-2.5 rounded-full bg-[#a51d35] hover:bg-[#c22240] text-white font-mono font-bold text-xs sm:text-sm shadow-[0_0_20px_rgba(165,29,53,0.6)] transition-all cursor-pointer"
+                className="flex min-h-11 items-center gap-2 px-6 py-2.5 rounded-full bg-[#a51d35] hover:bg-[#c22240] text-white font-mono font-bold text-xs sm:text-sm shadow-[0_0_20px_rgba(165,29,53,0.6)] transition-all cursor-pointer"
               >
                 <Play className="w-4 h-4 fill-white" />
                 <span>PHÁT NGAY</span>
@@ -146,7 +146,7 @@ export const CinemaDetailModal: React.FC = () => {
                     closeMovieDetail()
                     playMovie(activeMovie, { isTrailer: true })
                   }}
-                  className="flex items-center gap-1.5 px-3 sm:px-4 py-2.5 rounded-full bg-[#181b24] hover:bg-[#252a36] border border-[#d4af70]/40 text-[#d4af70] font-mono text-xs transition-colors cursor-pointer"
+                  className="flex min-h-11 items-center gap-1.5 px-3 sm:px-4 py-2.5 rounded-full bg-[#181b24] hover:bg-[#252a36] border border-[#d4af70]/40 text-[#d4af70] font-mono text-xs transition-colors cursor-pointer"
                   title="Xem trailer 4K trực tiếp trên web"
                 >
                   <Sparkles className="w-3.5 h-3.5 text-[#d4af70]" />
@@ -158,7 +158,7 @@ export const CinemaDetailModal: React.FC = () => {
               <button
                 type="button"
                 onClick={() => toggleWatchlist(activeMovie.id)}
-                className={`flex items-center justify-center p-2.5 rounded-full border transition-all cursor-pointer ${
+                className={`flex min-h-11 min-w-11 items-center justify-center p-2.5 rounded-full border transition-all cursor-pointer ${
                   isSaved
                     ? 'bg-[#d4af70]/20 border-[#d4af70] text-[#d4af70]'
                     : 'bg-[#181b24] border-[#2d3139] text-white hover:border-[#d4af70]'

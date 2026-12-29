@@ -169,7 +169,7 @@ export const CinemaHero: React.FC = () => {
             <button
               type="button"
               onClick={() => playMovie(activeMovie)}
-              className="flex items-center justify-center gap-2 px-5 sm:px-6 py-2.5 sm:py-3 rounded-full bg-gradient-to-r from-[#a51d35] to-[#781224] text-white font-mono font-bold text-xs sm:text-sm hover:from-[#c22240] hover:to-[#8c152a] hover:scale-105 active:scale-95 shadow-[0_0_30px_rgba(165,29,53,0.6)] transition-all cursor-pointer"
+              className="flex min-h-11 items-center justify-center gap-2 px-5 sm:px-6 py-2.5 sm:py-3 rounded-full bg-gradient-to-r from-[#a51d35] to-[#781224] text-white font-mono font-bold text-xs sm:text-sm hover:from-[#c22240] hover:to-[#8c152a] hover:scale-105 active:scale-95 shadow-[0_0_30px_rgba(165,29,53,0.6)] transition-all cursor-pointer"
             >
               <Play className="w-4 h-4 fill-white" />
               <span>XEM NGAY</span>
@@ -179,7 +179,7 @@ export const CinemaHero: React.FC = () => {
               <button
                 type="button"
                 onClick={() => playMovie(activeMovie, { isTrailer: true })}
-                className="flex items-center justify-center gap-2 px-4 sm:px-5 py-2.5 sm:py-3 rounded-full bg-[#181b24]/90 border border-[#d4af70]/60 text-[#d4af70] hover:text-white hover:bg-[#252a36] hover:border-[#d4af70] font-mono font-bold text-xs sm:text-sm backdrop-blur-md transition-all cursor-pointer shadow-[0_0_15px_rgba(212,175,112,0.2)] active:scale-95"
+                className="flex min-h-11 items-center justify-center gap-2 px-4 sm:px-5 py-2.5 sm:py-3 rounded-full bg-[#181b24]/90 border border-[#d4af70]/60 text-[#d4af70] hover:text-white hover:bg-[#252a36] hover:border-[#d4af70] font-mono font-bold text-xs sm:text-sm backdrop-blur-md transition-all cursor-pointer shadow-[0_0_15px_rgba(212,175,112,0.2)] active:scale-95"
               >
                 <Sparkles className="w-4 h-4 text-[#d4af70]" />
                 <span className="hidden xs:inline">XEM TRAILER TRONG WEB</span>
@@ -190,7 +190,7 @@ export const CinemaHero: React.FC = () => {
             <button
               type="button"
               onClick={() => openMovieDetail(activeMovie)}
-              className="flex items-center justify-center gap-2 px-3.5 sm:px-5 py-2.5 sm:py-3 rounded-full bg-[#181b24]/80 border border-[#2d3139] text-[#f5f5f5] font-mono font-bold text-xs sm:text-sm backdrop-blur-md hover:bg-[#252a36] hover:border-[#a1a1aa] transition-all cursor-pointer active:scale-95"
+              className="flex min-h-11 items-center justify-center gap-2 px-3.5 sm:px-5 py-2.5 sm:py-3 rounded-full bg-[#181b24]/80 border border-[#2d3139] text-[#f5f5f5] font-mono font-bold text-xs sm:text-sm backdrop-blur-md hover:bg-[#252a36] hover:border-[#a1a1aa] transition-all cursor-pointer active:scale-95"
             >
               <Info className="w-4 h-4 text-[#a1a1aa]" />
               <span>CHI TIẾT</span>
@@ -199,7 +199,7 @@ export const CinemaHero: React.FC = () => {
             <button
               type="button"
               onClick={() => toggleWatchlist(activeMovie.id)}
-              className={`flex items-center justify-center p-2.5 sm:p-3 rounded-full border transition-all cursor-pointer active:scale-95 ${
+              className={`flex min-h-11 min-w-11 items-center justify-center p-2.5 sm:p-3 rounded-full border transition-all cursor-pointer active:scale-95 ${
                 isSaved
                   ? 'bg-[#d4af70]/20 border-[#d4af70] text-[#d4af70]'
                   : 'bg-[#181b24]/80 border-[#2d3139] text-[#f5f5f5] hover:border-[#d4af70]'
@@ -221,13 +221,13 @@ export const CinemaHero: React.FC = () => {
               (prev) => (prev - 1 + featuredMovies.length) % featuredMovies.length
             )
           }
-          className="p-2 rounded-full bg-black/60 border border-[#181b24] text-[#a1a1aa] hover:text-white transition-colors cursor-pointer"
+          className="inline-flex h-11 w-11 items-center justify-center rounded-full bg-black/60 border border-[#181b24] text-[#a1a1aa] hover:text-white transition-colors cursor-pointer"
           aria-label="Previous movie"
         >
           <ChevronLeft className="w-4 h-4" />
         </button>
 
-        <div className="flex items-center gap-1.5">
+        <div className="hidden sm:flex items-center gap-1.5">
           {featuredMovies.map((_, idx) => (
             <button
               key={idx}
@@ -243,10 +243,14 @@ export const CinemaHero: React.FC = () => {
           ))}
         </div>
 
+        <span className="sm:hidden min-w-12 text-center font-mono text-[10px] tracking-widest text-[#a1a1aa]" aria-live="polite">
+          {String(activeIndex + 1).padStart(2, '0')} / {String(featuredMovies.length).padStart(2, '0')}
+        </span>
+
         <button
           type="button"
           onClick={() => setActiveIndex((prev) => (prev + 1) % featuredMovies.length)}
-          className="p-2 rounded-full bg-black/60 border border-[#181b24] text-[#a1a1aa] hover:text-white transition-colors cursor-pointer"
+          className="inline-flex h-11 w-11 items-center justify-center rounded-full bg-black/60 border border-[#181b24] text-[#a1a1aa] hover:text-white transition-colors cursor-pointer"
           aria-label="Next movie"
         >
           <ChevronRight className="w-4 h-4" />

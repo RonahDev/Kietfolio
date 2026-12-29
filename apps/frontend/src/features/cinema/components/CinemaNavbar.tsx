@@ -95,7 +95,8 @@ export const CinemaNavbar: React.FC<CinemaNavbarProps> = ({ onBackToPortfolio })
           <button
             type="button"
             onClick={onBackToPortfolio}
-            className="group flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#11131a] border border-[#181b24] text-xs font-mono text-[#a1a1aa] hover:text-[#f5f5f5] hover:border-[#a51d35] transition-all cursor-pointer"
+            aria-label="Quay lại Portfolio"
+            className="group flex min-h-11 items-center justify-center gap-1.5 px-3 py-2 rounded-full bg-[#11131a] border border-[#181b24] text-xs font-mono text-[#a1a1aa] hover:text-[#f5f5f5] hover:border-[#a51d35] transition-all cursor-pointer"
             title="Quay lại Portfolio chính của Mai Anh Kiệt"
           >
             <ArrowLeft className="w-3.5 h-3.5 group-hover:-translate-x-0.5 transition-transform" />
@@ -330,7 +331,8 @@ export const CinemaNavbar: React.FC<CinemaNavbarProps> = ({ onBackToPortfolio })
               <button
                 type="button"
                 onClick={() => setIsSearchOpen(true)}
-                className="p-2 rounded-full text-[#a1a1aa] hover:text-[#f5f5f5] hover:bg-[#11131a] transition-colors cursor-pointer"
+                aria-label="Tìm kiếm phim"
+                className="inline-flex h-11 w-11 items-center justify-center rounded-full text-[#a1a1aa] hover:text-[#f5f5f5] hover:bg-[#11131a] transition-colors cursor-pointer"
                 title="Tìm kiếm phim"
               >
                 <Search className="w-4 h-4" />
@@ -423,7 +425,10 @@ export const CinemaNavbar: React.FC<CinemaNavbarProps> = ({ onBackToPortfolio })
           <button
             type="button"
             onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
-            className="lg:hidden p-2 rounded-sm text-[#a1a1aa] hover:text-white cursor-pointer"
+            aria-label={isMobileMenuOpen ? 'Đóng menu' : 'Mở menu'}
+            aria-expanded={isMobileMenuOpen}
+            aria-controls="cinema-mobile-menu"
+            className="lg:hidden inline-flex h-11 w-11 items-center justify-center rounded-sm text-[#a1a1aa] hover:text-white cursor-pointer"
           >
             <Menu className="w-5 h-5" />
           </button>
@@ -432,7 +437,7 @@ export const CinemaNavbar: React.FC<CinemaNavbarProps> = ({ onBackToPortfolio })
 
       {/* Mobile Drawer Menu */}
       {isMobileMenuOpen && (
-        <div className="lg:hidden bg-[#08090d]/98 border-b border-[#181b24] p-4 space-y-3 font-mono text-xs">
+        <div id="cinema-mobile-menu" className="lg:hidden bg-[#08090d]/98 border-b border-[#181b24] p-4 space-y-3 font-mono text-xs">
           <div className="flex flex-col gap-2">
             <button
               type="button"
