@@ -161,11 +161,11 @@ export const CinemaIntro: React.FC<CinemaIntroProps> = ({ onComplete, onProgress
       </div>
 
       {/* Interactive Skip Button */}
-      <div className="absolute bottom-8 right-8 z-50">
+      <div className="cinema-intro-skip-wrap">
         <button
           type="button"
           onClick={handleSkip}
-          className="group flex items-center gap-2 px-4 py-2 rounded-full bg-[#101735]/85 border border-[#8b5cff]/50 text-xs font-mono font-bold text-[#f5f5f5] backdrop-blur-md hover:bg-[#8b5cff] hover:border-[#c4a7ff] hover:text-white transition-all shadow-[0_0_20px_rgba(0,0,0,0.8)] cursor-pointer"
+          className="cinema-intro-skip group flex items-center gap-2 px-4 rounded-full bg-[#101735]/85 border border-[#8b5cff]/50 text-xs font-mono font-bold text-[#f5f5f5] backdrop-blur-md hover:bg-[#8b5cff] hover:border-[#c4a7ff] hover:text-white transition-all shadow-[0_0_20px_rgba(0,0,0,0.8)] cursor-pointer"
           title="Bỏ qua màn mở rạp (Phím ESC)"
         >
           <span>BỎ QUA MÀN MỞ RẠP [ESC]</span>

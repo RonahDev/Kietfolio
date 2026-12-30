@@ -1599,6 +1599,19 @@ p {
   .portfolio-brand { gap: 7px; font-size: 9px; }
 }
 
+@media (max-width: 360px) {
+  .portfolio-header-inner { gap: 8px; }
+  .portfolio-mobile-actions { gap: 4px; }
+  .portfolio-mobile-actions .portfolio-support-button {
+    width: 42px;
+    min-width: 42px;
+    padding: 0;
+    border-radius: 50%;
+  }
+  .portfolio-mobile-actions .portfolio-support-button span { display: none; }
+  .portfolio-brand { gap: 6px; }
+}
+
 /* Improve reading comfort and give the technology marks more visual weight. */
 .portfolio-section-heading h2 { font-size: clamp(24px, 2.3vw, 34px); }
 .portfolio-section-caption { font-size: 14px; line-height: 1.6; }
