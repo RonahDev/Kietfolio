@@ -1,8 +1,10 @@
-import { useEffect, useState } from 'react'
+import { useContext, useEffect, useState } from 'react'
 import { ArrowUpRight, BookOpen, Clock3, Film, Music2, Play } from 'lucide-react'
 import { musicIndexedDb } from '@/features/music/services/musicIndexedDb'
 import { readingProgressApi } from '@/features/entertainment/services/readingProgressApi'
-import { listCinemaResumeRecords, type CinemaResumeRecord } from '@/services/continueExperienceStorage'
+import { listCinemaResumeRecords, saveCinemaResumeRecord, type CinemaResumeRecord } from '@/services/continueExperienceStorage'
+import { cinemaPersonalApi } from '@/features/cinema/services/cinemaPersonalApi'
+import { AuthContext } from '@/features/auth/context/authTypes'
 import type { MusicTrack } from '@/features/music/types/music'
 import type { MangaSeries } from '@/features/entertainment/services/comicApiService'
 
@@ -36,6 +38,33 @@ function getMovieCard(record: CinemaResumeRecord): ResumeCardData {
     progress: Math.min(100, Math.max(0, (record.currentTime / record.duration) * 100)),
     movieId: record.movieId,
   }
+}
+
+async function getLatestMovieResume(accountId?: string): Promise<CinemaResumeRecord | undefined> {
+  const localRecords = listCinemaResumeRecords(accountId)
+  if (!accountId || !cinemaPersonalApi.hasToken()) return localRecords[0]
+
+  try {
+    const serverRecords = await cinemaPersonalApi.listProgress()
+    for (const item of [...serverRecords].reverse()) {
+      if (item.completed || item.progressSeconds < 5 || item.durationSeconds <= 0) continue
+      saveCinemaResumeRecord({
+        movieId: item.slug,
+        slug: item.slug,
+        title: item.title,
+        posterUrl: item.posterUrl,
+        backdropUrl: item.backdropUrl,
+        currentTime: item.progressSeconds,
+        duration: item.durationSeconds,
+        ...(item.episodeIndex == null ? {} : { episodeIndex: item.episodeIndex }),
+        updatedAt: Date.parse(item.lastWatchedAt) || Date.now(),
+      }, accountId)
+    }
+  } catch {
+    // Keep the device's local resume shelf usable while the API is unavailable.
+  }
+
+  return listCinemaResumeRecords(accountId)[0]
 }
 
 async function getLatestTrack(): Promise<ResumeCardData | null> {
@@ -102,15 +131,21 @@ export function ContinueExperienceSection({
   onExploreMusic,
   onExploreReading,
 }: ContinueExperienceSectionProps) {
+  const auth = useContext(AuthContext)
+  const accountId = auth?.user?.uid
   const [cards, setCards] = useState<ResumeCardData[] | null>(null)
 
   useEffect(() => {
     let active = true
     const load = async () => {
-      const latestMovie = listCinemaResumeRecords()[0]
-      const [trackResult, readingResult] = await Promise.allSettled([getLatestTrack(), getLatestReading()])
+      const [movieResult, trackResult, readingResult] = await Promise.allSettled([
+        getLatestMovieResume(accountId),
+        getLatestTrack(),
+        getLatestReading(),
+      ])
       if (!active) return
 
+      const latestMovie = movieResult.status === 'fulfilled' ? movieResult.value : listCinemaResumeRecords(accountId)[0]
       const latestTrack = trackResult.status === 'fulfilled' ? trackResult.value : null
       const latestReading = readingResult.status === 'fulfilled' ? readingResult.value : null
       setCards([
@@ -123,7 +158,7 @@ export function ContinueExperienceSection({
       if (active) setCards(emptyCards)
     })
     return () => { active = false }
-  }, [])
+  }, [accountId])
 
   const actions = [onExploreCinema, onExploreMusic, onExploreReading]
   const icons = [Film, Music2, BookOpen]

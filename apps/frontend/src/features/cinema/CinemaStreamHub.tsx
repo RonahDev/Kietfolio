@@ -41,7 +41,7 @@ const CinemaMainContent: React.FC<CinemaStreamHubProps> = ({ onBackToPortfolio }
     setSelectedGenre,
     setActiveTab,
     searchQuery,
-    watchlist,
+    isInWatchlist,
     isConnectingStream,
     searchRemoteMovies,
   } = useCinema()
@@ -78,12 +78,12 @@ const CinemaMainContent: React.FC<CinemaStreamHubProps> = ({ onBackToPortfolio }
       if (activeTab === 'trending') return Boolean(movie.isTrending)
       if (activeTab === 'movies') return !movie.genres.includes('logistics')
       if (activeTab === 'series') return movie.genres.includes('logistics') || movie.genres.includes('cyberpunk')
-      if (activeTab === 'watchlist') return watchlist.includes(movie.id)
+      if (activeTab === 'watchlist') return isInWatchlist(movie.id)
 
       return true
     })
     return activeTab === 'top-rated' ? results.sort((a, b) => b.rating - a.rating) : results
-  }, [movies, selectedGenre, searchQuery, activeTab, watchlist])
+  }, [movies, selectedGenre, searchQuery, activeTab, isInWatchlist])
 
   // Category subsets for 'all' tab
   const theatricalMovies = useMemo(() => movies.filter((m) => m.isTheatrical), [movies])

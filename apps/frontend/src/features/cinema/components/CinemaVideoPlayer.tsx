@@ -37,8 +37,8 @@ function extractYoutubeKey(keyOrUrl?: string | null): string | null {
 }
 
 export const CinemaVideoPlayer: React.FC = () => {
-  const { playingMovie, closePlayer, isPlayingTrailer } = useCinema()
-  const { isVip, isAdmin, openVipModal } = useAuth()
+  const { playingMovie, closePlayer, isPlayingTrailer, saveWatchProgress } = useCinema()
+  const { user, isVip, isAdmin, openVipModal } = useAuth()
   const videoRef = useRef<HTMLVideoElement>(null)
   const containerRef = useRef<HTMLDivElement>(null)
   const hideTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
@@ -153,6 +153,14 @@ export const CinemaVideoPlayer: React.FC = () => {
     })
   }, [])
 
+  const closeAndSave = useCallback(() => {
+    const video = videoRef.current
+    if (playingMovie && video && !isPlayingTrailer && Number.isFinite(video.duration) && video.duration > 0) {
+      saveWatchProgress(playingMovie, video.currentTime, video.duration, currentEpIndex, true)
+    }
+    closePlayer()
+  }, [closePlayer, currentEpIndex, isPlayingTrailer, playingMovie, saveWatchProgress])
+
   // Seek
   const handleSeek = (e: React.ChangeEvent<HTMLInputElement>) => {
     const targetTime = parseFloat(e.target.value)
@@ -198,7 +206,7 @@ export const CinemaVideoPlayer: React.FC = () => {
 
       if (e.key === 'Escape') {
         if (!document.fullscreenElement) {
-          closePlayer()
+          closeAndSave()
         }
         return
       }
@@ -225,7 +233,7 @@ export const CinemaVideoPlayer: React.FC = () => {
     }
     window.addEventListener('keydown', handleKeyDown)
     return () => window.removeEventListener('keydown', handleKeyDown)
-  }, [playingMovie, viewMode, togglePlay, toggleFullscreen, toggleMute, skipTime, closePlayer])
+  }, [playingMovie, viewMode, togglePlay, toggleFullscreen, toggleMute, skipTime, closeAndSave])
 
   // ========================================================
   // HLS.JS STREAM ATTACHMENT & ADAPTIVE PLAYBACK
@@ -376,7 +384,7 @@ export const CinemaVideoPlayer: React.FC = () => {
 
               <button
                 type="button"
-                onClick={closePlayer}
+                onClick={closeAndSave}
                 className="p-2 sm:p-2.5 rounded-full bg-black/70 border border-[#171f45] text-white hover:bg-[#8b5cff] transition-colors cursor-pointer"
                 title="Đóng trình phát (Phím ESC)"
               >
@@ -427,6 +435,7 @@ export const CinemaVideoPlayer: React.FC = () => {
               lastProgressSavedAtRef.current = now
               saveCinemaResumeRecord({
                 movieId: playingMovie.id,
+                slug: playingMovie.slug,
                 title: playingMovie.title,
                 posterUrl: playingMovie.posterUrl,
                 backdropUrl: playingMovie.backdropUrl,
@@ -434,15 +443,22 @@ export const CinemaVideoPlayer: React.FC = () => {
                 duration: video.duration,
                 episodeIndex: currentEpIndex,
                 updatedAt: now,
-              })
+              }, user?.uid)
+              saveWatchProgress(playingMovie, video.currentTime, video.duration, currentEpIndex)
             }
+          }}
+          onPause={() => {
+            const video = videoRef.current
+            if (!video || isPlayingTrailer || !Number.isFinite(video.duration) || video.duration <= 0) return
+            saveWatchProgress(playingMovie, video.currentTime, video.duration, currentEpIndex, true)
           }}
           onLoadedMetadata={() => {
             const video = videoRef.current
             if (!video) return
             setDuration(video.duration)
             if (isPlayingTrailer) return
-            const saved = getCinemaResumeRecord(playingMovie.id)
+            const saved = getCinemaResumeRecord(playingMovie.id, user?.uid) ??
+              (playingMovie.slug ? getCinemaResumeRecord(playingMovie.slug, user?.uid) : undefined)
             const savedEpisodeIndex = saved?.episodeIndex ?? 0
             if (!saved || savedEpisodeIndex !== currentEpIndex) return
             const safeResumeTime = Math.min(saved.currentTime, video.duration - 15)
@@ -482,7 +498,7 @@ export const CinemaVideoPlayer: React.FC = () => {
             <div className="flex flex-col gap-2 pt-2">
               <button
                 type="button"
-                onClick={closePlayer}
+                onClick={closeAndSave}
                 className="px-4 py-2 rounded-full bg-[#171f45] hover:bg-[#252a36] text-[#f5f5f5] text-xs font-mono transition-colors cursor-pointer"
               >
                 Đóng Trình Phát
@@ -575,7 +591,7 @@ export const CinemaVideoPlayer: React.FC = () => {
 
           <button
             type="button"
-            onClick={closePlayer}
+            onClick={closeAndSave}
             className="p-2.5 rounded-full bg-black/60 border border-[#171f45] text-white hover:bg-[#8b5cff] transition-colors cursor-pointer"
             title="Thoát trình phát (Phím ESC)"
           >

@@ -1,4 +1,4 @@
-import React, { createContext, useState, useEffect, useCallback, useMemo, useRef } from 'react'
+import React, { createContext, useState, useEffect, useCallback, useMemo, useRef, useContext } from 'react'
 import type { MovieItem, CinemaViewTab } from '../types/cinema'
 import { CINEMA_MOVIES } from '../data/moviesData'
 import { API_FETCHED_MOVIES } from '../data/apiFetchedMovies'
@@ -24,14 +24,38 @@ import {
   fetchKKPhimCuratedCollections,
 } from '../services/cinemaService'
 import { SITE_CONFIG } from '@/config'
+import { AuthContext } from '@/features/auth/context/authTypes'
+import {
+  cinemaPersonalApi,
+  getMovieReference,
+  MoviePersonalApiError,
+  type MovieWatchProgress,
+  type MovieWatchlistItem,
+} from '../services/cinemaPersonalApi'
 import {
   clearPendingCinemaResume,
   getCinemaResumeRecord,
   getPendingCinemaResume,
+  saveCinemaResumeRecord,
 } from '@/services/continueExperienceStorage'
 
 const WATCHLIST_STORAGE_KEY = SITE_CONFIG.storageKeys.cinemaWatchlist || 'kietfolio_cinema_watchlist'
 const CURTAIN_SEEN_SESSION_KEY = SITE_CONFIG.storageKeys.cinemaCurtainSeen || 'kietfolio_cinema_curtain_seen'
+
+const getWatchlistStorageKey = (accountId: string | null) =>
+  accountId ? `${WATCHLIST_STORAGE_KEY}:user:${accountId}` : WATCHLIST_STORAGE_KEY
+
+function readStoredWatchlist(key: string): string[] | null {
+  if (typeof window === 'undefined') return null
+  try {
+    const raw = localStorage.getItem(key)
+    if (raw === null) return null
+    const value: unknown = JSON.parse(raw)
+    return Array.isArray(value) && value.every((item) => typeof item === 'string') ? value : null
+  } catch {
+    return null
+  }
+}
 
 interface CinemaContextValue {
   movies: MovieItem[]
@@ -54,12 +78,44 @@ interface CinemaContextValue {
   closePlayer: () => void
   toggleWatchlist: (movieId: string) => void
   isInWatchlist: (movieId: string) => boolean
+  saveWatchProgress: (movie: MovieItem, progressSeconds: number, durationSeconds: number, episodeIndex: number, force?: boolean) => void
   setSearchQuery: (query: string) => void
   setSelectedGenre: (genre: string) => void
   setActiveTab: (tab: CinemaViewTab) => void
   triggerCurtainReplay: () => void
   skipCurtainIntro: () => void
   finishCurtainIntro: () => void
+}
+
+function findCatalogMovie(movies: MovieItem[], item: Pick<MovieWatchProgress, 'id' | 'slug' | 'tmdbId'>): MovieItem | undefined {
+  return movies.find((movie) =>
+    movie.id === item.id ||
+    movie.slug === item.slug ||
+    (item.tmdbId !== null && item.tmdbId !== undefined && movie.tmdbId === item.tmdbId),
+  )
+}
+
+function resolveWatchlistMovieId(item: MovieWatchlistItem, movies: MovieItem[]): string {
+  return findCatalogMovie(movies, item)?.id ?? item.slug
+}
+
+function referenceFromMovieId(movieId: string, movies: MovieItem[]) {
+  const movie = movies.find((item) => item.id === movieId || item.slug === movieId)
+  if (movie) return getMovieReference(movie)
+  if (/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(movieId)) {
+    return { movieId }
+  }
+  return { slug: movieId }
+}
+
+function applyWatchProgress(movies: MovieItem[], progress: MovieWatchProgress[]): MovieItem[] {
+  const byMovie = new Map(progress.map((item) => [item.slug, item]))
+  return movies.map((movie) => {
+    const item = (movie.slug ? byMovie.get(movie.slug) : undefined) ??
+      progress.find((candidate) => candidate.id === movie.id || (candidate.tmdbId && candidate.tmdbId === movie.tmdbId))
+    if (!item) return movie
+    return { ...movie, progressPercentage: item.completed ? undefined : item.percentage }
+  })
 }
 
 const CinemaContext = createContext<CinemaContextValue | undefined>(undefined)
@@ -113,8 +169,17 @@ function mergeUniqueMovies(existingMovies: MovieItem[], incomingGroups: MovieIte
 }
 
 export const CinemaProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
+  const auth = useContext(AuthContext)
+  const userId = auth?.user?.uid ?? null
   const refreshInFlightRef = useRef(false)
   const lastCatalogRefreshAtRef = useRef(0)
+  const lastProgressSaveAtRef = useRef(new Map<string, number>())
+  const watchlistRevisionRef = useRef(0)
+  const watchlistRef = useRef<string[]>([])
+  const moviesRef = useRef<MovieItem[]>([])
+  const watchProgressRef = useRef<MovieWatchProgress[]>([])
+  const syncedAccountRef = useRef<string | null>(null)
+  const shouldMigrateWatchlistRef = useRef(false)
   const [movies, setMovies] = useState<MovieItem[]>(() => [
     ...OFFICIAL_VIETNAMESE_THEATRICAL_MOVIES,
     ...OFFICIAL_ACTION_THRILLER_MOVIES,
@@ -122,6 +187,8 @@ export const CinemaProvider: React.FC<{ children: React.ReactNode }> = ({ childr
     ...API_FETCHED_MOVIES,
     ...CINEMA_MOVIES,
   ])
+  moviesRef.current = movies
+  const [watchlistOwnerId, setWatchlistOwnerId] = useState<string | null>(userId)
   const [activeMovie, setActiveMovie] = useState<MovieItem | null>(null)
   const [playingMovie, setPlayingMovie] = useState<MovieItem | null>(null)
   const [searchQuery, setSearchQuery] = useState<string>('')
@@ -153,22 +220,33 @@ export const CinemaProvider: React.FC<{ children: React.ReactNode }> = ({ childr
 
   // Watchlist persisted in localStorage
   const [watchlist, setWatchlist] = useState<string[]>(() => {
-    if (typeof window === 'undefined') return []
-    try {
-      const stored = localStorage.getItem(WATCHLIST_STORAGE_KEY)
-      return stored ? JSON.parse(stored) : ['cybernetic-odyssey', 'interstellar-logistics']
-    } catch {
-      return []
-    }
+    return readStoredWatchlist(getWatchlistStorageKey(userId)) ??
+      readStoredWatchlist(WATCHLIST_STORAGE_KEY) ??
+      []
   })
+  watchlistRef.current = watchlist
 
   useEffect(() => {
+    if (watchlistOwnerId === userId) return
+
+    const scopedKey = getWatchlistStorageKey(userId)
+    const scopedWatchlist = userId ? readStoredWatchlist(scopedKey) : null
+    const guestWatchlist = readStoredWatchlist(WATCHLIST_STORAGE_KEY)
+    shouldMigrateWatchlistRef.current = Boolean(userId && !scopedWatchlist && guestWatchlist)
+    const nextWatchlist = scopedWatchlist ?? guestWatchlist ?? []
+    watchlistRef.current = nextWatchlist
+    setWatchlist(nextWatchlist)
+    setWatchlistOwnerId(userId)
+  }, [userId, watchlistOwnerId])
+
+  useEffect(() => {
+    if (watchlistOwnerId !== userId) return
     try {
-      localStorage.setItem(WATCHLIST_STORAGE_KEY, JSON.stringify(watchlist))
+      localStorage.setItem(getWatchlistStorageKey(userId), JSON.stringify(watchlist))
     } catch {
       // Ignore storage write errors
     }
-  }, [watchlist])
+  }, [userId, watchlist, watchlistOwnerId])
 
   // =========================================================================
   // HYBRID DATA LOADER: TMDb API 4K Metadata + KKPhim Stream + PostgreSQL Backend
@@ -230,7 +308,7 @@ export const CinemaProvider: React.FC<{ children: React.ReactNode }> = ({ childr
         : { koreanRomance: [], vietnameseComedy: [], vietnameseTet: [], vietnameseHistory: [] }
 
       setMovies((prev) =>
-        mergeUniqueMovies(prev, [
+        applyWatchProgress(mergeUniqueMovies(prev, [
           curated.koreanRomance,
           curated.vietnameseComedy,
           curated.vietnameseTet,
@@ -258,7 +336,7 @@ export const CinemaProvider: React.FC<{ children: React.ReactNode }> = ({ childr
           fulfilled(kkphimAnimationPage2),
           fulfilled(kkphimAnimationPage3),
           fulfilled(kkphimVietnamese),
-        ])
+        ]), watchProgressRef.current)
       )
     } catch (err) {
       console.warn('[CinemaProvider]: Error fetching remote cinema catalog:', err)
@@ -332,7 +410,10 @@ export const CinemaProvider: React.FC<{ children: React.ReactNode }> = ({ childr
   const playMovie = useCallback((movie: MovieItem, options?: { isTrailer?: boolean }) => {
     // 1. Immediately open player with base movie data and record trailer mode
     setIsPlayingTrailer(Boolean(options?.isTrailer))
-    const resumeRecord = options?.isTrailer ? undefined : getCinemaResumeRecord(movie.id)
+    const resumeRecord = options?.isTrailer
+      ? undefined
+      : getCinemaResumeRecord(movie.id, userId ?? undefined) ??
+        (movie.slug ? getCinemaResumeRecord(movie.slug, userId ?? undefined) : undefined)
     const playableMovie = resumeRecord
       ? { ...movie, currentEpisodeIndex: resumeRecord.episodeIndex ?? 0 }
       : movie
@@ -382,34 +463,164 @@ export const CinemaProvider: React.FC<{ children: React.ReactNode }> = ({ childr
         })
         .catch(() => {})
     }
-  }, [])
+  }, [userId])
 
   const closePlayer = useCallback(() => {
     setPlayingMovie(null)
     setIsPlayingTrailer(false)
   }, [])
 
+  const saveWatchProgress = useCallback((
+    movie: MovieItem,
+    progressSeconds: number,
+    durationSeconds: number,
+    episodeIndex: number,
+    force = false,
+  ) => {
+    if (!userId || !cinemaPersonalApi.hasToken() || !Number.isFinite(progressSeconds) || !Number.isFinite(durationSeconds)) return
+    if (progressSeconds < 5 || durationSeconds <= 0) return
+
+    const reference = getMovieReference(movie)
+    if (!reference) return
+    const key = movie.slug || movie.id
+    const now = Date.now()
+    const previousSave = lastProgressSaveAtRef.current.get(key) ?? 0
+    if (!force && now - previousSave < 25_000) return
+    lastProgressSaveAtRef.current.set(key, now)
+
+    void cinemaPersonalApi.saveProgress(reference, progressSeconds, durationSeconds, episodeIndex)
+      .then(() => {
+        const percentage = Math.min(100, Math.floor((progressSeconds / durationSeconds) * 100))
+        setMovies((current) => current.map((item) =>
+          item.id === movie.id || (movie.slug && item.slug === movie.slug)
+            ? { ...item, progressPercentage: percentage >= 95 ? undefined : percentage }
+            : item,
+        ))
+      })
+      .catch((error: unknown) => {
+        if (!(error instanceof MoviePersonalApiError && (error.status === 401 || error.status === 404))) {
+          lastProgressSaveAtRef.current.delete(key)
+          console.warn('[CinemaProvider]: Could not sync watch progress; local resume data is still available.', error)
+        }
+      })
+  }, [userId])
+
+  useEffect(() => {
+    if (!userId || auth?.isLoading || !cinemaPersonalApi.hasToken()) {
+      if (!userId) {
+        syncedAccountRef.current = null
+        watchProgressRef.current = []
+        setMovies((current) => current.map((movie) => ({ ...movie, progressPercentage: undefined })))
+      }
+      return
+    }
+    if (syncedAccountRef.current === userId) return
+
+    watchProgressRef.current = []
+    setMovies((current) => current.map((movie) => ({ ...movie, progressPercentage: undefined })))
+    syncedAccountRef.current = userId
+    const startRevision = watchlistRevisionRef.current
+    const localWatchlist = [...watchlistRef.current]
+    const catalogSnapshot = moviesRef.current
+    const localOnlyWatchlistIds = new Set<string>()
+    const migratingLocalWatchlist = shouldMigrateWatchlistRef.current
+    let active = true
+
+    const syncPersonalData = async () => {
+      try {
+        if (migratingLocalWatchlist) {
+          await Promise.all(localWatchlist.map(async (savedId) => {
+            const reference = referenceFromMovieId(savedId, catalogSnapshot)
+            if (!reference) {
+              localOnlyWatchlistIds.add(savedId)
+              return
+            }
+            try {
+              await cinemaPersonalApi.setWatchlisted(reference, true)
+            } catch {
+              localOnlyWatchlistIds.add(savedId)
+            }
+          }))
+          shouldMigrateWatchlistRef.current = false
+        }
+
+        const [remoteWatchlist, progress] = await Promise.all([
+          cinemaPersonalApi.listWatchlist(),
+          cinemaPersonalApi.listProgress(),
+        ])
+        if (!active) return
+
+        watchProgressRef.current = progress
+        if (watchlistRevisionRef.current === startRevision) {
+          const remoteIds = remoteWatchlist.map((item) => resolveWatchlistMovieId(item, catalogSnapshot))
+          setWatchlist([...new Set([...remoteIds, ...localOnlyWatchlistIds])])
+        }
+
+        setMovies((current) => applyWatchProgress(current, progress))
+        const oldestFirstProgress = [...progress].reverse()
+        oldestFirstProgress.forEach((item) => {
+          const movie = findCatalogMovie(catalogSnapshot, item)
+          saveCinemaResumeRecord({
+            movieId: movie?.id ?? item.slug,
+            slug: item.slug,
+            title: movie?.title ?? item.title,
+            posterUrl: movie?.posterUrl ?? item.posterUrl,
+            backdropUrl: movie?.backdropUrl ?? item.backdropUrl,
+            currentTime: item.progressSeconds,
+            duration: item.durationSeconds,
+            ...(item.episodeIndex == null ? {} : { episodeIndex: item.episodeIndex }),
+            updatedAt: Date.parse(item.lastWatchedAt) || Date.now(),
+          }, userId)
+        })
+      } catch (error) {
+        syncedAccountRef.current = null
+        console.warn('[CinemaProvider]: Could not load account movie data; local data remains available.', error)
+      }
+    }
+
+    void syncPersonalData()
+    return () => { active = false }
+  }, [auth?.isLoading, userId])
+
   useEffect(() => {
     if (isCurtainIntroActive) return
     const pendingMovieId = getPendingCinemaResume()
     if (!pendingMovieId) return
-    const movie = movies.find((item) => item.id === pendingMovieId)
+    const movie = movies.find((item) => item.id === pendingMovieId || item.slug === pendingMovieId)
     if (!movie) return
     clearPendingCinemaResume()
     playMovie(movie)
   }, [isCurtainIntroActive, movies, playMovie])
 
   const toggleWatchlist = useCallback((movieId: string) => {
-    setWatchlist((prev) =>
-      prev.includes(movieId) ? prev.filter((id) => id !== movieId) : [...prev, movieId]
-    )
-  }, [])
+    const movie = movies.find((item) => item.id === movieId || item.slug === movieId)
+    const wasSaved = watchlist.includes(movieId) || Boolean(movie?.slug && watchlist.includes(movie.slug))
+    const nextSaved = !wasSaved
+    watchlistRevisionRef.current += 1
+    setWatchlist((prev) => {
+      const identifiers = new Set([movieId, ...(movie?.slug ? [movie.slug] : [])])
+      return nextSaved
+        ? [...new Set([...prev, movieId])]
+        : prev.filter((id) => !identifiers.has(id))
+    })
+
+    if (userId && cinemaPersonalApi.hasToken() && movie) {
+      const reference = getMovieReference(movie)
+      if (reference) {
+        void cinemaPersonalApi.setWatchlisted(reference, nextSaved).catch((error: unknown) => {
+          console.warn('[CinemaProvider]: Watchlist update could not be synced; local state was kept.', error)
+        })
+      }
+    }
+  }, [movies, userId, watchlist])
 
   const isInWatchlist = useCallback(
     (movieId: string) => {
-      return watchlist.includes(movieId)
+      if (watchlist.includes(movieId)) return true
+      const movie = movies.find((item) => item.id === movieId)
+      return Boolean(movie?.slug && watchlist.includes(movie.slug))
     },
-    [watchlist]
+    [movies, watchlist]
   )
 
   const triggerCurtainReplay = useCallback(() => {
@@ -458,6 +669,7 @@ export const CinemaProvider: React.FC<{ children: React.ReactNode }> = ({ childr
       closePlayer,
       toggleWatchlist,
       isInWatchlist,
+      saveWatchProgress,
       setSearchQuery,
       setSelectedGenre,
       setActiveTab,
@@ -486,6 +698,7 @@ export const CinemaProvider: React.FC<{ children: React.ReactNode }> = ({ childr
       closePlayer,
       toggleWatchlist,
       isInWatchlist,
+      saveWatchProgress,
       triggerCurtainReplay,
       skipCurtainIntro,
       finishCurtainIntro,

@@ -349,6 +349,8 @@ model WatchHistory {
   userId          String   @map("user_id")
   movieId         String   @map("movie_id")
   progressSeconds Int      @default(0) @map("progress_seconds")
+  durationSeconds Int      @default(0) @map("duration_seconds")
+  episodeIndex    Int?     @map("episode_index")
   percentage      Int      @default(0)
   completed       Boolean  @default(false)
   lastWatchedAt   DateTime @default(now()) @map("last_watched_at")
@@ -357,6 +359,7 @@ model WatchHistory {
   movie Movie @relation(fields: [movieId], references: [id], onDelete: Cascade)
 
   @@unique([userId, movieId])
+  @@index([userId, lastWatchedAt(sort: Desc)])
   @@map("watch_history")
 }
 

@@ -34,7 +34,6 @@ export const CINEMA_MOVIES: MovieItem[] = [
     isTrending: true,
     isFeaturedHero: false,
     isAwardWinning: true,
-    progressPercentage: 45,
     similarMovieIds: ['interstellar-logistics', 'blade-runner-neon', 'matrix-resurgence'],
   },
   {
@@ -65,7 +64,6 @@ export const CINEMA_MOVIES: MovieItem[] = [
     isTrending: true,
     isFeaturedHero: false,
     isAwardWinning: true,
-    progressPercentage: 80,
     similarMovieIds: ['cybernetic-odyssey', 'oppenheimer-quantum', 'autonomous-transit'],
   },
   {
@@ -208,7 +206,6 @@ export const CINEMA_MOVIES: MovieItem[] = [
       { name: 'Tuan Tran', role: 'Outbound Driver Squad Lead' },
     ],
     isTrending: true,
-    progressPercentage: 20,
     similarMovieIds: ['interstellar-logistics', 'cybernetic-odyssey'],
   },
   {

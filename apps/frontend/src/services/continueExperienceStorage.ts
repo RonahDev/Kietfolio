@@ -1,5 +1,6 @@
 export interface CinemaResumeRecord {
   movieId: string
+  slug?: string
   title: string
   posterUrl: string
   backdropUrl: string
@@ -13,10 +14,14 @@ const CINEMA_PROGRESS_KEY = 'kietfolio:continue-experience:cinema:v1'
 const PENDING_CINEMA_KEY = 'kietfolio:continue-experience:pending-cinema:v1'
 const PENDING_MUSIC_KEY = 'kietfolio:continue-experience:pending-music:v1'
 
-function readMovieRecords(): CinemaResumeRecord[] {
+function getCinemaProgressKey(accountId?: string): string {
+  return accountId ? `${CINEMA_PROGRESS_KEY}:user:${accountId}` : CINEMA_PROGRESS_KEY
+}
+
+function readMovieRecords(accountId?: string): CinemaResumeRecord[] {
   if (typeof window === 'undefined') return []
   try {
-    const raw = window.localStorage.getItem(CINEMA_PROGRESS_KEY)
+    const raw = window.localStorage.getItem(getCinemaProgressKey(accountId))
     if (!raw) return []
     const value: unknown = JSON.parse(raw)
     if (!Array.isArray(value)) return []
@@ -38,21 +43,23 @@ function readMovieRecords(): CinemaResumeRecord[] {
   }
 }
 
-export function listCinemaResumeRecords(): CinemaResumeRecord[] {
-  return readMovieRecords().sort((a, b) => b.updatedAt - a.updatedAt)
+export function listCinemaResumeRecords(accountId?: string): CinemaResumeRecord[] {
+  return readMovieRecords(accountId).sort((a, b) => b.updatedAt - a.updatedAt)
 }
 
-export function getCinemaResumeRecord(movieId: string): CinemaResumeRecord | undefined {
-  return readMovieRecords().find((record) => record.movieId === movieId)
+export function getCinemaResumeRecord(movieId: string, accountId?: string): CinemaResumeRecord | undefined {
+  return readMovieRecords(accountId).find((record) => record.movieId === movieId || record.slug === movieId)
 }
 
-export function saveCinemaResumeRecord(record: CinemaResumeRecord): void {
+export function saveCinemaResumeRecord(record: CinemaResumeRecord, accountId?: string): void {
   if (typeof window === 'undefined' || record.currentTime < 5 || record.duration <= 0) return
   try {
-    const records = readMovieRecords().filter((item) => item.movieId !== record.movieId)
+    const records = readMovieRecords(accountId).filter(
+      (item) => item.movieId !== record.movieId && (!record.slug || item.slug !== record.slug),
+    )
     const isNearEnd = record.currentTime >= record.duration - Math.min(30, record.duration * 0.05)
     if (!isNearEnd) records.unshift(record)
-    window.localStorage.setItem(CINEMA_PROGRESS_KEY, JSON.stringify(records.slice(0, 12)))
+    window.localStorage.setItem(getCinemaProgressKey(accountId), JSON.stringify(records.slice(0, 12)))
   } catch {
     // Playback should continue when browser storage is unavailable.
   }

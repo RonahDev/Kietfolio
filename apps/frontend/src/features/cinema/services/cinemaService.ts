@@ -737,6 +737,7 @@ export async function fetchBackendLiveMovies(): Promise<MovieItem[]> {
       isTheatrical: Boolean(m.isTheatrical),
       isFeaturedHero: Boolean(m.isFeatured),
       isTrending: true,
+      tmdbId: typeof m.tmdbId === 'number' ? m.tmdbId : undefined,
       slug: m.slug,
     }))
   } catch {
