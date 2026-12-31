@@ -16,6 +16,7 @@ import {
 } from '../services/musicApiService'
 import { musicIndexedDb } from '../services/musicIndexedDb'
 import { musicLibraryApi } from '../services/musicLibraryApi'
+import { consumeMusicHistoryIntent } from '@/services/continueExperienceStorage'
 import { generateTheaterCoverDataUri, getOrCreateSynthWavUrl, revokeAllSynthUrls } from '../services/wavSynthEngine'
 import type {
   ImportProgressItem,
@@ -534,6 +535,14 @@ export const MusicTheaterProvider: React.FC<{ children: React.ReactNode }> = ({ 
     },
     [loadAndPlayTrack]
   )
+
+  useEffect(() => {
+    if (!isHydrated) return
+    const requestedTrackId = consumeMusicHistoryIntent()
+    if (requestedTrackId && allTracks.some((track) => track.id === requestedTrackId)) {
+      setActiveTab('recently-played')
+    }
+  }, [allTracks, isHydrated])
 
   const togglePlayPause = useCallback(async () => {
     const audio = audioRef.current

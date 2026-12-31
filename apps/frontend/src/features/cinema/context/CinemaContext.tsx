@@ -24,6 +24,11 @@ import {
   fetchKKPhimCuratedCollections,
 } from '../services/cinemaService'
 import { SITE_CONFIG } from '@/config'
+import {
+  clearPendingCinemaResume,
+  getCinemaResumeRecord,
+  getPendingCinemaResume,
+} from '@/services/continueExperienceStorage'
 
 const WATCHLIST_STORAGE_KEY = SITE_CONFIG.storageKeys.cinemaWatchlist || 'kietfolio_cinema_watchlist'
 const CURTAIN_SEEN_SESSION_KEY = SITE_CONFIG.storageKeys.cinemaCurtainSeen || 'kietfolio_cinema_curtain_seen'
@@ -327,24 +332,28 @@ export const CinemaProvider: React.FC<{ children: React.ReactNode }> = ({ childr
   const playMovie = useCallback((movie: MovieItem, options?: { isTrailer?: boolean }) => {
     // 1. Immediately open player with base movie data and record trailer mode
     setIsPlayingTrailer(Boolean(options?.isTrailer))
-    setPlayingMovie(movie)
+    const resumeRecord = options?.isTrailer ? undefined : getCinemaResumeRecord(movie.id)
+    const playableMovie = resumeRecord
+      ? { ...movie, currentEpisodeIndex: resumeRecord.episodeIndex ?? 0 }
+      : movie
+    setPlayingMovie(playableMovie)
 
     // 2. If movie has a slug and user is playing full movie, enrich stream asynchronously
-    if (movie.slug && !options?.isTrailer && (!movie.episodes || movie.episodes.length === 0)) {
+    if (playableMovie.slug && !options?.isTrailer && (!playableMovie.episodes || playableMovie.episodes.length === 0)) {
       setIsConnectingStream(true)
-      fetchKKPhimStreamDetails(movie.slug)
+      fetchKKPhimStreamDetails(playableMovie.slug)
         .then((details) => {
           if (details && details.videoStreamUrl) {
             const enrichedMovie: MovieItem = {
-              ...movie,
+              ...playableMovie,
               videoStreamUrl: details.videoStreamUrl,
               episodes: details.episodes,
               streamSource: 'kkphim',
             }
             setMovies((prev) =>
-              prev.map((m) => (m.id === movie.id ? enrichedMovie : m))
+              prev.map((m) => (m.id === playableMovie.id ? enrichedMovie : m))
             )
-            setPlayingMovie((current) => (current?.id === movie.id ? enrichedMovie : current))
+            setPlayingMovie((current) => (current?.id === playableMovie.id ? enrichedMovie : current))
           }
         })
         .catch((err) => {
@@ -356,19 +365,19 @@ export const CinemaProvider: React.FC<{ children: React.ReactNode }> = ({ childr
     }
 
     // 3. If movie has a tmdbId and lacks an 11-char youtubeKey, enrich trailer key from TMDb
-    if (movie.tmdbId && !movie.youtubeKey) {
-      fetchTMDbTrailerKey(movie.tmdbId)
+    if (playableMovie.tmdbId && !playableMovie.youtubeKey) {
+      fetchTMDbTrailerKey(playableMovie.tmdbId)
         .then((key) => {
           if (key) {
             const enrichedMovie: MovieItem = {
-              ...movie,
+              ...playableMovie,
               youtubeKey: key,
               trailerUrl: `https://www.youtube.com/watch?v=${key}`,
             }
             setMovies((prev) =>
-              prev.map((m) => (m.id === movie.id ? enrichedMovie : m))
+              prev.map((m) => (m.id === playableMovie.id ? enrichedMovie : m))
             )
-            setPlayingMovie((current) => (current?.id === movie.id ? enrichedMovie : current))
+            setPlayingMovie((current) => (current?.id === playableMovie.id ? enrichedMovie : current))
           }
         })
         .catch(() => {})
@@ -379,6 +388,16 @@ export const CinemaProvider: React.FC<{ children: React.ReactNode }> = ({ childr
     setPlayingMovie(null)
     setIsPlayingTrailer(false)
   }, [])
+
+  useEffect(() => {
+    if (isCurtainIntroActive) return
+    const pendingMovieId = getPendingCinemaResume()
+    if (!pendingMovieId) return
+    const movie = movies.find((item) => item.id === pendingMovieId)
+    if (!movie) return
+    clearPendingCinemaResume()
+    playMovie(movie)
+  }, [isCurtainIntroActive, movies, playMovie])
 
   const toggleWatchlist = useCallback((movieId: string) => {
     setWatchlist((prev) =>

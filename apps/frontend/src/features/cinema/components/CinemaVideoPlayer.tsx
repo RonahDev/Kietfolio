@@ -21,6 +21,7 @@ import {
   Crown,
 } from 'lucide-react'
 import { getOptimizedImageUrl } from '../utils/imageFallbacks'
+import { getCinemaResumeRecord, saveCinemaResumeRecord } from '@/services/continueExperienceStorage'
 
 /**
  * Universal helper to extract standard 11-char YouTube video ID from various URL formats
@@ -42,6 +43,7 @@ export const CinemaVideoPlayer: React.FC = () => {
   const containerRef = useRef<HTMLDivElement>(null)
   const hideTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
   const hlsRef = useRef<Hls | null>(null)
+  const lastProgressSavedAtRef = useRef(0)
 
   const [isPlaying, setIsPlaying] = useState(true)
   const [currentTime, setCurrentTime] = useState(0)
@@ -71,15 +73,16 @@ export const CinemaVideoPlayer: React.FC = () => {
 
   useEffect(() => {
     // Reset player UI & playback state cleanly whenever a different movie is opened
-    setCurrentEpIndex(0)
+    setCurrentEpIndex(playingMovie?.currentEpisodeIndex ?? 0)
     setCurrentTime(0)
     setDuration(0)
+    lastProgressSavedAtRef.current = 0
     setStreamError(null)
     setShowSettings(false)
     setShowEpisodes(false)
     setPlaybackSpeed(1)
     setIsPlaying(true)
-  }, [playingMovie?.id])
+  }, [playingMovie?.currentEpisodeIndex, playingMovie?.id])
 
   useEffect(() => {
     const yKey = extractYoutubeKey(playingMovie?.youtubeKey || playingMovie?.trailerUrl)
@@ -416,10 +419,37 @@ export const CinemaVideoPlayer: React.FC = () => {
           autoPlay
           playsInline
           onTimeUpdate={() => {
-            if (videoRef.current) setCurrentTime(videoRef.current.currentTime)
+            const video = videoRef.current
+            if (!video) return
+            setCurrentTime(video.currentTime)
+            const now = Date.now()
+            if (!isPlayingTrailer && Number.isFinite(video.duration) && video.duration > 0 && now - lastProgressSavedAtRef.current >= 4500) {
+              lastProgressSavedAtRef.current = now
+              saveCinemaResumeRecord({
+                movieId: playingMovie.id,
+                title: playingMovie.title,
+                posterUrl: playingMovie.posterUrl,
+                backdropUrl: playingMovie.backdropUrl,
+                currentTime: video.currentTime,
+                duration: video.duration,
+                episodeIndex: currentEpIndex,
+                updatedAt: now,
+              })
+            }
           }}
           onLoadedMetadata={() => {
-            if (videoRef.current) setDuration(videoRef.current.duration)
+            const video = videoRef.current
+            if (!video) return
+            setDuration(video.duration)
+            if (isPlayingTrailer) return
+            const saved = getCinemaResumeRecord(playingMovie.id)
+            const savedEpisodeIndex = saved?.episodeIndex ?? 0
+            if (!saved || savedEpisodeIndex !== currentEpIndex) return
+            const safeResumeTime = Math.min(saved.currentTime, video.duration - 15)
+            if (safeResumeTime > 5 && safeResumeTime / video.duration < 0.98) {
+              video.currentTime = safeResumeTime
+              setCurrentTime(safeResumeTime)
+            }
           }}
           onWaiting={() => setIsBuffering(true)}
           onPlaying={() => setIsBuffering(false)}

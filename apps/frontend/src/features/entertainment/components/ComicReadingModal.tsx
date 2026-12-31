@@ -18,6 +18,7 @@ import {
 import { useLanguage } from '@/hooks'
 import { MANGA_CATALOG } from '../data/comicCatalog'
 import {
+  fetchComicByAniListId,
   fetchTrendingComicsApi,
   searchComicsViaApi,
   type MangaSeries,
@@ -104,6 +105,19 @@ export const ComicReadingModal: React.FC<ComicReadingModalProps> = ({
     if (mode === 'test' || !isOpen) return
     void syncComicsFromApi()
   }, [isOpen, syncComicsFromApi])
+
+  useEffect(() => {
+    if (!isOpen || !initialSeriesId.startsWith('anilist-')) return
+    const id = Number(initialSeriesId.slice('anilist-'.length))
+    if (!Number.isSafeInteger(id) || id <= 0) return
+    let cancelled = false
+    void fetchComicByAniListId(id).then((series) => {
+      if (cancelled || !series) return
+      mergeComics([series])
+      setSelectedSeriesId(series.id)
+    }).catch(() => undefined)
+    return () => { cancelled = true }
+  }, [initialSeriesId, isOpen, mergeComics])
 
   const combinedCatalog = useMemo(() => [...MANGA_CATALOG, ...apiSeries], [apiSeries])
 

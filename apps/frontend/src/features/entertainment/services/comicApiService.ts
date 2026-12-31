@@ -91,6 +91,14 @@ const SEARCH_MANGA_QUERY = `
   }
 `
 
+const MANGA_BY_ID_QUERY = `
+  query ($id: Int) {
+    Media(id: $id, type: MANGA, isAdult: false) {
+      ${ANILIST_MEDIA_FIELDS}
+    }
+  }
+`
+
 /**
  * Strip HTML tags and normalize basic entities from AniList synopses.
  */
@@ -210,9 +218,9 @@ async function queryAniListManga(
     if (!res.ok) return []
 
     const json = (await res.json()) as {
-      data?: { Page?: { media?: AniListMangaDto[] } }
+      data?: { Page?: { media?: AniListMangaDto[] }; Media?: AniListMangaDto }
     }
-    const items = json?.data?.Page?.media
+    const items = json?.data?.Page?.media ?? (json?.data?.Media ? [json.data.Media] : undefined)
     if (!Array.isArray(items)) return []
 
     return items
@@ -240,4 +248,10 @@ export async function searchComicsViaApi(keyword: string, limit = 12): Promise<M
   if (clean.length < 2) return []
   const safeLimit = Math.max(4, Math.min(24, limit))
   return queryAniListManga(SEARCH_MANGA_QUERY, { search: clean, perPage: safeLimit })
+}
+
+export async function fetchComicByAniListId(id: number): Promise<MangaSeries | null> {
+  if (!Number.isSafeInteger(id) || id <= 0) return null
+  const results = await queryAniListManga(MANGA_BY_ID_QUERY, { id })
+  return results[0] ?? null
 }

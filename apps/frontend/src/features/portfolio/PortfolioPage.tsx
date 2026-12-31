@@ -8,6 +8,8 @@ import { useContactForm } from '@/features/contact/hooks/useContactForm'
 import { skillCategories } from '@/features/skills/data/skills'
 import { isReducedMotion } from '@/animations'
 import { CosmicBackground } from './CosmicBackground'
+import { ContinueExperienceSection } from './ContinueExperienceSection'
+import { requestCinemaResume, requestMusicHistory } from '@/services/continueExperienceStorage'
 
 const ComicReadingModal = lazy(() => import('@/features/entertainment').then((module) => ({ default: module.ComicReadingModal })))
 
@@ -75,6 +77,7 @@ export function PortfolioPage() {
   const { user, isAdmin, isVip, openAuthModal, openAdminModal, openVipModal, signOutUser } = useAuth()
   const [menuOpen, setMenuOpen] = useState(false)
   const [comicOpen, setComicOpen] = useState(false)
+  const [readingSeriesId, setReadingSeriesId] = useState('one-piece')
   const [activeSection, setActiveSection] = useState('top')
   const heroRef = useRef<HTMLElement>(null)
   const aboutRef = useScrollReveal<HTMLElement>({ distance: 18, duration: 0.58, immediateRender: false })
@@ -217,6 +220,15 @@ export function PortfolioPage() {
           <a className="portfolio-scroll-cue" href="#projects"><span>Cuộn xuống</span><ArrowDown size={15} /></a>
         </section>
 
+        <ContinueExperienceSection
+          onContinueCinema={(movieId) => { requestCinemaResume(movieId); openPlatform('cinema') }}
+          onContinueMusic={(trackId) => { requestMusicHistory(trackId); openPlatform('music') }}
+          onContinueReading={(seriesId) => { setReadingSeriesId(seriesId); setComicOpen(true) }}
+          onExploreCinema={() => openPlatform('cinema')}
+          onExploreMusic={() => openPlatform('music')}
+          onExploreReading={() => { setReadingSeriesId('one-piece'); setComicOpen(true) }}
+        />
+
         <div className="portfolio-feature-grid">
         <section id="about" ref={aboutRef} className="portfolio-section portfolio-feature-about">
           <div className="portfolio-section-heading">
@@ -334,7 +346,7 @@ export function PortfolioPage() {
       </footer>
       {comicOpen && (
         <Suspense fallback={<div className="fixed inset-0 z-50 grid place-items-center bg-black/70" role="status">Đang mở truyện…</div>}>
-          <ComicReadingModal isOpen onClose={() => setComicOpen(false)} />
+          <ComicReadingModal isOpen initialSeriesId={readingSeriesId} onClose={() => setComicOpen(false)} />
         </Suspense>
       )}
     </div>
