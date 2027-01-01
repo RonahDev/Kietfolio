@@ -17,7 +17,7 @@ import {
 import { formatMusicTime, useMusicTheater } from '../hooks/useMusicTheater'
 import { useMusicI18n } from '../hooks/useMusicI18n'
 
-export const MusicPlayerBar: React.FC = () => {
+export const MusicPlayerBar: React.FC<{ introActive?: boolean }> = ({ introActive = false }) => {
   const {
     currentTrack,
     queue,
@@ -97,6 +97,7 @@ export const MusicPlayerBar: React.FC = () => {
   return (
     <div
       data-testid="music-player-bar"
+      aria-hidden={introActive}
       className="music-player-shell fixed bottom-14 md:bottom-0 inset-x-0 z-30 text-[#F1EDE6]"
     >
       {/* Queue Drawer */}

@@ -45,11 +45,13 @@ function getNavItems(t: MusicI18nStrings): NavItemConfig[] {
 interface MusicSidebarProps {
   onBackToPortfolio: () => void
   onOpenImportModal: () => void
+  introActive?: boolean
 }
 
 export const MusicSidebar: React.FC<MusicSidebarProps> = ({
   onBackToPortfolio,
   onOpenImportModal,
+  introActive = false,
 }) => {
   const { activeTab, setActiveTab, setSelectedPlaylistId, importedTracks, playlists, favoriteIds } =
     useMusicTheater()
@@ -79,6 +81,7 @@ export const MusicSidebar: React.FC<MusicSidebarProps> = ({
       {/* Desktop Expandable Sidebar */}
       <aside
         aria-label="Private Music Theater Navigation"
+        aria-hidden={introActive}
         className={`music-sidebar hidden md:flex flex-col shrink-0 transition-all duration-300 ${
           collapsed ? 'w-20' : 'w-64'
         }`}
@@ -226,6 +229,7 @@ export const MusicSidebar: React.FC<MusicSidebarProps> = ({
       {/* Mobile Primary Bottom Navigation */}
       <nav
         aria-label="Mobile Music Navigation"
+        aria-hidden={introActive}
         className="music-mobile-nav md:hidden fixed bottom-0 inset-x-0 z-40 h-14 grid grid-cols-5"
       >
         {[navItems[0], navItems[1], navItems[5], navItems[6]].map((item) => {

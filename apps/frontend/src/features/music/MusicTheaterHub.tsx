@@ -75,6 +75,7 @@ const MusicTheaterShell: React.FC<MusicTheaterHubProps> = ({ onBackToPortfolio }
     <div
       data-testid="music-theater-hub"
       data-theme={settings.themePreset}
+      data-intro-active={introCompleted ? 'false' : 'true'}
       className="music-hall min-h-screen text-[#F1EDE6] flex flex-col md:flex-row"
     >
       {!introCompleted && (
@@ -87,9 +88,10 @@ const MusicTheaterShell: React.FC<MusicTheaterHubProps> = ({ onBackToPortfolio }
       <MusicSidebar
         onBackToPortfolio={onBackToPortfolio}
         onOpenImportModal={() => setImportModalOpen(true)}
+        introActive={!introCompleted}
       />
 
-      <div className="flex-1 flex flex-col min-w-0">
+      <div className="music-app-shell flex-1 flex flex-col min-w-0" aria-hidden={!introCompleted}>
         {/* Top Concert Hall Bar */}
         <header className="music-topbar sticky top-0 z-20 h-16 px-4 sm:px-8 flex items-center justify-between gap-4">
           <div className="music-topbar-search relative flex-1 max-w-xl">
@@ -167,7 +169,7 @@ const MusicTheaterShell: React.FC<MusicTheaterHubProps> = ({ onBackToPortfolio }
         </main>
       </div>
 
-      <MusicPlayerBar />
+      <MusicPlayerBar introActive={!introCompleted} />
 
       <MusicImportModal
         isOpen={importModalOpen}
