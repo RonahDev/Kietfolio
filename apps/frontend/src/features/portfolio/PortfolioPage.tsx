@@ -9,6 +9,7 @@ import { skillCategories } from '@/features/skills/data/skills'
 import { isReducedMotion } from '@/animations'
 import { CosmicBackground } from './CosmicBackground'
 import { ContinueExperienceSection } from './ContinueExperienceSection'
+import { LimitedDropSection } from './LimitedDropSection'
 import { requestCinemaResume, requestMusicHistory } from '@/services/continueExperienceStorage'
 
 const ComicReadingModal = lazy(() => import('@/features/entertainment').then((module) => ({ default: module.ComicReadingModal })))
@@ -227,6 +228,12 @@ export function PortfolioPage() {
           onExploreCinema={() => openPlatform('cinema')}
           onExploreMusic={() => openPlatform('music')}
           onExploreReading={() => { setReadingSeriesId('one-piece'); setComicOpen(true) }}
+        />
+
+        <LimitedDropSection
+          onOpenCinema={() => openPlatform('cinema')}
+          onOpenMusic={(trackId) => { requestMusicHistory(trackId); openPlatform('music') }}
+          onOpenReading={(seriesId) => { setReadingSeriesId(seriesId); setComicOpen(true) }}
         />
 
         <div className="portfolio-feature-grid">
